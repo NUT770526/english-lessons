@@ -1,0 +1,204 @@
+<title>Home &amp; Office: Listen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Layout: one calm column of word "keys" grouped by exercise; sticky control strip on top */
+:root{--bg:#F7F5F0;--card:#FFFFFF;--ink:#1E2A3A;--soft:#55606E;--line:#E3DED3;--accent:#2F6690;--key:#FFF4CF;--keyline:#F0D98A;--on:#F6C343;
+--ok:#1F6B4A;--okbg:#E3F4EA;--bad:#A3404B;--badbg:#FBE7E9;
+--display:'Rubik','Nunito',Arial,sans-serif;--body:'Nunito',Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151B24;--card:#1E2631;--ink:#E8EDF3;--soft:#A7B1BE;--line:#2E3946;--accent:#8DB8E0;--key:#2A2F38;--keyline:#4A5260;--on:#C89A1E;--ok:#8FD6B2;--okbg:#1D3A2E;--bad:#F0A3AB;--badbg:#42232A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151B24;--card:#1E2631;--ink:#E8EDF3;--soft:#A7B1BE;--line:#2E3946;--accent:#8DB8E0;--key:#2A2F38;--keyline:#4A5260;--on:#C89A1E;--ok:#8FD6B2;--okbg:#1D3A2E;--bad:#F0A3AB;--badbg:#42232A;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 60px;display:flex;flex-direction:column;gap:28px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header h1{font-family:var(--display);font-size:clamp(30px,6vw,44px);margin:0;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--soft)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--ink);font:700 15px var(--body);padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{color:var(--accent);font-weight:800;font-size:15px;text-decoration:none;padding:6px 10px;border-radius:8px}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:80px}
+.eyebrow{font:800 13px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0}
+h2{font-family:var(--display);font-size:26px;margin:0}
+.hint{margin:0;color:var(--soft)}
+.keys{display:flex;flex-wrap:wrap;gap:10px}
+.k{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--keyline);background:var(--key);color:var(--ink);font:700 18px var(--body);padding:9px 14px;border-radius:12px;cursor:pointer}
+.k svg{width:18px;height:18px;flex:none;fill:var(--accent)}
+.k.playing{background:var(--on);border-color:var(--on)}
+.group{display:flex;flex-direction:column;gap:8px}
+.group h3{margin:0;font:800 15px var(--body);color:var(--soft)}
+.all{align-self:flex-start;border:0;background:var(--accent);color:var(--bg);font:700 15px var(--display);padding:9px 18px;border-radius:999px;cursor:pointer}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.rows .k{justify-content:flex-start;font-size:20px;padding:12px 16px}
+.k .tr{font:400 15px var(--body);color:var(--soft);margin-left:auto}
+.quiz{display:flex;flex-direction:column;gap:10px}
+.q{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.q .v1{font:700 20px var(--body)}
+.q input{min-width:0;font:700 18px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--keyline);border-radius:10px;padding:8px 12px}
+.q button{border:0;background:var(--accent);color:var(--bg);font:700 15px var(--display);padding:9px 14px;border-radius:10px;cursor:pointer}
+.q .fb{grid-column:1/-1;margin:0;font-weight:700;font-size:16px}
+.q.right{background:var(--okbg);border-color:var(--ok)}.q.right .fb{color:var(--ok)}
+.q.wrong{background:var(--badbg);border-color:var(--bad)}.q.wrong .fb{color:var(--bad)}
+.score{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.score p{margin:0;font:700 18px var(--display)}
+.ghost{border:1px solid var(--accent);background:transparent;color:var(--accent);font:700 15px var(--display);padding:8px 16px;border-radius:999px;cursor:pointer}
+.rows .k{flex-wrap:wrap;text-align:left;row-gap:2px}
+.k .ipa{font:400 16px var(--body);color:var(--accent);flex-basis:100%;padding-left:26px}
+.k .bad{flex-basis:100%;padding-left:26px;font:400 15px var(--body);color:var(--soft)}
+.warn{background:var(--key);border:1px solid var(--keyline);border-radius:12px;padding:12px 16px;margin:0}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+<header>
+<h1>Home &amp; Office: Listen</h1>
+<p>Нажми на слово или фразу — послушай и повтори вслух 2–3 раза. Синим — транскрипция, БОЛЬШИМИ буквами — ударный слог.</p>
+</header>
+<p class="warn" id="nosound" hidden>Этот браузер не умеет озвучивать текст. Открой страницу в Chrome, Safari или Edge.</p>
+<div class="bar">
+<div class="seg" role="group" aria-label="Скорость"><button type="button" id="sp-n" aria-pressed="true">Обычно</button><button type="button" id="sp-s" aria-pressed="false">Медленно</button></div>
+<div class="seg" role="group" aria-label="Акцент"><button type="button" id="ac-gb" aria-pressed="true">UK</button><button type="button" id="ac-us" aria-pressed="false">US</button></div>
+<nav aria-label="Разделы"><a href="#words">Слова</a><a href="#prep">Где?</a><a href="#text">Текст</a><a href="#speaking">Speaking</a><a href="#phrases">Фразы</a><a href="#check10">Ситуации</a><a href="#check11">Перевод</a></nav>
+</div>
+<section id="words">
+<p class="eyebrow">Words</p>
+<h2>Слова урока</h2><p class="hint">Серым — частая ошибка. Включи «Медленно» и повтори каждое слово 2–3 раза.</p>
+<div class="keys rows" data-words="mirror|desk|sofa|carpet|bookcase|curtains|cupboard|wardrobe|bedside table|coffee table|furniture|reflection|island|choose|choice" data-ipa="/ˈmɪrə/ · MIR-ror|/desk/|/ˈsəʊfə/ · SO-fa|/ˈkɑːpɪt/ · CAR-pet|/ˈbʊkkeɪs/ · BOOK-case|/ˈkɜːtnz/ · CUR-tains|/ˈkʌbəd/ · CUP-board|/ˈwɔːdrəʊb/ · WARD-robe|/ˈbedsaɪd ˈteɪbl/|/ˈkɒfi ˈteɪbl/|/ˈfɜːnɪtʃə/ · FUR-ni-ture|/rɪˈflekʃn/ · re-FLEC-tion|/ˈaɪlənd/ · IS-land|/tʃuːz/|/tʃɔɪs/" data-tr="зеркало|письменный стол|диван|ковёр|книжный шкаф|шторы|шкаф для посуды|шкаф для одежды|прикроватная тумбочка|журнальный столик|мебель|отражение|остров|выбирать|выбор" data-bad="||«соуфə», не «софа»|||«кётнз»|p не читается: «кабəд»!||||конец звучит [tʃə]; без -s!||s не читается: «айлəнд»|длинное [u:]|звук [ɔɪ], как в boy"></div>
+<button type="button" class="all" data-pause="1800">▶ Слушать все</button>
+</section>
+
+<section id="prep">
+<p class="eyebrow">Prepositions</p>
+<h2>Где это?</h2><p class="hint">Слушай фразу целиком и повтори.</p>
+<div class="keys rows" data-words="in the wardrobe|on the wall|under the bed|behind the door|in front of the TV|by the door|in the middle of the kitchen|in the corner of the hall" data-ipa="/ɪn ðə ˈwɔːdrəʊb/|/ɒn ðə wɔːl/|/ˈʌndə ðə bed/|/bɪˈhaɪnd ðə dɔː/|/ɪn frʌnt əv ðə ˌtiːˈviː/|/baɪ ðə dɔː/|/ɪn ðə ˈmɪdl əv ðə ˈkɪtʃɪn/|/ɪn ðə ˈkɔːnə əv ðə hɔːl/" data-tr="в шкафу|на стене|под кроватью|за дверью|перед телевизором|у двери|посередине кухни|в углу коридора"></div>
+<button type="button" class="all" data-pause="1800">▶ Слушать все</button>
+</section>
+
+<section id="text">
+<p class="eyebrow">Listen and read</p>
+<h2>Текст: My bedroom</h2><p class="hint">Сначала послушай весь текст, потом — каждое предложение и повтори.</p>
+<div class="keys rows" data-words="This is my bedroom.|My bed is by the wall.|My wardrobe is behind the door.|My mirror is on the wardrobe.|There is a small carpet under my bed.|My curtains are blue.|I like my room!" data-ipa="||||||" data-tr="Это моя спальня.|Моя кровать стоит у стены.|Мой шкаф — за дверью.|Моё зеркало — на шкафу.|Под кроватью маленький ковёр.|Мои шторы синие.|Мне нравится моя комната!"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="speaking">
+<p class="eyebrow">Speaking</p>
+<h2>Ответь вслух</h2><p class="hint">Послушай вопрос и ответь полным предложением.</p>
+<div class="keys rows" data-words="Do you usually choose the same dish at a restaurant?|Do you choose your furniture yourself?|Do you like my choice of furniture?|What colour do you usually choose?|Which office do you like?|Why do you like this office?|Do you like light or dark furniture?|What furniture do you need?" data-ipa="|||||||" data-tr="Ты обычно выбираешь одно и то же блюдо в ресторане?|Ты сама выбираешь мебель?|Тебе нравится мой выбор мебели?|Какой цвет ты обычно выбираешь?|Какой офис тебе нравится?|Почему тебе нравится этот офис?|Тебе нравится светлая или тёмная мебель?|Какая мебель тебе нужна?"></div>
+<button type="button" class="all" data-pause="4000">▶ Слушать все</button>
+</section>
+
+<section id="phrases">
+<p class="eyebrow">Useful phrases</p>
+<h2>Полезные фразы</h2><p class="hint">Повтори каждую фразу 2 раза.</p>
+<div class="keys rows" data-words="I choose Office A because it is comfortable.|I like this office.|I like your choice.|I like light furniture.|I need a large desk.|I don’t need a sofa.|The desk is by the window.|The office is comfortable." data-ipa="|||||||" data-tr="Я выбираю офис А, потому что он удобный.|Мне нравится этот офис.|Мне нравится твой выбор.|Мне нравится светлая мебель.|Мне нужен большой стол.|Мне не нужен диван.|Стол стоит у окна.|Офис удобный."></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="check10">
+<p class="eyebrow">Self-check · Exercise 10</p>
+<h2>Проверь себя: ситуации</h2><p class="hint">Сначала выполни упражнение 10. Потом нажми — услышишь возможный ответ.</p>
+<div class="keys rows" data-words="Ситуация 1::Could you turn on the lamp, please?|Ситуация 2::Could you turn off the lamp, please?|Ситуация 3::I like your choice.|Ситуация 4::The tea is too hot.|Ситуация 5::The room is warm. I like the furniture." data-ipa="||||" data-tr="нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать"></div>
+<button type="button" class="all" data-pause="3000">▶ Слушать все</button>
+</section>
+
+<section id="check11">
+<p class="eyebrow">Self-check · Translation</p>
+<h2>Проверь перевод</h2><p class="hint">Сначала переведи в PDF. Потом нажми на русское предложение — услышишь английский вариант.</p>
+<div class="keys rows" data-words="Мне нравится твой выбор штор.::I like your choice of curtains.|Он часто выбирает одно и то же блюдо.::He often chooses the same dish.|Стол находится посередине комнаты.::The table is in the middle of the room.|Диван находится в углу комнаты.::The sofa is in the corner of the room.|Лампа стоит на прикроватной тумбочке.::The lamp is on the bedside table.|Мои книги находятся в книжном шкафу.::My books are in the bookcase.|Включи свет, пожалуйста.::Turn on the light, please.|Выключи лампу, пожалуйста.::Turn off the lamp, please.|Сейчас она выбирает мебель.::She is choosing furniture now.|Она обычно работает за письменным столом.::She usually works at her desk.|Кошка сейчас сидит под столом.::The cat is sitting under the table now.|В комнате тепло.::The room is warm.|Чай горячий.::The tea is hot.|Мне нравится эта мебель.::I like this furniture.|Я вижу своё отражение в зеркале.::I can see my reflection in the mirror." data-ipa="||||||||||||||" data-tr="||||||||||||||"></div>
+<button type="button" class="all" data-pause="3000">▶ Слушать все</button>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var synth = window.speechSynthesis;
+  var rate = 0.9, lang = 'en-GB', queueId = 0;
+  var icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+
+  document.querySelectorAll('.keys').forEach(function(box){
+    var trs = (box.dataset.tr || '').split('|'); var ipas = (box.dataset.ipa || '').split('|'); var bads = (box.dataset.bad || '').split('|');
+    box.dataset.words.split('|').forEach(function(w, idx){
+      var parts = w.split('::'), label = parts[0], say = parts[1] || parts[0];
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'k'; b.dataset.say = say;
+      b.setAttribute('aria-label', 'Послушать: ' + label);
+      b.innerHTML = icon + '<span></span>';
+      b.querySelector('span').textContent = label;
+      if (trs[idx]) { var t = document.createElement('span'); t.className = 'tr'; t.textContent = trs[idx]; b.appendChild(t); }
+      if (ipas[idx]) { var ip = document.createElement('span'); ip.className = 'ipa'; ip.textContent = ipas[idx]; b.appendChild(ip); }
+      if (bads[idx]) { var bd = document.createElement('span'); bd.className = 'bad'; bd.textContent = bads[idx]; b.appendChild(bd); }
+      b.addEventListener('click', function(){ queueId++; speak([b]); });
+      box.appendChild(b);
+    });
+  });
+
+  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+    document.getElementById('nosound').hidden = false;
+    return;
+  }
+
+  function pickVoice(){
+    var vs = synth.getVoices() || [];
+    var exact = vs.filter(function(v){ return v.lang && v.lang.replace('_','-').toLowerCase() === lang.toLowerCase(); });
+    var any = vs.filter(function(v){ return v.lang && v.lang.toLowerCase().indexOf('en') === 0; });
+    var pool = exact.length ? exact : any;
+    var good = pool.filter(function(v){ return /google|natural|enhanced|premium|daniel|samantha|serena|libby|sonia/i.test(v.name); });
+    return good[0] || pool[0] || null;
+  }
+
+  function speak(buttons, pause){
+    var id = queueId; pause = pause || 450;
+    synth.cancel();
+    var i = 0;
+    (function next(){
+      if (id !== queueId || i >= buttons.length) return;
+      var b = buttons[i++];
+      var u = new SpeechSynthesisUtterance(b.dataset.say);
+      u.lang = lang; u.rate = rate;
+      var v = pickVoice(); if (v) u.voice = v;
+      b.classList.add('playing');
+      var done = function(){ b.classList.remove('playing'); setTimeout(next, pause); };
+      u.onend = done; u.onerror = done;
+      synth.speak(u);
+    })();
+  }
+
+  window.__say = function(text){
+    queueId++; synth.cancel();
+    var u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate;
+    var v = pickVoice(); if (v) u.voice = v; synth.speak(u);
+  };
+
+  document.querySelectorAll('.all').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      queueId++;
+      speak(Array.prototype.slice.call(btn.closest('section').querySelectorAll('.k')), +btn.dataset.pause || 450);
+    });
+  });
+
+  function toggle(onId, offId, fn){
+    document.getElementById(onId).addEventListener('click', function(){
+      document.getElementById(onId).setAttribute('aria-pressed','true');
+      document.getElementById(offId).setAttribute('aria-pressed','false');
+      fn();
+    });
+  }
+  toggle('sp-n','sp-s',function(){ rate = 0.9; });
+  toggle('sp-s','sp-n',function(){ rate = 0.6; });
+  toggle('ac-gb','ac-us',function(){ lang = 'en-GB'; });
+  toggle('ac-us','ac-gb',function(){ lang = 'en-US'; });
+
+  try { var s = localStorage.getItem('lr-rate'); if (s === 'slow') document.getElementById('sp-s').click(); } catch(e){}
+  ['sp-n','sp-s'].forEach(function(id){ document.getElementById(id).addEventListener('click', function(){ try{ localStorage.setItem('lr-rate', id === 'sp-s' ? 'slow' : 'normal'); }catch(e){} }); });
+
+  if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = function(){};
+
+  function goHash(){ var h = location.hash.slice(1); var el = h && document.getElementById(h); if (el) el.scrollIntoView(); }
+  window.addEventListener('hashchange', goHash); goHash();
+})();
+</script>
