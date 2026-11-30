@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercise 2. Upgrade your Business English</title>
+  <!-- Load Tailwind CSS for responsive layout and crisp styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter font for clean typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f4f7fb;
+      color: #1e293b;
+    }
+
+    /* Custom smooth transitions for interactive chips and dropzones */
+    .phrase-chip {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .phrase-chip:hover:not(.chip-used) {
+      transform: translateY(-1px);
+    }
+
+    /* Hover tooltip for Russian translation */
+    .phrase-chip[data-tooltip]:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 1.35;
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .phrase-chip[data-tooltip]:hover::before {
+      content: "";
+      position: absolute;
+      bottom: calc(100% + 2px);
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px 6px 0 6px;
+      border-style: solid;
+      border-color: #0f172a transparent transparent transparent;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    @media (max-width: 640px) {
+      .phrase-chip[data-tooltip]:hover::after {
+        white-space: normal;
+        width: max-content;
+        max-width: 220px;
+        text-align: center;
+      }
+    }
+
+    .drop-slot {
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f8fafc 0%, #eff4fa 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 sm:p-6 md:p-10">
+
+  <!-- Main Single-Exercise Card -->
+  <main class="w-full max-w-4xl bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 md:p-10">
+    
+    <!-- Exercise Header -->
+    <header class="mb-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mb-1.5">
+          Exercise 2. Upgrade your Business English
+        </h1>
+        <p class="text-sm sm:text-base italic text-slate-600 leading-relaxed">
+          Replace the highlighted expressions with more professional alternatives from today's vocabulary.
+        </p>
+      </div>
+
+      <!-- Compact Toggle for Russian Translations -->
+      <button
+        id="toggleTranslationsBtn"
+        type="button"
+        aria-pressed="false"
+        class="self-start shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 transition cursor-pointer"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>
+        </svg>
+        <span id="toggleTranslationsLabel">Show translations / Перевод</span>
+      </button>
+    </header>
+
+    <!-- Interactive Word Bank -->
+    <section aria-label="Word Bank" class="mb-7">
+      <div 
+        id="wordBank" 
+        class="flex flex-wrap gap-2.5 p-4 bg-slate-50 border border-slate-200 rounded-xl min-h-[68px]"
+      >
+        <!-- Chips are dynamically rendered via JavaScript -->
+      </div>
+      <p class="text-xs text-slate-400 mt-2">
+        Tip: Hover over a phrase for its Russian translation or click "Show translations / Перевод". Drag &amp; drop, click to place, or type directly into the Business English column.
+      </p>
+    </section>
+
+    <!-- Two-Column Comparison Grid -->
+    <section aria-label="General English to Business English Comparison" class="mb-8">
+      <!-- Column Headers -->
+      <div class="hidden md:grid md:grid-cols-12 gap-4 pb-3 px-3 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
+        <div class="md:col-span-7">General English</div>
+        <div class="md:col-span-5">Business English</div>
+      </div>
+
+      <!-- Rows Container -->
+      <div id="sentencesList" class="divide-y divide-slate-100">
+        <!-- Rows are dynamically rendered via JavaScript -->
+      </div>
+    </section>
+
+    <!-- Action Controls & Score Feedback -->
+    <footer class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3 w-full sm:w-auto justify-center sm:justify-start">
+        <button 
+          id="checkBtn" 
+          type="button"
+          class="px-6 py-2.5 bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-semibold text-sm sm:text-base rounded-xl shadow-sm transition cursor-pointer"
+        >
+          Check Answers
+        </button>
+        <button 
+          id="resetBtn" 
+          type="button"
+          class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 font-semibold text-sm sm:text-base rounded-xl border border-slate-200 transition cursor-pointer"
+        >
+          Reset
+        </button>
+      </div>
+
+      <!-- Score Counter Banner -->
+      <div 
+        id="scoreBanner" 
+        aria-live="polite"
+        class="text-sm sm:text-base font-semibold text-slate-700 min-h-[24px] text-center sm:text-right"
+      ></div>
+    </footer>
+
+  </main>
+
+  <script>
+    /**
+     * Exercise 2 Data Configuration
+     * Base phrases with Russian translations and sentence rows mapping General English
+     * highlighted expressions to Business English alternatives with grammar notes.
+     */
+    const PHRASE_ITEMS = [
+      {
+        phrase: "take ownership of",
+        translation: "брать на себя ответственность, проявлять инициативу"
+      },
+      {
+        phrase: "be accountable for",
+        translation: "нести ответственность за действия и их результаты"
+      },
+      {
+        phrase: "exceed expectations",
+        translation: "превосходить ожидания"
+      },
+      {
+        phrase: "fall short of expectations",
+        translation: "не оправдывать ожидания"
+      },
+      {
+        phrase: "address an issue",
+        translation: "решать проблему / заниматься вопросом"
+      },
+      {
+        phrase: "an area for improvement",
+        translation: "зона роста / область, требующая улучшения"
+      }
+    ];
+
+    const ROWS = [
+      {
+        id: 1,
+        before: "She ",
+        highlight: "takes responsibility for",
+        after: " her projects and deals with problems independently.",
+        basePhrase: "take ownership of",
+        inflected: "takes ownership of",
+        acceptedTyped: ["takes ownership of", "take ownership of"],
+        feedback: "3rd person singular Present Simple: takes ownership of."
+      },
+      {
+        id: 2,
+        before: "His results ",
+        highlight: "were better than we expected",
+        after: ".",
+        basePhrase: "exceed expectations",
+        inflected: "exceeded expectations",
+        acceptedTyped: ["exceeded expectations", "exceed expectations"],
+        feedback: "Past Simple: exceeded expectations (replaces 'were better than we expected')."
+      },
+      {
+        id: 3,
+        before: "We need to ",
+        highlight: "deal with this problem",
+        after: ".",
+        basePhrase: "address an issue",
+        inflected: "address this issue",
+        acceptedTyped: ["address this issue", "address an issue"],
+        feedback: "Infinitive after 'need to': address this issue / address an issue."
+      },
+      {
+        id: 4,
+        before: "The manager ",
+        highlight: "is responsible for",
+        after: " the final results.",
+        basePhrase: "be accountable for",
+        inflected: "is accountable for",
+        acceptedTyped: ["is accountable for", "be accountable for"],
+        feedback: "3rd person singular Present Simple of 'be': is accountable for."
+      },
+      {
+        id: 5,
+        before: "The results ",
+        highlight: "were not as good as we expected",
+        after: ".",
+        basePhrase: "fall short of expectations",
+        inflected: "fell short of expectations",
+        acceptedTyped: ["fell short of expectations", "fall short of expectations"],
+        feedback: "Past Simple: fell short of expectations (replaces 'were not as good as we expected')."
+      },
+      {
+        id: 6,
+        before: "Time management is ",
+        highlight: "something he needs to improve",
+        after: ".",
+        basePhrase: "an area for improvement",
+        inflected: "an area for improvement",
+        acceptedTyped: ["an area for improvement"],
+        feedback: "Noun phrase complement: an area for improvement."
+      }
+    ];
+
+    // Application State
+    let selectedPhrase = null;
+    let showTranslations = false;
+    // Maps rowId -> { value: string, sourceBase: string | null }
+    const userAnswers = {};
+
+    // DOM References
+    const wordBankEl = document.getElementById("wordBank");
+    const sentencesListEl = document.getElementById("sentencesList");
+    const scoreBannerEl = document.getElementById("scoreBanner");
+    const checkBtn = document.getElementById("checkBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const toggleTranslationsBtn = document.getElementById("toggleTranslationsBtn");
+    const toggleTranslationsLabel = document.getElementById("toggleTranslationsLabel");
+
+    /**
+     * Normalizes user text for flexible answer comparison.
+     */
+    function normalizeText(str) {
+      return str.trim().toLowerCase().replace(/\s+/g, " ").replace(/[.]+$/, "");
+    }
+
+    /**
+     * Determines which base phrases from the word bank are currently placed or typed in rows.
+     */
+    function getUsedBasePhrases() {
+      const used = new Set();
+      ROWS.forEach((row) => {
+        const entry = userAnswers[row.id];
+        if (!entry || !entry.value.trim()) return;
+        if (entry.sourceBase) {
+          used.add(entry.sourceBase);
+        } else {
+          const norm = normalizeText(entry.value);
+          const matchedRow = ROWS.find(
+            (r) =>
+              normalizeText(r.basePhrase) === norm ||
+              r.acceptedTyped.some((alt) => normalizeText(alt) === norm)
+          );
+          if (matchedRow) {
+            used.add(matchedRow.basePhrase);
+          }
+        }
+      });
+      return used;
+    }
+
+    /**
+     * Renders the interactive Word Bank chips with hover tooltips and optional inline Russian translations.
+     */
+    function renderWordBank() {
+      wordBankEl.innerHTML = "";
+      const usedPhrases = getUsedBasePhrases();
+
+      PHRASE_ITEMS.forEach(({ phrase, translation }) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.draggable = true;
+
+        if (!showTranslations) {
+          chip.setAttribute("data-tooltip", translation);
+        }
+
+        const isUsed = usedPhrases.has(phrase);
+        const isSelected = selectedPhrase === phrase;
+
+        let classes = "phrase-chip relative flex flex-col items-start text-left px-3.5 py-2 rounded-lg text-sm border select-none cursor-grab ";
+
+        if (isSelected) {
+          classes += "bg-sky-50 border-sky-500 text-sky-900 ring-2 ring-sky-200 shadow-sm ";
+        } else if (isUsed) {
+          classes += "chip-used bg-slate-100 border-slate-200 text-slate-400 cursor-pointer ";
+        } else {
+          classes += "bg-white border-slate-300 text-slate-800 hover:border-sky-400 shadow-2xs ";
+        }
+
+        chip.className = classes;
+
+        const enSpan = document.createElement("span");
+        enSpan.className = "font-medium leading-snug";
+        enSpan.textContent = phrase;
+        chip.appendChild(enSpan);
+
+        if (showTranslations) {
+          const ruSpan = document.createElement("span");
+          ruSpan.className = isUsed
+            ? "text-xs text-slate-400 font-normal mt-0.5 leading-snug"
+            : "text-xs text-slate-500 font-normal mt-0.5 leading-snug";
+          ruSpan.textContent = translation;
+          chip.appendChild(ruSpan);
+        }
+
+        chip.addEventListener("dragstart", (event) => {
+          event.dataTransfer.setData("text/plain", phrase);
+          event.dataTransfer.effectAllowed = "move";
+          selectedPhrase = phrase;
+        });
+
+        chip.addEventListener("click", () => {
+          selectedPhrase = selectedPhrase === phrase ? null : phrase;
+          renderWordBank();
+        });
+
+        wordBankEl.appendChild(chip);
+      });
+    }
+
+    /**
+     * Toggles inline Russian translations on the word bank chips.
+     */
+    toggleTranslationsBtn.addEventListener("click", () => {
+      showTranslations = !showTranslations;
+      toggleTranslationsBtn.setAttribute("aria-pressed", String(showTranslations));
+      toggleTranslationsLabel.textContent = showTranslations
+        ? "Hide translations / Скрыть перевод"
+        : "Show translations / Перевод";
+      renderWordBank();
+    });
+
+    /**
+     * Renders the 6 two-column comparison rows with interactive dropzone + editable text input.
+     */
+    function renderSentences() {
+      sentencesListEl.innerHTML = "";
+
+      ROWS.forEach((row) => {
+        const rowWrapper = document.createElement("div");
+        rowWrapper.className = "py-4 px-2 sm:px-3 transition-colors";
+
+        const grid = document.createElement("div");
+        grid.className = "grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-center";
+
+        // Left Column: General English with highlighted expression
+        const leftCol = document.createElement("div");
+        leftCol.className = "md:col-span-7 text-slate-800 text-sm sm:text-base leading-relaxed";
+
+        const numSpan = document.createElement("span");
+        numSpan.className = "font-bold text-slate-900 mr-1.5";
+        numSpan.textContent = `${row.id}.`;
+
+        const beforeText = document.createTextNode(row.before);
+
+        const highlightSpan = document.createElement("strong");
+        highlightSpan.className = "font-semibold text-slate-900 bg-amber-50/90 border-b-2 border-amber-300 px-1 py-0.5 rounded-xs";
+        highlightSpan.textContent = row.highlight;
+
+        const afterText = document.createTextNode(row.after);
+
+        leftCol.appendChild(numSpan);
+        leftCol.appendChild(beforeText);
+        leftCol.appendChild(highlightSpan);
+        leftCol.appendChild(afterText);
+
+        // Right Column: Business English Interactive Dropzone + Editable Input
+        const rightCol = document.createElement("div");
+        rightCol.className = "md:col-span-5 flex flex-col";
+
+        const mobileLabel = document.createElement("span");
+        mobileLabel.className = "md:hidden text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1";
+        mobileLabel.textContent = "Business English";
+        rightCol.appendChild(mobileLabel);
+
+        const inputContainer = document.createElement("div");
+        inputContainer.dataset.slotId = row.id;
+
+        const currentEntry = userAnswers[row.id];
+        const hasValue = currentEntry && currentEntry.value.trim().length > 0;
+
+        let containerClasses =
+          "drop-slot relative flex items-center w-full rounded-xl px-3 py-2 text-sm font-medium transition ";
+        if (hasValue) {
+          containerClasses += "bg-slate-50 border border-slate-300 text-slate-900 ";
+        } else {
+          containerClasses +=
+            "bg-slate-50/70 border border-dashed border-slate-300 hover:border-sky-400 hover:bg-sky-50/30 ";
+        }
+        inputContainer.className = containerClasses;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.id = `input-${row.id}`;
+        input.setAttribute("aria-label", `Business English replacement for sentence ${row.id}`);
+        input.placeholder = "Drop, click chip, or type...";
+        input.value = currentEntry ? currentEntry.value : "";
+        input.className =
+          "w-full bg-transparent outline-none text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 pr-6";
+
+        // Update state on manual typing
+        input.addEventListener("input", (event) => {
+          const val = event.target.value;
+          if (val.trim() === "") {
+            delete userAnswers[row.id];
+          } else {
+            userAnswers[row.id] = { value: val, sourceBase: null };
+          }
+          clearValidationState();
+          renderWordBank();
+          updateSlotNeutralStyle(inputContainer, val.trim().length > 0);
+          toggleClearButton(clearBtn, val.trim().length > 0);
+        });
+
+        // Click on slot when a chip is selected places that chip immediately
+        inputContainer.addEventListener("click", () => {
+          if (selectedPhrase) {
+            placePhrase(row.id, selectedPhrase);
+            selectedPhrase = null;
+          }
+        });
+
+        // Drag & Drop handlers on slot container
+        inputContainer.addEventListener("dragover", (event) => {
+          event.preventDefault();
+          inputContainer.classList.add("bg-sky-50", "border-sky-500");
+        });
+
+        inputContainer.addEventListener("dragleave", () => {
+          inputContainer.classList.remove("bg-sky-50", "border-sky-500");
+        });
+
+        inputContainer.addEventListener("drop", (event) => {
+          event.preventDefault();
+          inputContainer.classList.remove("bg-sky-50", "border-sky-500");
+          const droppedPhrase = event.dataTransfer.getData("text/plain");
+          if (droppedPhrase) {
+            placePhrase(row.id, droppedPhrase);
+          }
+        });
+
+        // Clear button inside slot
+        const clearBtn = document.createElement("button");
+        clearBtn.type = "button";
+        clearBtn.title = "Clear";
+        clearBtn.setAttribute("aria-label", `Clear answer ${row.id}`);
+        clearBtn.innerHTML = "&times;";
+        clearBtn.className = hasValue
+          ? "ml-1.5 text-slate-400 hover:text-slate-700 text-base leading-none font-bold px-1 cursor-pointer"
+          : "hidden ml-1.5 text-slate-400 hover:text-slate-700 text-base leading-none font-bold px-1 cursor-pointer";
+
+        clearBtn.addEventListener("click", (event) => {
+          event.stopPropagation();
+          delete userAnswers[row.id];
+          clearValidationState();
+          renderWordBank();
+          renderSentences();
+        });
+
+        inputContainer.appendChild(input);
+        inputContainer.appendChild(clearBtn);
+        rightCol.appendChild(inputContainer);
+
+        grid.appendChild(leftCol);
+        grid.appendChild(rightCol);
+        rowWrapper.appendChild(grid);
+
+        // Feedback line (hidden until Check Answers is clicked)
+        const feedbackEl = document.createElement("div");
+        feedbackEl.id = `feedback-${row.id}`;
+        feedbackEl.className = "hidden text-xs sm:text-sm font-medium mt-2 pl-5";
+        rowWrapper.appendChild(feedbackEl);
+
+        sentencesListEl.appendChild(rowWrapper);
+      });
+    }
+
+    function updateSlotNeutralStyle(container, hasVal) {
+      container.className = hasVal
+        ? "drop-slot relative flex items-center w-full rounded-xl px-3 py-2 text-sm font-medium transition bg-slate-50 border border-slate-300 text-slate-900"
+        : "drop-slot relative flex items-center w-full rounded-xl px-3 py-2 text-sm font-medium transition bg-slate-50/70 border border-dashed border-slate-300 hover:border-sky-400 hover:bg-sky-50/30";
+    }
+
+    function toggleClearButton(btn, visible) {
+      if (visible) {
+        btn.classList.remove("hidden");
+      } else {
+        btn.classList.add("hidden");
+      }
+    }
+
+    /**
+     * Assigns a chip phrase to a row, ensuring each chip is used at most once across rows.
+     */
+    function placePhrase(rowId, phrase) {
+      Object.keys(userAnswers).forEach((key) => {
+        if (userAnswers[key] && userAnswers[key].sourceBase === phrase) {
+          delete userAnswers[key];
+        }
+      });
+
+      userAnswers[rowId] = {
+        value: phrase,
+        sourceBase: phrase
+      };
+
+      clearValidationState();
+      renderWordBank();
+      renderSentences();
+    }
+
+    /**
+     * Clears previous check feedback when the user edits answers.
+     */
+    function clearValidationState() {
+      scoreBannerEl.textContent = "";
+      ROWS.forEach((row) => {
+        const fb = document.getElementById(`feedback-${row.id}`);
+        if (fb) {
+          fb.classList.add("hidden");
+        }
+      });
+    }
+
+    /**
+     * Evaluates answers (both chip-placed and manually typed),
+     * automatically inflects dropped base chips, and displays grammar notes.
+     */
+    function checkAnswers() {
+      let correctCount = 0;
+
+      ROWS.forEach((row) => {
+        const container = document.querySelector(`[data-slot-id="${row.id}"]`);
+        const input = document.getElementById(`input-${row.id}`);
+        const feedbackEl = document.getElementById(`feedback-${row.id}`);
+        const entry = userAnswers[row.id];
+        const rawVal = entry ? entry.value.trim() : "";
+
+        feedbackEl.classList.remove("hidden", "text-emerald-700", "text-rose-600");
+
+        if (!rawVal) {
+          container.className =
+            "drop-slot relative flex items-center w-full rounded-xl px-3 py-2 text-sm font-medium transition bg-rose-50 border border-rose-400 text-rose-900";
+          feedbackEl.textContent = "Please choose or type a Business English alternative.";
+          feedbackEl.classList.add("text-rose-600");
+          return;
+        }
+
+        const normVal = normalizeText(rawVal);
+        const isCorrectChip = entry.sourceBase === row.basePhrase;
+        const isCorrectTyped = row.acceptedTyped.some(
+          (accepted) => normalizeText(accepted) === normVal
+        );
+
+        if (isCorrectChip || isCorrectTyped) {
+          correctCount++;
+          // If the user placed the base form (via chip or typing), automatically display the inflected form
+          if (normVal === normalizeText(row.basePhrase)) {
+            input.value = row.inflected;
+            userAnswers[row.id].value = row.inflected;
+          }
+
+          container.className =
+            "drop-slot relative flex items-center w-full rounded-xl px-3 py-2 text-sm font-medium transition bg-emerald-50 border border-emerald-500 text-emerald-900";
+          feedbackEl.textContent = `✓ ${row.feedback}`;
+          feedbackEl.classList.add("text-emerald-700");
+        } else {
+          container.className =
+            "drop-slot relative flex items-center w-full rounded-xl px-3 py-2 text-sm font-medium transition bg-rose-50 border border-rose-500 text-rose-900";
+          feedbackEl.textContent = "✗ Not quite right. Check the meaning of the highlighted words and try again.";
+          feedbackEl.classList.add("text-rose-600");
+        }
+      });
+
+      scoreBannerEl.textContent = `Score: ${correctCount} / ${ROWS.length}`;
+      scoreBannerEl.className =
+        correctCount === ROWS.length
+          ? "text-sm sm:text-base font-bold text-emerald-700 min-h-[24px] text-center sm:text-right"
+          : "text-sm sm:text-base font-semibold text-slate-700 min-h-[24px] text-center sm:text-right";
+    }
+
+    /**
+     * Resets the exercise to its initial state.
+     */
+    function resetExercise() {
+      Object.keys(userAnswers).forEach((key) => {
+        delete userAnswers[key];
+      });
+      selectedPhrase = null;
+      clearValidationState();
+      renderWordBank();
+      renderSentences();
+    }
+
+    // Event Listeners
+    checkBtn.addEventListener("click", checkAnswers);
+    resetBtn.addEventListener("click", resetExercise);
+
+    // Initial Render
+    renderWordBank();
+    renderSentences();
+  </script>
+</body>
+</html>
