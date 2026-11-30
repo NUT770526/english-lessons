@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercise 1. Complete the sentences</title>
+  <!-- Load Tailwind CSS for responsive layout and crisp styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter font for clean typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f4f7fb;
+      color: #1e293b;
+    }
+
+    /* Custom smooth transitions for interactive chips and dropzones */
+    .phrase-chip {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .phrase-chip:hover:not(.chip-used) {
+      transform: translateY(-1px);
+    }
+
+    /* Hover tooltip for Russian translation */
+    .phrase-chip[data-tooltip]:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 1.35;
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .phrase-chip[data-tooltip]:hover::before {
+      content: "";
+      position: absolute;
+      bottom: calc(100% + 2px);
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px 6px 0 6px;
+      border-style: solid;
+      border-color: #0f172a transparent transparent transparent;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    @media (max-width: 640px) {
+      .phrase-chip[data-tooltip]:hover::after {
+        white-space: normal;
+        width: max-content;
+        max-width: 220px;
+        text-align: center;
+      }
+    }
+
+    .drop-slot {
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 sm:p-6 md:p-10">
+
+  <!-- Main Single-Exercise Card -->
+  <main class="w-full max-w-3xl bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 md:p-10">
+    
+    <!-- Exercise Header -->
+    <header class="mb-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mb-1.5">
+          Exercise 1. Complete the sentences
+        </h1>
+        <p class="text-sm sm:text-base italic text-slate-600 leading-relaxed">
+          Complete the sentences using the expressions from the box. Make any necessary grammatical changes.
+        </p>
+      </div>
+
+      <!-- Compact Toggle for Russian Translations -->
+      <button
+        id="toggleTranslationsBtn"
+        type="button"
+        aria-pressed="false"
+        class="self-start shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 transition cursor-pointer"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>
+        </svg>
+        <span id="toggleTranslationsLabel">Show translations / Перевод</span>
+      </button>
+    </header>
+
+    <!-- Interactive Word Bank -->
+    <section aria-label="Word Bank" class="mb-7">
+      <div 
+        id="wordBank" 
+        class="flex flex-wrap gap-2.5 p-4 bg-slate-50 border border-slate-200 rounded-xl min-h-[68px]"
+      >
+        <!-- Chips are dynamically rendered via JavaScript -->
+      </div>
+      <p class="text-xs text-slate-400 mt-2">
+        Tip: Hover over any phrase to see its Russian translation, or click "Show translations / Перевод". Drag and drop or click to place into a blank.
+      </p>
+    </section>
+
+    <!-- Sentences List -->
+    <section aria-label="Sentences" class="mb-8">
+      <ol id="sentencesList" class="space-y-4">
+        <!-- Sentences are dynamically rendered via JavaScript -->
+      </ol>
+    </section>
+
+    <!-- Action Controls & Score Feedback -->
+    <footer class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3 w-full sm:w-auto justify-center sm:justify-start">
+        <button 
+          id="checkBtn" 
+          type="button"
+          class="px-6 py-2.5 bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-semibold text-sm sm:text-base rounded-xl shadow-sm transition cursor-pointer"
+        >
+          Check Answers
+        </button>
+        <button 
+          id="resetBtn" 
+          type="button"
+          class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 font-semibold text-sm sm:text-base rounded-xl border border-slate-200 transition cursor-pointer"
+        >
+          Reset
+        </button>
+      </div>
+
+      <!-- Score Counter Banner -->
+      <div 
+        id="scoreBanner" 
+        aria-live="polite"
+        class="text-sm sm:text-base font-semibold text-slate-700 min-h-[24px] text-center sm:text-right"
+      ></div>
+    </footer>
+
+  </main>
+
+  <script>
+    /**
+     * Exercise Data Configuration
+     * Contains base phrases with Russian translations for the word bank and sentence structures with
+     * target answers, inflected forms, and concise grammar feedback.
+     */
+    const PHRASE_ITEMS = [
+      {
+        phrase: "take ownership of",
+        translation: "брать на себя ответственность, проявлять инициативу"
+      },
+      {
+        phrase: "be accountable for",
+        translation: "нести ответственность за действия и их результаты"
+      },
+      {
+        phrase: "exceed expectations",
+        translation: "превосходить ожидания"
+      },
+      {
+        phrase: "fall short of expectations",
+        translation: "не оправдывать ожидания"
+      },
+      {
+        phrase: "address an issue",
+        translation: "решить проблему / заняться вопросом"
+      },
+      {
+        phrase: "an area for improvement",
+        translation: "зона для развития / область, требующая улучшения"
+      }
+    ];
+
+    const SENTENCES = [
+      {
+        id: 1,
+        before: "As a department manager, you must",
+        after: "your team's overall performance.",
+        answer: "be accountable for",
+        inflected: "be accountable for",
+        feedback: "Correct — modal verb 'must' is followed by the base infinitive."
+      },
+      {
+        id: 2,
+        before: "Despite her limited experience, Sarah's performance has",
+        after: ".",
+        answer: "exceed expectations",
+        inflected: "exceeded expectations",
+        feedback: "Correct — Present Perfect ('has') requires the past participle: exceeded expectations."
+      },
+      {
+        id: 3,
+        before: "Instead of blaming others, employees should",
+        after: "their tasks and take action.",
+        answer: "take ownership of",
+        inflected: "take ownership of",
+        feedback: "Correct — modal verb 'should' is followed by the base infinitive."
+      },
+      {
+        id: 4,
+        before: "The project's final results",
+        after: ", particularly in terms of quality.",
+        answer: "fall short of expectations",
+        inflected: "fell short of expectations",
+        feedback: "Correct — past context uses Past Simple: fell short of expectations."
+      },
+      {
+        id: 5,
+        before: "We need to",
+        after: "before it leads to further delays.",
+        answer: "address an issue",
+        inflected: "address an issue",
+        feedback: "Correct — 'need to' is followed by the base infinitive."
+      },
+      {
+        id: 6,
+        before: "Although his technical skills are excellent, communication remains",
+        after: ".",
+        answer: "an area for improvement",
+        inflected: "an area for improvement",
+        feedback: "Correct — noun phrase complement after the linking verb 'remains'."
+      }
+    ];
+
+    // Application State
+    let selectedPhrase = null;
+    let isChecked = false;
+    let showTranslations = false;
+    const userAnswers = {}; // Maps sentenceId -> chosen base phrase
+
+    // DOM References
+    const wordBankEl = document.getElementById("wordBank");
+    const sentencesListEl = document.getElementById("sentencesList");
+    const scoreBannerEl = document.getElementById("scoreBanner");
+    const checkBtn = document.getElementById("checkBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const toggleTranslationsBtn = document.getElementById("toggleTranslationsBtn");
+    const toggleTranslationsLabel = document.getElementById("toggleTranslationsLabel");
+
+    /**
+     * Renders the interactive Word Bank chips with hover tooltips and optional inline Russian translations.
+     */
+    function renderWordBank() {
+      wordBankEl.innerHTML = "";
+      const usedPhrases = new Set(Object.values(userAnswers));
+
+      PHRASE_ITEMS.forEach(({ phrase, translation }) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.draggable = true;
+
+        // Show hover tooltip when inline translations are hidden
+        if (!showTranslations) {
+          chip.setAttribute("data-tooltip", translation);
+        }
+
+        const isUsed = usedPhrases.has(phrase);
+        const isSelected = selectedPhrase === phrase;
+
+        // Base Tailwind classes
+        let classes = "phrase-chip relative flex flex-col items-start text-left px-3.5 py-2 rounded-lg text-sm border select-none cursor-grab ";
+
+        if (isSelected) {
+          classes += "bg-sky-50 border-sky-500 text-sky-900 ring-2 ring-sky-200 shadow-sm ";
+        } else if (isUsed) {
+          classes += "chip-used bg-slate-100 border-slate-200 text-slate-400 cursor-pointer ";
+        } else {
+          classes += "bg-white border-slate-300 text-slate-800 hover:border-sky-400 shadow-2xs ";
+        }
+
+        chip.className = classes;
+
+        // English expression label
+        const enSpan = document.createElement("span");
+        enSpan.className = "font-medium leading-snug";
+        enSpan.textContent = phrase;
+        chip.appendChild(enSpan);
+
+        // Inline Russian translation when toggled on
+        if (showTranslations) {
+          const ruSpan = document.createElement("span");
+          ruSpan.className = isUsed
+            ? "text-xs text-slate-400 font-normal mt-0.5 leading-snug"
+            : "text-xs text-slate-500 font-normal mt-0.5 leading-snug";
+          ruSpan.textContent = translation;
+          chip.appendChild(ruSpan);
+        }
+
+        // Drag start handler
+        chip.addEventListener("dragstart", (event) => {
+          event.dataTransfer.setData("text/plain", phrase);
+          event.dataTransfer.effectAllowed = "move";
+          selectedPhrase = phrase;
+        });
+
+        // Click-to-select handler (supports mobile & keyboard/mouse users)
+        chip.addEventListener("click", () => {
+          selectedPhrase = selectedPhrase === phrase ? null : phrase;
+          renderWordBank();
+        });
+
+        wordBankEl.appendChild(chip);
+      });
+    }
+
+    /**
+     * Toggles inline Russian translations on the word bank chips.
+     */
+    toggleTranslationsBtn.addEventListener("click", () => {
+      showTranslations = !showTranslations;
+      toggleTranslationsBtn.setAttribute("aria-pressed", String(showTranslations));
+      toggleTranslationsLabel.textContent = showTranslations
+        ? "Hide translations / Скрыть перевод"
+        : "Show translations / Перевод";
+      renderWordBank();
+    });
+
+    /**
+     * Renders all 6 exercise sentences with interactive dropzones.
+     */
+    function renderSentences() {
+      sentencesListEl.innerHTML = "";
+
+      SENTENCES.forEach((sentence) => {
+        const li = document.createElement("li");
+        li.className = "text-slate-800 text-base leading-relaxed";
+
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "flex flex-wrap items-baseline gap-x-1.5 gap-y-2";
+
+        // Sentence number
+        const numSpan = document.createElement("span");
+        numSpan.className = "font-bold text-slate-900 mr-0.5";
+        numSpan.textContent = `${sentence.id}.`;
+
+        // Text before gap
+        const beforeSpan = document.createElement("span");
+        beforeSpan.textContent = sentence.before;
+
+        // Interactive Dropzone
+        const dropzone = document.createElement("span");
+        dropzone.setAttribute("role", "button");
+        dropzone.setAttribute("tabindex", "0");
+        dropzone.setAttribute("aria-label", `Blank ${sentence.id}`);
+        dropzone.dataset.id = sentence.id;
+
+        const currentAnswer = userAnswers[sentence.id];
+        let dropClasses = "drop-slot inline-flex items-center justify-center min-w-[190px] sm:min-w-[215px] min-h-[34px] px-3 py-0.5 rounded-lg text-sm font-semibold align-middle cursor-pointer ";
+
+        if (currentAnswer) {
+          dropzone.textContent = currentAnswer;
+          dropClasses += "bg-slate-50 border border-slate-400 text-slate-900 ";
+        } else {
+          dropzone.innerHTML = "&nbsp;";
+          dropClasses += "bg-slate-50/80 border border-dashed border-slate-400 text-slate-400 hover:border-sky-500 hover:bg-sky-50/40 ";
+        }
+
+        dropzone.className = dropClasses;
+
+        // Drag & Drop Listeners
+        dropzone.addEventListener("dragover", (event) => {
+          event.preventDefault();
+          dropzone.classList.add("bg-sky-50", "border-sky-500");
+        });
+
+        dropzone.addEventListener("dragleave", () => {
+          dropzone.classList.remove("bg-sky-50", "border-sky-500");
+        });
+
+        dropzone.addEventListener("drop", (event) => {
+          event.preventDefault();
+          dropzone.classList.remove("bg-sky-50", "border-sky-500");
+          const droppedPhrase = event.dataTransfer.getData("text/plain");
+          if (droppedPhrase) {
+            placePhrase(sentence.id, droppedPhrase);
+          }
+        });
+
+        // Click-to-place or click-to-remove Listener
+        const handleSlotActivate = () => {
+          if (selectedPhrase) {
+            placePhrase(sentence.id, selectedPhrase);
+            selectedPhrase = null;
+          } else if (userAnswers[sentence.id]) {
+            delete userAnswers[sentence.id];
+            clearValidationState();
+            renderWordBank();
+            renderSentences();
+          }
+        };
+
+        dropzone.addEventListener("click", handleSlotActivate);
+        dropzone.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            handleSlotActivate();
+          }
+        });
+
+        // Text after gap
+        const afterSpan = document.createElement("span");
+        afterSpan.textContent = sentence.after;
+
+        rowDiv.appendChild(numSpan);
+        rowDiv.appendChild(beforeSpan);
+        rowDiv.appendChild(dropzone);
+        rowDiv.appendChild(afterSpan);
+
+        // Feedback line (hidden until checked)
+        const feedbackEl = document.createElement("div");
+        feedbackEl.id = `feedback-${sentence.id}`;
+        feedbackEl.className = "hidden text-xs sm:text-sm font-medium mt-1.5 pl-5";
+
+        li.appendChild(rowDiv);
+        li.appendChild(feedbackEl);
+        sentencesListEl.appendChild(li);
+      });
+    }
+
+    /**
+     * Assigns a phrase to a sentence gap, ensuring each phrase is only placed once.
+     */
+    function placePhrase(sentenceId, phrase) {
+      // Remove phrase from any previous gap it occupied
+      Object.keys(userAnswers).forEach((key) => {
+        if (userAnswers[key] === phrase) {
+          delete userAnswers[key];
+        }
+      });
+
+      userAnswers[sentenceId] = phrase;
+      clearValidationState();
+      renderWordBank();
+      renderSentences();
+    }
+
+    /**
+     * Clears previous check feedback when the user modifies answers.
+     */
+    function clearValidationState() {
+      isChecked = false;
+      scoreBannerEl.textContent = "";
+    }
+
+    /**
+     * Evaluates answers, applies automatic grammatical inflections,
+     * and displays concise grammar feedback.
+     */
+    function checkAnswers() {
+      let correctCount = 0;
+      isChecked = true;
+
+      SENTENCES.forEach((sentence) => {
+        const dropzone = document.querySelector(`.drop-slot[data-id="${sentence.id}"]`);
+        const feedbackEl = document.getElementById(`feedback-${sentence.id}`);
+        const chosen = userAnswers[sentence.id];
+
+        feedbackEl.classList.remove("hidden", "text-emerald-700", "text-rose-600");
+
+        if (!chosen) {
+          dropzone.className = "drop-slot inline-flex items-center justify-center min-w-[190px] sm:min-w-[215px] min-h-[34px] px-3 py-0.5 rounded-lg text-sm font-semibold align-middle cursor-pointer bg-rose-50 border border-rose-400 text-rose-800";
+          feedbackEl.textContent = "Please fill in this blank.";
+          feedbackEl.classList.add("text-rose-600");
+          return;
+        }
+
+        if (chosen === sentence.answer) {
+          correctCount++;
+          // Apply grammatical inflection automatically
+          dropzone.textContent = sentence.inflected;
+          dropzone.className = "drop-slot inline-flex items-center justify-center min-w-[190px] sm:min-w-[215px] min-h-[34px] px-3 py-0.5 rounded-lg text-sm font-semibold align-middle cursor-pointer bg-emerald-50 border border-emerald-500 text-emerald-900";
+          feedbackEl.textContent = `✓ ${sentence.feedback}`;
+          feedbackEl.classList.add("text-emerald-700");
+        } else {
+          dropzone.className = "drop-slot inline-flex items-center justify-center min-w-[190px] sm:min-w-[215px] min-h-[34px] px-3 py-0.5 rounded-lg text-sm font-semibold align-middle cursor-pointer bg-rose-50 border border-rose-500 text-rose-900";
+          feedbackEl.textContent = "✗ Not quite right. Check the context and try another expression.";
+          feedbackEl.classList.add("text-rose-600");
+        }
+      });
+
+      scoreBannerEl.textContent = `Score: ${correctCount} / ${SENTENCES.length}`;
+      scoreBannerEl.className = correctCount === SENTENCES.length
+        ? "text-sm sm:text-base font-bold text-emerald-700 min-h-[24px] text-center sm:text-right"
+        : "text-sm sm:text-base font-semibold text-slate-700 min-h-[24px] text-center sm:text-right";
+    }
+
+    /**
+     * Resets the exercise to its initial state.
+     */
+    function resetExercise() {
+      Object.keys(userAnswers).forEach((key) => {
+        delete userAnswers[key];
+      });
+      selectedPhrase = null;
+      clearValidationState();
+      renderWordBank();
+      renderSentences();
+    }
+
+    // Event Listeners
+    checkBtn.addEventListener("click", checkAnswers);
+    resetBtn.addEventListener("click", resetExercise);
+
+    // Initial Render
+    renderWordBank();
+    renderSentences();
+  </script>
+</body>
+</html>
