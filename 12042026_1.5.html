@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивное аудирование — Where are my things?</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter и Nunito для дружелюбного образовательного интерфейса -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FAF7F2; /* Теплый кремово-пастельный фон */
+            color: #3D405B;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Nunito', sans-serif;
+        }
+        /* Стили для интерактивных слов в транскрипте */
+        .vocab-word {
+            border-bottom: 2px dashed #9D8DF1;
+            background-color: rgba(157, 141, 241, 0.12);
+            border-radius: 6px;
+            padding: 1px 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-block;
+            line-height: 1.4;
+        }
+        .vocab-word:hover, .vocab-word.active-word {
+            background-color: #E2DCFF;
+            border-bottom-color: #6B5CE7;
+            color: #2B2D42;
+        }
+        /* Подсветка текущей озвучиваемой реплики */
+        .dialogue-line {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        .dialogue-line.speaking {
+            background-color: #F0F4EF; /* Нежный шалфейный оттенок */
+            border-left-color: #81B29A;
+            transform: translateX(4px);
+        }
+        /* Плавное появление всплывающей подсказки */
+        #vocab-tooltip {
+            transition: opacity 0.18s ease, transform 0.18s ease;
+        }
+        /* Кастомные скроллбары для аккуратности */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF7F2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D8D2C7;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-6 px-4 sm:px-6 lg:px-8 selection:bg-purple-200">
+
+    <!-- Главный контейнер -->
+    <div class="max-w-4xl mx-auto space-y-6">
+
+        <!-- Шапка карточки задания -->
+        <header class="bg-white/90 backdrop-blur-sm rounded-3xl p-6 sm:p-8 shadow-sm border border-[#EAE4D7]">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-[#E8EFEA] text-[#4E7A65] mb-2">
+                        Аудирование и лексика • Level A1–A2
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#2B2D42]">
+                        Where are my things? 🎧
+                    </h1>
+                    <p class="text-sm sm:text-base text-[#6C6F85] mt-1">
+                        Прослушайте диалог Джека с родителями, изучите новые слова и выполните задания ниже.
+                    </p>
+                </div>
+                <!-- Мини-индикатор прогресса -->
+                <div id="global-score-badge" class="hidden bg-[#F3EFFE] border border-[#DCD3FF] rounded-2xl px-4 py-3 text-center">
+                    <div class="text-xs font-medium text-[#6B5CE7]">Ваш результат</div>
+                    <div id="global-score-text" class="text-xl font-extrabold text-[#4B3CC4]">0 / 16</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Блок 1: Аудиоплеер и управление транскриптом -->
+        <section class="bg-white rounded-3xl p-6 shadow-sm border border-[#EAE4D7] space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-[#FCEEE9] text-[#E07A5F] flex items-center justify-center text-xl shadow-inner">
+                        🔊
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-[#2B2D42]">1. Аудиозапись диалога</h2>
+                        <p id="audio-status" class="text-xs text-[#7D8096]">Нажмите «Слушать», чтобы начать воспроизведение</p>
+                    </div>
+                </div>
+
+                <!-- Выбор скорости речи -->
+                <div class="flex items-center gap-2 bg-[#F7F5F0] p-1.5 rounded-2xl self-start sm:self-auto">
+                    <span class="text-xs font-medium text-[#6C6F85] pl-2">Скорость:</span>
+                    <button type="button" onclick="setSpeed(0.75)" id="speed-0.75" class="speed-btn px-2.5 py-1 rounded-xl text-xs font-semibold text-[#5A5D72] hover:bg-white transition">0.75x</button>
+                    <button type="button" onclick="setSpeed(1.0)" id="speed-1.0" class="speed-btn px-2.5 py-1 rounded-xl text-xs font-semibold bg-white text-[#2B2D42] shadow-sm transition">1.0x</button>
+                    <button type="button" onclick="setSpeed(1.25)" id="speed-1.25" class="speed-btn px-2.5 py-1 rounded-xl text-xs font-semibold text-[#5A5D72] hover:bg-white transition">1.25x</button>
+                </div>
+            </div>
+
+            <!-- Кнопки управления плеером и кнопка открытия транскрипта -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" id="btn-play" onclick="playDialogue()" class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#81B29A] hover:bg-[#6FA189] active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        <span>Слушать</span>
+                    </button>
+
+                    <button type="button" id="btn-pause" onclick="pauseDialogue()" disabled class="flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#F4EFE6] hover:bg-[#EAE2D3] disabled:opacity-45 disabled:cursor-not-allowed text-[#4A4D63] font-semibold text-sm transition cursor-pointer">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                        <span>Пауза</span>
+                    </button>
+
+                    <button type="button" id="btn-stop" onclick="stopDialogue()" disabled class="flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#FCEEE9] hover:bg-[#F8DFD6] disabled:opacity-45 disabled:cursor-not-allowed text-[#C85A3F] font-semibold text-sm transition cursor-pointer">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+                        <span>Стоп</span>
+                    </button>
+                </div>
+
+                <!-- Кнопка показать/скрыть транскрипт -->
+                <button type="button" id="btn-toggle-transcript" onclick="toggleTranscript()" class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#EFEAFE] hover:bg-[#E4DCFC] text-[#5B4BC4] font-semibold text-sm transition cursor-pointer">
+                    <span id="transcript-btn-icon">📖</span>
+                    <span id="transcript-btn-text">Открыть транскрипт</span>
+                </button>
+            </div>
+
+            <!-- Блок транскрипта (изначально скрыт для тренировки восприятия на слух) -->
+            <div id="transcript-container" class="hidden pt-4 border-t border-[#F0ECE1] space-y-4">
+                <div class="bg-[#F8F6FF] border border-[#E5DFFB] rounded-2xl p-3.5 flex items-start gap-3 text-xs sm:text-sm text-[#57527E]">
+                    <span class="text-lg leading-none">💡</span>
+                    <p>
+                        <strong>Подсказка:</strong> Наведите курсор (или нажмите на телефоне) на любое выделенное слово, чтобы увидеть его <strong>транскрипцию</strong>, <strong>перевод</strong> и прослушать произношение. Вы также можете нажать на любую реплику, чтобы прослушать её отдельно.
+                    </p>
+                </div>
+
+                <!-- Контейнер строк диалога -->
+                <div id="transcript-lines" class="space-y-2 text-base sm:text-[17px] leading-relaxed">
+                    <!-- Строки генерируются через JS для точной привязки озвучки и словаря -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Форма со всеми упражнениями -->
+        <div class="space-y-6">
+
+            <!-- Упражнение 1: Tick (Чекбоксы из задания) -->
+            <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-[#EAE4D7]">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#E07A5F]">Задание 1</span>
+                        <h3 class="text-lg sm:text-xl font-bold text-[#2B2D42] mt-0.5">
+                            Tick the items Jack was looking for
+                        </h3>
+                        <p class="text-sm text-[#6C6F85]">Отметьте галочкой предметы, которые искал Джек в диалоге.</p>
+                    </div>
+                    <span id="ex1-score" class="text-sm font-bold px-3 py-1 rounded-full bg-[#F7F5F0] text-[#6C6F85]"></span>
+                </div>
+
+                <div id="ex1-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                    <!-- Элементы генерируются JS -->
+                </div>
+            </section>
+
+            <!-- Упражнение 2: Multiple Choice (4 вопроса из скриншотов) -->
+            <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-[#EAE4D7]">
+                <div class="flex items-center justify-between mb-5">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#81B29A]">Задание 2</span>
+                        <h3 class="text-lg sm:text-xl font-bold text-[#2B2D42] mt-0.5">
+                            Where are Jack's things?
+                        </h3>
+                        <p class="text-sm text-[#6C6F85]">Выберите правильный вариант ответа на каждый вопрос.</p>
+                    </div>
+                    <span id="ex2-score" class="text-sm font-bold px-3 py-1 rounded-full bg-[#F7F5F0] text-[#6C6F85]"></span>
+                </div>
+
+                <div id="ex2-list" class="space-y-6">
+                    <!-- Вопросы генерируются JS -->
+                </div>
+            </section>
+
+            <!-- Упражнение 3: Дополнительное задание на предлоги места -->
+            <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-[#EAE4D7]">
+                <div class="flex items-center justify-between mb-5">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#7B68EE]">Задание 3 • Дополнительно</span>
+                        <h3 class="text-lg sm:text-xl font-bold text-[#2B2D42] mt-0.5">
+                            Prepositions of Place (Предлоги места)
+                        </h3>
+                        <p class="text-sm text-[#6C6F85]">Вставьте подходящие предлоги места по смыслу текста: <strong>behind, on, by, under</strong>.</p>
+                    </div>
+                    <span id="ex3-score" class="text-sm font-bold px-3 py-1 rounded-full bg-[#F7F5F0] text-[#6C6F85]"></span>
+                </div>
+
+                <div id="ex3-list" class="space-y-4 text-base sm:text-lg text-[#2B2D42]">
+                    <!-- Предложения с выпадающими списками генерируются JS -->
+                </div>
+            </section>
+
+            <!-- Упражнение 4: Дополнительное задание True / False -->
+            <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-[#EAE4D7]">
+                <div class="flex items-center justify-between mb-5">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#D4A373]">Задание 4 • Дополнительно</span>
+                        <h3 class="text-lg sm:text-xl font-bold text-[#2B2D42] mt-0.5">
+                            True or False? (Верно или неверно?)
+                        </h3>
+                        <p class="text-sm text-[#6C6F85]">Определите, соответствуют ли утверждения содержанию диалога.</p>
+                    </div>
+                    <span id="ex4-score" class="text-sm font-bold px-3 py-1 rounded-full bg-[#F7F5F0] text-[#6C6F85]"></span>
+                </div>
+
+                <div id="ex4-list" class="space-y-3">
+                    <!-- Утверждения True/False генерируются JS -->
+                </div>
+            </section>
+
+            <!-- Панель проверки и сброса всех ответов -->
+            <div class="bg-white/95 rounded-3xl p-6 shadow-sm border border-[#EAE4D7] flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div id="feedback-banner" class="text-sm font-medium text-[#5A5D72]">
+                    Выполните все упражнения и нажмите кнопку проверки, чтобы узнать свой результат.
+                </div>
+                <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+                    <button type="button" onclick="resetAllExercises()" class="px-5 py-3 rounded-2xl bg-[#F4EFE6] hover:bg-[#E9E0D1] text-[#5A5D72] font-semibold text-sm transition cursor-pointer">
+                        Сбросить всё
+                    </button>
+                    <button type="button" onclick="checkAllExercises()" class="px-6 py-3 rounded-2xl bg-[#6B5CE7] hover:bg-[#5848D6] active:scale-[0.99] text-white font-bold text-sm shadow-sm transition cursor-pointer">
+                        Проверить ответы ✓
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Всплывающая карточка словаря (Tooltip) -->
+    <div id="vocab-tooltip" class="fixed z-50 hidden opacity-0 pointer-events-auto bg-white rounded-2xl shadow-xl border border-[#DFD8F7] p-3.5 w-64 transform -translate-y-1">
+        <div class="flex items-start justify-between gap-2">
+            <div>
+                <div id="tt-word" class="font-bold text-base text-[#2B2D42]">air pods</div>
+                <div id="tt-ipa" class="text-xs font-mono text-[#7B68EE] mt-0.5">/ˈeə pɒdz/</div>
+            </div>
+            <button type="button" id="tt-speak-btn" title="Прослушать слово" class="w-9 h-9 rounded-xl bg-[#EFEAFE] hover:bg-[#E0D6FC] text-[#5B4BC4] flex items-center justify-center transition cursor-pointer shrink-0">
+                🔊
+            </button>
+        </div>
+        <div class="mt-2 pt-2 border-t border-[#F3F0FA] text-sm font-medium text-[#4A4D63]" id="tt-trans">
+            беспроводные наушники
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. ДАННЫЕ ДИАЛОГА И СЛОВАРЯ
+           ========================================================================== */
+        const dialogueData = [
+            { speaker: "Jack", role: "jack", text: "Dad, where are my air pods?" },
+            { speaker: "Dad",  role: "dad",  text: "Here they are, behind the sofa." },
+            { speaker: "Jack", role: "jack", text: "And have you seen my keys?" },
+            { speaker: "Dad",  role: "dad",  text: "No, Jack, of course I haven't. They're on the desk. By the computer." },
+            { speaker: "Jack", role: "jack", text: "OK, thanks. And where are my new trainers?" },
+            { speaker: "Dad",  role: "dad",  text: "Oh, I don't know. Ask your mum." },
+            { speaker: "Jack", role: "jack", text: "Mum, where are my new trainers?" },
+            { speaker: "Mum",  role: "mum",  text: "They're under the chair by the window." },
+            { speaker: "Jack", role: "jack", text: "And where's my backpack?" },
+            { speaker: "Mum",  role: "mum",  text: "Oh, Jack. It's by the door. Where it always is." },
+            { speaker: "Jack", role: "jack", text: "Thanks, Mum." },
+            { speaker: "Mum",  role: "mum",  text: "Right. Are you ready, Jack?" },
+            { speaker: "Jack", role: "jack", text: "Yes. Thanks for your help. Bye, Mum. See you after school." },
+            { speaker: "Mum",  role: "mum",  text: "Bye, sweetheart." }
+        ];
+
+        // Словарь: фразы и отдельные слова с транскрипцией (IPA) и переводом на русский
+        const dictionary = {
+            "where": { ipa: "/weə(r)/", ru: "где, куда" },
+            "air pods": { ipa: "/ˈeə pɒdz/", ru: "беспроводные наушники (AirPods)" },
+            "here they are": { ipa: "/hɪə ðeɪ ɑː/", ru: "вот же они" },
+            "behind": { ipa: "/bɪˈhaɪnd/", ru: "за, позади" },
+            "sofa": { ipa: "/ˈsəʊfə/", ru: "диван" },
+            "have you seen": { ipa: "/hæv juː siːn/", ru: "ты не видел?" },
+            "keys": { ipa: "/kiːz/", ru: "ключи" },
+            "of course": { ipa: "/əv kɔːs/", ru: "конечно" },
+            "desk": { ipa: "/desk/", ru: "письменный стол" },
+            "by": { ipa: "/baɪ/", ru: "у, около, рядом с" },
+            "computer": { ipa: "/kəmˈpjuːtə(r)/", ru: "компьютер" },
+            "new": { ipa: "/njuː/", ru: "новый, новые" },
+            "trainers": { ipa: "/ˈtreɪnəz/", ru: "кроссовки" },
+            "know": { ipa: "/nəʊ/", ru: "знать" },
+            "ask": { ipa: "/ɑːsk/", ru: "спроси, спрашивать" },
+            "mum": { ipa: "/mʌm/", ru: "мама" },
+            "under": { ipa: "/ˈʌndə(r)/", ru: "под" },
+            "chair": { ipa: "/tʃeə(r)/", ru: "стул, кресло" },
+            "window": { ipa: "/ˈwɪndəʊ/", ru: "окно" },
+            "backpack": { ipa: "/ˈbækpæk/", ru: "рюкзак" },
+            "door": { ipa: "/dɔː(r)/", ru: "дверь" },
+            "always": { ipa: "/ˈɔːlweɪz/", ru: "всегда" },
+            "ready": { ipa: "/ˈredi/", ru: "готов, готовый" },
+            "help": { ipa: "/help/", ru: "помощь" },
+            "after school": { ipa: "/ˈɑːftə skuːl/", ru: "после школы" },
+            "sweetheart": { ipa: "/ˈswiːthɑːt/", ru: "дорогой, милый (ласковое обращение)" }
+        };
+
+        /* ==========================================================================
+           2. ДАННЫЕ УПРАЖНЕНИЙ
+           ========================================================================== */
+        // Задание 1: Чекбоксы
+        const ex1Items = [
+            { id: "airpods", label: "AirPods", correct: true },
+            { id: "camera", label: "Camera", correct: false },
+            { id: "bag", label: "Bag", correct: false },
+            { id: "keys", label: "Keys", correct: true },
+            { id: "trainers", label: "New trainers", correct: true },
+            { id: "suitcase", label: "Suitcase", correct: false },
+            { id: "backpack", label: "Backpack", correct: true },
+            { id: "cup", label: "Cup", correct: false },
+            { id: "plant", label: "Plant", correct: false }
+        ];
+
+        // Задание 2: Тест с выбором одного ответа
+        const ex2Questions = [
+            {
+                id: "q1",
+                question: "1. Where are Jack's AirPods?",
+                options: ["On the desk", "Behind the sofa", "Under the chair", "By the door"],
+                correctIndex: 1
+            },
+            {
+                id: "q2",
+                question: "2. Where are Jack's keys?",
+                options: ["In the backpack", "Under the chair", "On the desk by the computer", "Behind the sofa"],
+                correctIndex: 2
+            },
+            {
+                id: "q3",
+                question: "3. Where are Jack’s new trainers?",
+                options: ["Behind the sofa", "By the door", "On the desk", "Under the chair by the window"],
+                correctIndex: 3
+            },
+            {
+                id: "q4",
+                question: "4. Where is Jack's backpack?",
+                options: ["Under the chair", "By the door", "On the sofa", "Behind the sofa"],
+                correctIndex: 1
+            }
+        ];
+
+        // Задание 3: Предлоги места (выпадающие списки)
+        const ex3Sentences = [
+            {
+                parts: ["1. The AirPods are ", " the sofa."],
+                answers: ["behind"]
+            },
+            {
+                parts: ["2. The keys are ", " the desk, ", " the computer."],
+                answers: ["on", "by"]
+            },
+            {
+                parts: ["3. The new trainers are ", " the chair ", " the window."],
+                answers: ["under", "by"]
+            },
+            {
+                parts: ["4. The backpack is ", " the door."],
+                answers: ["by"]
+            }
+        ];
+
+        // Задание 4: True / False
+        const ex4Statements = [
+            { text: "1. Dad knew where Jack's new trainers were.", answer: false },
+            { text: "2. Jack's backpack is usually by the door.", answer: true },
+            { text: "3. Jack is going to school.", answer: true },
+            { text: "4. Mum found Jack's keys behind the sofa.", answer: false }
+        ];
+
+        /* ==========================================================================
+           3. ОЗВУЧКА ДИАЛОГА И ОТДЕЛЬНЫХ СЛОВ (Web Speech API)
+           ========================================================================== */
+        let speechRate = 1.0;
+        let isPlaying = false;
+        let isPaused = false;
+        let currentLineIndex = 0;
+        let availableVoices = [];
+
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            availableVoices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
+        }
+
+        if ('speechSynthesis' in window) {
+            loadVoices();
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        // Подбор подходящего голоса для персонажа (Jack, Dad, Mum)
+        function getVoiceForRole(role) {
+            if (!availableVoices.length) loadVoices();
+            if (!availableVoices.length) return null;
+
+            const femaleKeywords = ['female', 'samantha', 'victoria', 'karen', 'moira', 'tessa', 'zira', 'hazel', 'susan', 'google uk english female'];
+            const maleKeywords = ['male', 'daniel', 'alex', 'fred', 'tom', 'oliver', 'arthur', 'david', 'mark', 'george', 'google uk english male'];
+
+            if (role === 'mum') {
+                const mumVoice = availableVoices.find(v => femaleKeywords.some(k => v.name.toLowerCase().includes(k)));
+                return mumVoice || availableVoices[0];
+            } else {
+                const maleVoices = availableVoices.filter(v => maleKeywords.some(k => v.name.toLowerCase().includes(k)));
+                if (maleVoices.length >= 2) {
+                    return role === 'dad' ? maleVoices[0] : maleVoices[1];
+                }
+                return maleVoices[0] || availableVoices[0];
+            }
+        }
+
+        function setSpeed(rate) {
+            speechRate = rate;
+            document.querySelectorAll('.speed-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-[#2B2D42]', 'shadow-sm');
+                btn.classList.add('text-[#5A5D72]');
+            });
+            const activeBtn = document.getElementById(`speed-${rate}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-white', 'text-[#2B2D42]', 'shadow-sm');
+                activeBtn.classList.remove('text-[#5A5D72]');
+            }
+        }
+
+        function updatePlayerUI() {
+            const btnPlay = document.getElementById('btn-play');
+            const btnPause = document.getElementById('btn-pause');
+            const btnStop = document.getElementById('btn-stop');
+            const status = document.getElementById('audio-status');
+
+            if (isPlaying && !isPaused) {
+                btnPlay.disabled = true;
+                btnPlay.classList.add('opacity-50', 'cursor-not-allowed');
+                btnPause.disabled = false;
+                btnStop.disabled = false;
+                status.textContent = `Воспроизведение реплики ${currentLineIndex + 1} из ${dialogueData.length}...`;
+            } else if (isPaused) {
+                btnPlay.disabled = false;
+                btnPlay.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnPlay.querySelector('span').textContent = 'Продолжить';
+                btnPause.disabled = true;
+                btnStop.disabled = false;
+                status.textContent = 'Пауза';
+            } else {
+                btnPlay.disabled = false;
+                btnPlay.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnPlay.querySelector('span').textContent = 'Слушать';
+                btnPause.disabled = true;
+                btnStop.disabled = true;
+                status.textContent = 'Нажмите «Слушать», чтобы начать воспроизведение';
+            }
+        }
+
+        function highlightLine(index) {
+            document.querySelectorAll('.dialogue-line').forEach((el, idx) => {
+                if (idx === index) {
+                    el.classList.add('speaking');
+                } else {
+                    el.classList.remove('speaking');
+                }
+            });
+        }
+
+        function speakLine(index, singleLineOnly = false) {
+            if (!('speechSynthesis' in window)) {
+                document.getElementById('audio-status').textContent = 'Ваш браузер не поддерживает озвучку текста.';
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+
+            if (index >= dialogueData.length) {
+                stopDialogue();
+                return;
+            }
+
+            currentLineIndex = index;
+            isPlaying = true;
+            isPaused = false;
+            updatePlayerUI();
+            highlightLine(index);
+
+            const line = dialogueData[index];
+            const utterance = new SpeechSynthesisUtterance(line.text);
+            utterance.lang = 'en-GB';
+            utterance.rate = speechRate;
+
+            const voice = getVoiceForRole(line.role);
+            if (voice) utterance.voice = voice;
+
+            // Различаем интонацию и высоту голоса для Джека, Папы и Мамы
+            if (line.role === 'jack') {
+                utterance.pitch = 1.15;
+            } else if (line.role === 'dad') {
+                utterance.pitch = 0.85;
+            } else if (line.role === 'mum') {
+                utterance.pitch = 1.18;
+            }
+
+            utterance.onend = () => {
+                if (!isPlaying || isPaused) return;
+                if (singleLineOnly) {
+                    stopDialogue();
+                } else {
+                    setTimeout(() => {
+                        if (isPlaying && !isPaused) {
+                            speakLine(index + 1, false);
+                        }
+                    }, 320);
+                }
+            };
+
+            utterance.onerror = () => {
+                if (isPlaying && !singleLineOnly) {
+                    speakLine(index + 1, false);
+                } else {
+                    stopDialogue();
+                }
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function playDialogue() {
+            if (isPaused) {
+                isPaused = false;
+                updatePlayerUI();
+                speakLine(currentLineIndex, false);
+                return;
+            }
+            speakLine(0, false);
+        }
+
+        function pauseDialogue() {
+            if (!isPlaying) return;
+            isPaused = true;
+            window.speechSynthesis.cancel();
+            updatePlayerUI();
+        }
+
+        function stopDialogue() {
+            isPlaying = false;
+            isPaused = false;
+            currentLineIndex = 0;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            highlightLine(-1);
+            updatePlayerUI();
+        }
+
+        // Озвучивание отдельного слова/фразы из всплывающей подсказки
+        function speakWord(wordText) {
+            if (!('speechSynthesis' in window)) return;
+            // Если сейчас играет весь диалог, ставим на паузу
+            if (isPlaying) {
+                pauseDialogue();
+            } else {
+                window.speechSynthesis.cancel();
+            }
+            const u = new SpeechSynthesisUtterance(wordText);
+            u.lang = 'en-GB';
+            u.rate = 0.9;
+            const voice = getVoiceForRole('mum');
+            if (voice) u.voice = voice;
+            window.speechSynthesis.speak(u);
+        }
+
+        /* ==========================================================================
+           4. ТРАНСКРИПТ И ИНТЕРАКТИВНЫЕ ПОДСКАЗКИ ПРИ НАВЕДЕНИИ
+           ========================================================================== */
+        function toggleTranscript() {
+            const container = document.getElementById('transcript-container');
+            const btnText = document.getElementById('transcript-btn-text');
+            const btnIcon = document.getElementById('transcript-btn-icon');
+
+            const isHidden = container.classList.contains('hidden');
+            if (isHidden) {
+                container.classList.remove('hidden');
+                btnText.textContent = 'Скрыть транскрипт';
+                btnIcon.textContent = '🙈';
+            } else {
+                container.classList.add('hidden');
+                btnText.textContent = 'Открыть транскрипт';
+                btnIcon.textContent = '📖';
+                hideTooltip();
+            }
+        }
+
+        // Разметка слов из словаря внутри строки текста
+        function formatTextWithVocab(text) {
+            // Сортируем ключи от длинных фраз к коротким словам
+            const keys = Object.keys(dictionary).sort((a, b) => b.length - a.length);
+            const escapedKeys = keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+            const regex = new RegExp(`\\b(${escapedKeys.join('|')})\\b`, 'gi');
+
+            return text.replace(regex, (match) => {
+                const key = match.toLowerCase();
+                return `<span class="vocab-word" data-key="${key}">${match}</span>`;
+            });
+        }
+
+        function renderTranscript() {
+            const container = document.getElementById('transcript-lines');
+            container.innerHTML = '';
+
+            const speakerColors = {
+                jack: 'bg-[#E6F0FA] text-[#3A6EA5]',
+                dad:  'bg-[#E8EFEA] text-[#4E7A65]',
+                mum:  'bg-[#FCEEE9] text-[#C85A3F]'
+            };
+
+            dialogueData.forEach((line, idx) => {
+                const row = document.createElement('div');
+                row.className = 'dialogue-line flex items-start gap-3 p-2.5 rounded-2xl hover:bg-[#FAF8F4]';
+                row.innerHTML = `
+                    <button type="button" onclick="speakLine(${idx}, true)" title="Прослушать эту реплику" class="mt-0.5 shrink-0 px-2.5 py-1 rounded-xl text-xs font-bold ${speakerColors[line.role]} hover:opacity-80 transition cursor-pointer flex items-center gap-1">
+                        <span>${line.speaker}</span>
+                        <span class="text-[10px] opacity-75">▶</span>
+                    </button>
+                    <div class="text-[#2B2D42] flex-1">${formatTextWithVocab(line.text)}</div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // Логика всплывающей карточки (Tooltip)
+        const tooltip = document.getElementById('vocab-tooltip');
+        const ttWord = document.getElementById('tt-word');
+        const ttIpa = document.getElementById('tt-ipa');
+        const ttTrans = document.getElementById('tt-trans');
+        const ttSpeakBtn = document.getElementById('tt-speak-btn');
+        let hideTooltipTimer = null;
+        let currentActiveSpan = null;
+
+        function showTooltip(targetEl) {
+            clearTimeout(hideTooltipTimer);
+            const key = targetEl.getAttribute('data-key');
+            const entry = dictionary[key];
+            if (!entry) return;
+
+            if (currentActiveSpan) currentActiveSpan.classList.remove('active-word');
+            currentActiveSpan = targetEl;
+            targetEl.classList.add('active-word');
+
+            ttWord.textContent = targetEl.textContent;
+            ttIpa.textContent = entry.ipa;
+            ttTrans.textContent = entry.ru;
+            ttSpeakBtn.onclick = (e) => {
+                e.stopPropagation();
+                speakWord(targetEl.textContent);
+            };
+
+            tooltip.classList.remove('hidden');
+
+            // Расчет координат так, чтобы карточка не выходила за края экрана
+            const rect = targetEl.getBoundingClientRect();
+            const ttRect = tooltip.getBoundingClientRect();
+
+            let top = rect.top - ttRect.height - 10;
+            if (top < 12) {
+                top = rect.bottom + 10; // Показываем снизу, если сверху мало места
+            }
+
+            let left = rect.left + (rect.width / 2) - (ttRect.width / 2);
+            if (left < 12) left = 12;
+            if (left + ttRect.width > window.innerWidth - 12) {
+                left = window.innerWidth - ttRect.width - 12;
+            }
+
+            tooltip.style.top = `${top}px`;
+            tooltip.style.left = `${left}px`;
+
+            requestAnimationFrame(() => {
+                tooltip.classList.remove('opacity-0', '-translate-y-1');
+            });
+        }
+
+        function hideTooltip() {
+            tooltip.classList.add('opacity-0', '-translate-y-1');
+            if (currentActiveSpan) {
+                currentActiveSpan.classList.remove('active-word');
+                currentActiveSpan = null;
+            }
+            setTimeout(() => {
+                if (tooltip.classList.contains('opacity-0')) {
+                    tooltip.classList.add('hidden');
+                }
+            }, 180);
+        }
+
+        // Делегирование событий наведения и клика по словам
+        document.addEventListener('mouseover', (e) => {
+            const wordEl = e.target.closest('.vocab-word');
+            if (wordEl) {
+                showTooltip(wordEl);
+            } else if (!e.target.closest('#vocab-tooltip')) {
+                hideTooltipTimer = setTimeout(hideTooltip, 220);
+            }
+        });
+
+        tooltip.addEventListener('mouseenter', () => {
+            clearTimeout(hideTooltipTimer);
+        });
+
+        tooltip.addEventListener('mouseleave', () => {
+            hideTooltipTimer = setTimeout(hideTooltip, 200);
+        });
+
+        // Поддержка тапа на сенсорных экранах и озвучка по клику
+        document.addEventListener('click', (e) => {
+            const wordEl = e.target.closest('.vocab-word');
+            if (wordEl) {
+                e.stopPropagation();
+                showTooltip(wordEl);
+                speakWord(wordEl.textContent);
+            } else if (!e.target.closest('#vocab-tooltip')) {
+                hideTooltip();
+            }
+        });
+
+        /* ==========================================================================
+           5. РЕНДЕРИНГ И ПРОВЕРКА УПРАЖНЕНИЙ
+           ========================================================================== */
+        function renderExercises() {
+            // 1. Чекбоксы
+            const ex1Container = document.getElementById('ex1-list');
+            ex1Container.innerHTML = ex1Items.map((item, idx) => `
+                <label id="ex1-label-${idx}" class="flex items-center gap-3 p-3.5 rounded-2xl border border-[#EAE4D7] bg-[#FCFBF9] hover:bg-[#F5F2EB] transition cursor-pointer select-none">
+                    <input type="checkbox" id="ex1-cb-${idx}" class="w-5 h-5 rounded-md accent-[#6B5CE7] cursor-pointer">
+                    <span class="font-medium text-[#2B2D42] text-sm sm:text-base">${item.label}</span>
+                    <span id="ex1-mark-${idx}" class="ml-auto text-sm font-bold"></span>
+                </label>
+            `).join('');
+
+            // 2. Multiple Choice
+            const ex2Container = document.getElementById('ex2-list');
+            ex2Container.innerHTML = ex2Questions.map((q, qIdx) => `
+                <div class="p-4 sm:p-5 rounded-2xl bg-[#FCFBF9] border border-[#EFEAE0]">
+                    <p class="font-bold text-[#2B2D42] mb-3 text-base">${q.question}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        ${q.options.map((opt, oIdx) => `
+                            <label id="ex2-lbl-${qIdx}-${oIdx}" class="flex items-center gap-3 p-3 rounded-xl border border-[#E6E0D4] bg-white hover:bg-[#F7F4FD] transition cursor-pointer">
+                                <input type="radio" name="ex2-q-${qIdx}" value="${oIdx}" class="w-4 h-4 accent-[#6B5CE7] cursor-pointer">
+                                <span class="text-sm sm:text-base text-[#3D405B]">${opt}</span>
+                                <span id="ex2-mark-${qIdx}-${oIdx}" class="ml-auto text-sm font-bold"></span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            // 3. Предлоги места (Dropdowns)
+            const ex3Container = document.getElementById('ex3-list');
+            const prepositions = ["behind", "on", "by", "under"];
+            ex3Container.innerHTML = ex3Sentences.map((item, sIdx) => {
+                let html = `<div class="p-4 rounded-2xl bg-[#FCFBF9] border border-[#EFEAE0] flex flex-wrap items-center gap-y-2 leading-loose">`;
+                item.parts.forEach((part, pIdx) => {
+                    html += `<span>${part}</span>`;
+                    if (pIdx < item.answers.length) {
+                        html += `
+                            <select id="ex3-sel-${sIdx}-${pIdx}" class="mx-2 px-3 py-1 rounded-xl border-2 border-[#DCD5F2] bg-white text-[#4B3CC4] font-semibold text-sm sm:text-base focus:outline-none focus:border-[#6B5CE7] cursor-pointer">
+                                <option value="">— выбрать —</option>
+                                ${prepositions.map(p => `<option value="${p}">${p}</option>`).join('')}
+                            </select>
+                        `;
+                    }
+                });
+                html += `<span id="ex3-mark-${sIdx}" class="ml-auto text-sm font-bold"></span></div>`;
+                return html;
+            }).join('');
+
+            // 4. True / False
+            const ex4Container = document.getElementById('ex4-list');
+            ex4Container.innerHTML = ex4Statements.map((st, idx) => `
+                <div id="ex4-row-${idx}" class="p-4 rounded-2xl bg-[#FCFBF9] border border-[#EFEAE0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <span class="text-sm sm:text-base font-medium text-[#2B2D42]">${st.text}</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="ex4-q-${idx}" value="true" class="peer sr-only">
+                            <span class="inline-block px-4 py-1.5 rounded-xl border border-[#DCD6C8] bg-white text-xs sm:text-sm font-semibold text-[#5A5D72] peer-checked:bg-[#81B29A] peer-checked:text-white peer-checked:border-[#81B29A] transition">
+                                True (Верно)
+                            </span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="ex4-q-${idx}" value="false" class="peer sr-only">
+                            <span class="inline-block px-4 py-1.5 rounded-xl border border-[#DCD6C8] bg-white text-xs sm:text-sm font-semibold text-[#5A5D72] peer-checked:bg-[#E07A5F] peer-checked:text-white peer-checked:border-[#E07A5F] transition">
+                                False (Неверно)
+                            </span>
+                        </label>
+                        <span id="ex4-mark-${idx}" class="w-6 text-center font-bold"></span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function checkAllExercises() {
+            let totalScore = 0;
+            let maxScore = 0;
+
+            // --- Проверка Задания 1 (4 правильных предмета) ---
+            let ex1Correct = 0;
+            const ex1Total = ex1Items.filter(i => i.correct).length;
+            maxScore += ex1Total;
+
+            ex1Items.forEach((item, idx) => {
+                const cb = document.getElementById(`ex1-cb-${idx}`);
+                const lbl = document.getElementById(`ex1-label-${idx}`);
+                const mark = document.getElementById(`ex1-mark-${idx}`);
+
+                lbl.classList.remove('border-emerald-400', 'bg-emerald-50/60', 'border-rose-400', 'bg-rose-50/60');
+                mark.textContent = '';
+
+                if (cb.checked && item.correct) {
+                    ex1Correct++;
+                    lbl.classList.add('border-emerald-400', 'bg-emerald-50/60');
+                    mark.textContent = '✓';
+                    mark.className = 'ml-auto text-sm font-bold text-emerald-600';
+                } else if (cb.checked && !item.correct) {
+                    lbl.classList.add('border-rose-400', 'bg-rose-50/60');
+                    mark.textContent = '✕';
+                    mark.className = 'ml-auto text-sm font-bold text-rose-600';
+                } else if (!cb.checked && item.correct) {
+                    lbl.classList.add('border-amber-300', 'bg-amber-50/40');
+                    mark.textContent = 'Пропущено';
+                    mark.className = 'ml-auto text-xs font-semibold text-amber-600';
+                }
+            });
+            totalScore += ex1Correct;
+            document.getElementById('ex1-score').textContent = `${ex1Correct} / ${ex1Total}`;
+
+            // --- Проверка Задания 2 (4 вопроса) ---
+            let ex2Correct = 0;
+            const ex2Total = ex2Questions.length;
+            maxScore += ex2Total;
+
+            ex2Questions.forEach((q, qIdx) => {
+                const selected = document.querySelector(`input[name="ex2-q-${qIdx}"]:checked`);
+                q.options.forEach((_, oIdx) => {
+                    const lbl = document.getElementById(`ex2-lbl-${qIdx}-${oIdx}`);
+                    const mark = document.getElementById(`ex2-mark-${qIdx}-${oIdx}`);
+                    lbl.classList.remove('border-emerald-400', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+                    mark.textContent = '';
+                });
+
+                if (selected) {
+                    const chosenIdx = parseInt(selected.value, 10);
+                    const chosenLbl = document.getElementById(`ex2-lbl-${qIdx}-${chosenIdx}`);
+                    const chosenMark = document.getElementById(`ex2-mark-${qIdx}-${chosenIdx}`);
+
+                    if (chosenIdx === q.correctIndex) {
+                        ex2Correct++;
+                        chosenLbl.classList.add('border-emerald-400', 'bg-emerald-50');
+                        chosenMark.textContent = '✓';
+                        chosenMark.className = 'ml-auto text-sm font-bold text-emerald-600';
+                    } else {
+                        chosenLbl.classList.add('border-rose-400', 'bg-rose-50');
+                        chosenMark.textContent = '✕';
+                        chosenMark.className = 'ml-auto text-sm font-bold text-rose-600';
+                    }
+                }
+            });
+            totalScore += ex2Correct;
+            document.getElementById('ex2-score').textContent = `${ex2Correct} / ${ex2Total}`;
+
+            // --- Проверка Задания 3 (6 пропусков) ---
+            let ex3Correct = 0;
+            let ex3Total = 0;
+
+            ex3Sentences.forEach((item, sIdx) => {
+                let sentenceAllOk = true;
+                item.answers.forEach((ans, pIdx) => {
+                    ex3Total++;
+                    const sel = document.getElementById(`ex3-sel-${sIdx}-${pIdx}`);
+                    sel.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+
+                    if (sel.value === ans) {
+                        ex3Correct++;
+                        sel.classList.add('border-emerald-500', 'bg-emerald-50');
+                    } else {
+                        sentenceAllOk = false;
+                        sel.classList.add('border-rose-400', 'bg-rose-50');
+                    }
+                });
+                const mark = document.getElementById(`ex3-mark-${sIdx}`);
+                mark.textContent = sentenceAllOk ? '✓' : '✕';
+                mark.className = `ml-auto text-sm font-bold ${sentenceAllOk ? 'text-emerald-600' : 'text-rose-500'}`;
+            });
+            maxScore += ex3Total;
+            totalScore += ex3Correct;
+            document.getElementById('ex3-score').textContent = `${ex3Correct} / ${ex3Total}`;
+
+            // --- Проверка Задания 4 (4 утверждения) ---
+            let ex4Correct = 0;
+            const ex4Total = ex4Statements.length;
+            maxScore += ex4Total;
+
+            ex4Statements.forEach((st, idx) => {
+                const selected = document.querySelector(`input[name="ex4-q-${idx}"]:checked`);
+                const row = document.getElementById(`ex4-row-${idx}`);
+                const mark = document.getElementById(`ex4-mark-${idx}`);
+                row.classList.remove('border-emerald-400', 'bg-emerald-50/40', 'border-rose-400', 'bg-rose-50/40');
+                mark.textContent = '';
+
+                if (selected) {
+                    const val = selected.value === 'true';
+                    if (val === st.answer) {
+                        ex4Correct++;
+                        row.classList.add('border-emerald-400', 'bg-emerald-50/40');
+                        mark.textContent = '✓';
+                        mark.className = 'w-6 text-center font-bold text-emerald-600';
+                    } else {
+                        row.classList.add('border-rose-400', 'bg-rose-50/40');
+                        mark.textContent = '✕';
+                        mark.className = 'w-6 text-center font-bold text-rose-600';
+                    }
+                }
+            });
+            totalScore += ex4Correct;
+            document.getElementById('ex4-score').textContent = `${ex4Correct} / ${ex4Total}`;
+
+            // Итоговый баннер и бейдж
+            const badge = document.getElementById('global-score-badge');
+            const badgeText = document.getElementById('global-score-text');
+            const banner = document.getElementById('feedback-banner');
+
+            badge.classList.remove('hidden');
+            badgeText.textContent = `${totalScore} / ${maxScore}`;
+
+            const percent = Math.round((totalScore / maxScore) * 100);
+            if (percent === 100) {
+                banner.innerHTML = `<span class="text-emerald-700 font-bold">🎉 Великолепно! 100% правильных ответов (${totalScore} из ${maxScore})!</span>`;
+            } else if (percent >= 75) {
+                banner.innerHTML = `<span class="text-[#4B3CC4] font-bold">👏 Отличная работа! Вы набрали ${totalScore} из ${maxScore} баллов (${percent}%). Попробуйте исправить отмеченные ошибки.</span>`;
+            } else {
+                banner.innerHTML = `<span class="text-[#C85A3F] font-bold">💪 Хорошая попытка! Результат: ${totalScore} из ${maxScore} (${percent}%). Откройте транскрипт, прослушайте диалог ещё раз и попробуйте снова.</span>`;
+            }
+        }
+
+        function resetAllExercises() {
+            renderExercises();
+            ['ex1-score', 'ex2-score', 'ex3-score', 'ex4-score'].forEach(id => {
+                document.getElementById(id).textContent = '';
+            });
+            document.getElementById('global-score-badge').classList.add('hidden');
+            document.getElementById('feedback-banner').textContent = 'Ответы сброшены. Вы можете пройти задания заново.';
+        }
+
+        // Инициализация при загрузке страницы
+        window.addEventListener('DOMContentLoaded', () => {
+            renderTranscript();
+            renderExercises();
+        });
+    </script>
+</body>
+</html>
