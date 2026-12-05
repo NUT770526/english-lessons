@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Аудіювання та лексика — 4 короткі діалоги</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #fdfbff;
+      background-image:
+        radial-gradient(circle at 10% 8%, rgba(233, 213, 255, 0.45) 0%, transparent 42%),
+        radial-gradient(circle at 90% 10%, rgba(251, 207, 232, 0.45) 0%, transparent 40%),
+        radial-gradient(circle at 80% 90%, rgba(167, 243, 208, 0.35) 0%, transparent 42%);
+      color: #1e1b4b;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Highlighted key vocabulary inside the transcript */
+    .vocab-token {
+      background-color: #f3e8ff;
+      color: #6b21a8;
+      border-bottom: 2px solid #a855f7;
+      padding: 1px 6px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-block;
+      line-height: 1.45;
+    }
+
+    .vocab-token:hover,
+    .vocab-token.is-active {
+      background-color: #9333ea;
+      color: #ffffff;
+      border-bottom-color: #6b21a8;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px -3px rgba(147, 51, 234, 0.35);
+    }
+
+    /* Floating Popover for IPA, Ukrainian Translation & Audio */
+    #word-popover {
+      position: fixed;
+      z-index: 9999;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      max-width: 310px;
+      width: max-content;
+    }
+
+    #word-popover.pop-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px) scale(0.97);
+    }
+
+    #word-popover.pop-shown {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Equalizer Bars */
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.28); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      transform: scaleY(0.28);
+      transition: transform 0.2s ease;
+    }
+    .eq-active .eq-bar {
+      animation: eqPulse 0.72s infinite ease-in-out;
+    }
+    .eq-active .eq-bar:nth-child(2) { animation-delay: 0.12s; }
+    .eq-active .eq-bar:nth-child(3) { animation-delay: 0.24s; }
+    .eq-active .eq-bar:nth-child(4) { animation-delay: 0.16s; }
+    .eq-active .eq-bar:nth-child(5) { animation-delay: 0.28s; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f5f3ff; }
+    ::-webkit-scrollbar-thumb { background: #d8b4fe; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #c084fc; }
+  </style>
+</head>
+<body class="min-h-screen pb-16 selection:bg-fuchsia-200 selection:text-fuchsia-950">
+
+  <!-- Floating Vocabulary Popover -->
+  <div id="word-popover" class="pop-hidden bg-white text-slate-900 rounded-2xl shadow-2xl border border-purple-200 p-3.5" role="dialog" aria-live="polite">
+    <div class="flex items-start justify-between gap-2.5">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="pop-en" class="font-extrabold text-base text-purple-700">by bus</span>
+          <span id="pop-ipa" class="mono text-xs text-slate-600 bg-purple-50 border border-purple-100 px-2 py-0.5 rounded-lg">/baɪ bʌs/</span>
+        </div>
+        <p id="pop-uk" class="text-sm font-semibold text-slate-800 mt-1.5">автобусом</p>
+      </div>
+      <button id="pop-speak-btn" type="button" title="Озвучити слово або фразу"
+        class="shrink-0 w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 active:scale-95 text-white flex items-center justify-center shadow-sm transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07"/>
+        </svg>
+      </button>
+    </div>
+    <div class="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+      <span>Клікни для озвучування</span>
+      <button id="pop-close-btn" type="button" class="text-slate-400 hover:text-slate-700 px-1 font-bold">✕</button>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-semibold">
+      <span id="toast-emoji">✨</span>
+      <span id="toast-text">Готово!</span>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- STICKY TOP BAR                                            -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-purple-100 shadow-2xs">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-500 via-pink-500 to-rose-400 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
+            EN
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold uppercase tracking-wider bg-purple-100 text-purple-700">
+                4 короткі діалоги
+              </span>
+              <span class="text-xs font-semibold text-pink-600">Аудіювання, словник і вправи</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+              School, Friends &amp; Family — Interactive Worksheet
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-2.5">
+          <div class="bg-purple-50/90 border border-purple-200/80 rounded-2xl px-3.5 py-1.5 flex items-center gap-3">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider font-bold text-purple-600">Бали</div>
+              <div class="text-sm font-extrabold text-slate-900">
+                <span id="score-current">0</span> / <span id="score-total">30</span>
+              </div>
+            </div>
+            <div class="w-20 sm:w-24 h-2.5 bg-purple-100 rounded-full overflow-hidden">
+              <div id="score-bar" class="h-full bg-gradient-to-r from-purple-500 via-pink-500 to-emerald-400 transition-all duration-500 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <button id="reset-all-btn" type="button"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition">
+            ↺ Почати заново
+          </button>
+        </div>
+      </div>
+
+      <!-- Section Navigation -->
+      <nav class="flex items-center gap-1.5 mt-3 pt-2.5 border-t border-purple-100/70 overflow-x-auto text-xs font-bold">
+        <a href="#sec-listening" class="px-3 py-1.5 rounded-xl bg-purple-100 text-purple-800 hover:bg-purple-200 whitespace-nowrap transition">1. Аудіювання та транскрипт</a>
+        <a href="#sec-wordbank" class="px-3 py-1.5 rounded-xl text-slate-600 hover:bg-purple-50 whitespace-nowrap transition">2. Заповни пропуски</a>
+        <a href="#sec-matching" class="px-3 py-1.5 rounded-xl text-slate-600 hover:bg-purple-50 whitespace-nowrap transition">3. Словничок (Пари)</a>
+        <a href="#sec-comprehension" class="px-3 py-1.5 rounded-xl text-slate-600 hover:bg-purple-50 whitespace-nowrap transition">4. Перевірка розуміння</a>
+        <a href="#sec-memory" class="px-3 py-1.5 rounded-xl text-slate-600 hover:bg-purple-50 whitespace-nowrap transition">5. Запам'ятай слова</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
+
+    <!-- ========================================================= -->
+    <!-- SECTION 1: AUDIO PLAYER & HIDDEN-BY-DEFAULT TRANSCRIPT    -->
+    <!-- ========================================================= -->
+    <section id="sec-listening" class="bg-white rounded-3xl border border-purple-100 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-7 bg-gradient-to-r from-purple-50/90 via-pink-50/80 to-emerald-50/60 border-b border-purple-100">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-purple-200 text-xs font-extrabold text-purple-700 mb-2">
+              🎧 Вправа 1 • Спочатку слухаємо без тексту
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              Прослухай 4 короткі діалоги
+            </h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Транскрипт навмисно приховано, щоб ти спочатку потренувала слух. Можна увімкнути всі 4 частини підряд або обрати будь-яку частину (1–4).
+            </p>
+          </div>
+
+          <button id="toggle-transcript-btn" type="button"
+            class="shrink-0 px-4 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center gap-2 transition">
+            <span id="transcript-btn-icon">👁</span>
+            <span id="transcript-btn-text">Показати транскрипт</span>
+          </button>
+        </div>
+
+        <!-- Master Audio Player Controls -->
+        <div class="mt-5 bg-white/95 rounded-2xl border border-purple-200/80 p-4 shadow-2xs space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="play-all-parts-btn" type="button"
+                class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-500 hover:from-purple-700 hover:to-pink-600 active:scale-95 text-white font-bold text-sm shadow-sm flex items-center gap-2 transition">
+                <span id="play-all-icon">▶</span>
+                <span id="play-all-label">Слухати всі 4 діалоги</span>
+              </button>
+
+              <button id="pause-resume-btn" type="button"
+                class="px-3.5 py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 font-bold text-sm transition">
+                ⏸ Пауза
+              </button>
+
+              <button id="stop-audio-btn" type="button"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 border border-slate-200 hover:border-rose-200 font-bold text-sm transition">
+                ⏹ Стоп
+              </button>
+            </div>
+
+            <!-- Speed Controls -->
+            <div class="flex items-center justify-between sm:justify-end gap-2">
+              <span class="text-xs font-bold text-slate-500">Швидкість:</span>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-bold">
+                <button type="button" data-rate="0.75" class="rate-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">0.75x</button>
+                <button type="button" data-rate="0.9" class="rate-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">0.9x</button>
+                <button type="button" data-rate="1.0" class="rate-btn px-2.5 py-1 rounded-lg bg-white text-purple-700 shadow-2xs transition">1.0x</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Individual Part Buttons (1, 2, 3, 4) + Live Status -->
+          <div class="pt-3 border-t border-purple-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-slate-500 mr-1">Окремі частини:</span>
+              <button type="button" data-part="0" class="part-play-btn px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold transition">
+                ▶ Part 1
+              </button>
+              <button type="button" data-part="1" class="part-play-btn px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 text-xs font-extrabold transition">
+                ▶ Part 2
+              </button>
+              <button type="button" data-part="2" class="part-play-btn px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-extrabold transition">
+                ▶ Part 3
+              </button>
+              <button type="button" data-part="3" class="part-play-btn px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-extrabold transition">
+                ▶ Part 4
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2.5 bg-purple-50/80 border border-purple-100 rounded-xl px-3 py-1.5">
+              <div id="audio-eq" class="flex items-end gap-0.5 h-3.5 w-5" aria-hidden="true">
+                <span class="eq-bar w-1 h-full bg-purple-600 rounded-full"></span>
+                <span class="eq-bar w-1 h-full bg-pink-500 rounded-full"></span>
+                <span class="eq-bar w-1 h-full bg-purple-500 rounded-full"></span>
+                <span class="eq-bar w-1 h-full bg-emerald-500 rounded-full"></span>
+                <span class="eq-bar w-1 h-full bg-pink-500 rounded-full"></span>
+              </div>
+              <span id="audio-status-label" class="text-xs font-bold text-purple-900">Готово до прослуховування</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HIDDEN TRANSCRIPT PLACEHOLDER (Shown by default before revealing transcript) -->
+      <div id="transcript-hidden-box" class="p-6 sm:p-8 text-center bg-gradient-to-b from-purple-50/40 to-white">
+        <div class="max-w-lg mx-auto">
+          <div class="w-14 h-14 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-2xl mx-auto mb-3">
+            🙈
+          </div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-purple-100 text-purple-800 mb-2">
+            Транскрипт приховано для тренування слуху
+          </span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">
+            Спочатку послухай діалоги, а потім відкрий текст
+          </h3>
+          <p id="blind-live-cue" class="text-xs sm:text-sm font-semibold text-slate-600 mt-1.5">
+            Натисни «Слухати всі 4 діалоги» або вибери частину 1–4 вище.
+          </p>
+          <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <button id="reveal-transcript-cta" type="button"
+              class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+              👁 Показати транскрипт
+            </button>
+            <a href="#sec-wordbank"
+              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm transition">
+              Перейти до вправ ↓
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- FULL INTERACTIVE TRANSCRIPT (Hidden by default; toggled via button) -->
+      <div id="transcript-content" class="hidden p-5 sm:p-7 space-y-6 bg-white">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 bg-purple-50/60 border border-purple-100 rounded-xl px-3.5 py-2.5">
+          <span>
+            💡 Наведи курсор або натисни на <span class="vocab-token">виділене слово чи фразу</span>, щоб побачити транскрипцію, переклад українською та озвучити. Клік по репліці озвучить її повністю.
+          </span>
+          <button id="hide-transcript-top" type="button" class="font-bold text-purple-700 hover:underline">
+            Сховати транскрипт
+          </button>
+        </div>
+
+        <div id="parts-transcript-container" class="space-y-6"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 2: FILL-IN-THE-BLANK WORD BANK (FROM ATTACHED IMG)  -->
+    <!-- ========================================================= -->
+    <section id="sec-wordbank" class="bg-white rounded-3xl border border-purple-100 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-7 border-b border-purple-100 bg-gradient-to-r from-purple-50/80 to-pink-50/60">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-100 text-pink-800 text-xs font-extrabold mb-2">
+          ✍️ Вправа 2 • Банк слів
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+          Заповни пропуски словами з рамки
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          Натисни на слово в банку слів, а потім на порожнє місце в реченні (або впиши слово з клавіатури). Натисни на іконку 🔊, щоб прослухати речення.
+        </p>
+      </div>
+
+      <div class="p-5 sm:p-7 space-y-5">
+        <!-- Word Bank Chips -->
+        <div class="bg-purple-50/60 border border-purple-200/80 rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-purple-800">
+              Банк слів (наведи для перекладу або натисни, щоб вибрати):
+            </span>
+            <span id="selected-bank-indicator" class="text-xs font-bold text-pink-600">
+              Обрано: нічого (клікни слово)
+            </span>
+          </div>
+          <div id="word-bank-chips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- 8 Fill-in Sentences -->
+        <div id="wordbank-sentences" class="space-y-3"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-purple-100">
+          <div class="flex flex-wrap gap-2.5">
+            <button id="check-wordbank-btn" type="button"
+              class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-bold text-sm shadow-sm transition">
+              ✓ Перевірити речення
+            </button>
+            <button id="clear-wordbank-btn" type="button"
+              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+              Очистити пропуски
+            </button>
+          </div>
+          <div id="wordbank-result" class="text-sm font-extrabold text-purple-900"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 3: VOCABULARY MATCHING (EN <-> UK WITH AUDIO)     -->
+    <!-- ========================================================= -->
+    <section id="sec-matching" class="bg-white rounded-3xl border border-purple-100 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-7 border-b border-purple-100 bg-gradient-to-r from-emerald-50/60 to-purple-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-1.5">
+            🧩 Вправа 3 • Словник
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+            З'єднай англійське слово або фразу з перекладом українською
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            Спочатку натисни на слово ліворуч (воно озвучиться), а потім — на правильний переклад праворуч.
+          </p>
+        </div>
+        <div id="match-counter-badge" class="shrink-0 px-3.5 py-2 rounded-xl bg-white border border-emerald-200 text-xs font-extrabold text-emerald-800">
+          Знайдено пар: 0 / 8
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-7 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div id="match-left" class="space-y-2.5"></div>
+        <div id="match-right" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 4: COMPREHENSION CHECK (TRUE / FALSE)             -->
+    <!-- ========================================================= -->
+    <section id="sec-comprehension" class="bg-white rounded-3xl border border-purple-100 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-7 border-b border-purple-100 bg-gradient-to-r from-sky-50/70 to-purple-50/60">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold mb-1.5">
+          ❓ Вправа 4 • Перевірка розуміння
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+          Правда чи неправда (True / False) за змістом діалогів?
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+          Обери <strong>True</strong> (правда) або <strong>False</strong> (неправда) для кожного твердження.
+        </p>
+      </div>
+
+      <div class="p-5 sm:p-7">
+        <div id="tf-questions-list" class="divide-y divide-purple-100/80"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 mt-5 pt-4 border-t border-purple-100">
+          <button id="check-tf-btn" type="button"
+            class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-95 text-white font-bold text-sm shadow-sm transition">
+            ✓ Перевірити відповіді
+          </button>
+          <div id="tf-result" class="text-sm font-extrabold text-slate-800"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 5: WORD MEMORY & SPELLING PRACTICE                -->
+    <!-- ========================================================= -->
+    <section id="sec-memory" class="bg-white rounded-3xl border border-purple-100 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-7 border-b border-purple-100 bg-gradient-to-r from-pink-50/70 via-purple-50/60 to-amber-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold mb-1.5">
+            🔤 Вправа 5 • Запам'ятай написання
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+            Тренажер пам'яті та правопису слів
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            Склади слово з перемішаних літер або напиши його самостійно за українським перекладом і звуковою підказкою.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 self-start sm:self-center">
+          <button id="mode-tiles-btn" type="button"
+            class="px-3.5 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold shadow-2xs transition">
+            🧩 З літер
+          </button>
+          <button id="mode-write-btn" type="button"
+            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            ⌨️ Написати самому
+          </button>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-7">
+        <div class="max-w-xl mx-auto bg-purple-50/50 border border-purple-200/80 rounded-2xl p-5 sm:p-6">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-3">
+            <span>Слово <span id="mem-index-label">1</span> із <span id="mem-total-label">8</span></span>
+            <button id="mem-listen-btn" type="button"
+              class="px-3 py-1.5 rounded-xl bg-white hover:bg-purple-100 text-purple-800 border border-purple-200 font-bold text-xs transition">
+              🔊 Послухати слово
+            </button>
+          </div>
+
+          <div class="text-center py-2">
+            <div class="text-[11px] uppercase tracking-wider font-extrabold text-purple-600">Переклад українською:</div>
+            <div id="mem-uk-prompt" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">квартира</div>
+            <div id="mem-ipa-prompt" class="mono text-xs text-slate-500 mt-1">/flæt/</div>
+          </div>
+
+          <!-- Tiles Mode -->
+          <div id="mem-tiles-area" class="mt-4">
+            <div id="mem-slots" class="min-h-[52px] p-3 rounded-2xl bg-white border-2 border-dashed border-purple-300 flex flex-wrap items-center justify-center gap-2 mb-4"></div>
+            <div id="mem-pool" class="flex flex-wrap items-center justify-center gap-2"></div>
+            <div class="mt-3 text-center">
+              <button id="mem-reset-tiles-btn" type="button" class="text-xs font-bold text-purple-700 hover:underline">
+                ↺ Скинути літери
+              </button>
+            </div>
+          </div>
+
+          <!-- Typing Mode -->
+          <div id="mem-write-area" class="hidden mt-4">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="mem-type-input" type="text" autocomplete="off" spellcheck="false"
+                placeholder="Введи слово або фразу англійською..."
+                class="flex-1 px-4 py-3 rounded-xl bg-white border-2 border-slate-300 focus:border-purple-500 focus:outline-none font-bold text-sm text-slate-900" />
+              <button id="mem-check-type-btn" type="button"
+                class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-2xs transition">
+                Перевірити
+              </button>
+            </div>
+            <div class="mt-2 flex items-center justify-between text-xs">
+              <button id="mem-first-letter-btn" type="button" class="font-bold text-purple-700 hover:underline">
+                💡 Підказати перші літери
+              </button>
+              <button id="mem-show-answer-btn" type="button" class="font-bold text-slate-500 hover:text-slate-800">
+                Показати відповідь
+              </button>
+            </div>
+          </div>
+
+          <div id="mem-feedback" class="hidden mt-4 p-3 rounded-xl text-center text-xs sm:text-sm font-bold"></div>
+
+          <div class="flex items-center justify-between mt-6 pt-4 border-t border-purple-200/70">
+            <button id="mem-prev-btn" type="button" class="px-4 py-2 rounded-xl bg-white border border-purple-200 hover:bg-purple-50 text-xs font-bold text-slate-700 transition">
+              ← Назад
+            </button>
+            <div class="text-xs font-bold text-slate-500">
+              Запам'ятано: <span id="mem-mastered-count" class="text-emerald-600 font-extrabold">0</span> / 8
+            </div>
+            <button id="mem-next-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white transition">
+              Далі →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. DIALOGUE PARTS, VOCABULARY DICTIONARY & EXERCISE DATA (IN UKRAINIAN)
+    // =========================================================================
+    const VOCAB_DICT = {
+      'by bus': { en: 'by bus', ipa: '/baɪ bʌs/', uk: 'автобусом' },
+      'by car': { en: 'by car', ipa: '/baɪ kɑː/', uk: 'машиною / автомобілем' },
+      'her mum': { en: 'her mum', ipa: '/hɜː mʌm/', uk: 'її мама' },
+      'my friend': { en: 'my friend', ipa: '/maɪ frend/', uk: 'мій друг / моя подруга' },
+      'flat': { en: 'flat', ipa: '/flæt/', uk: 'квартира' },
+      'with his family': { en: 'with his family', ipa: '/wɪð hɪz ˈfæməli/', uk: 'зі своєю родиною' },
+      'cousin': { en: 'cousin', ipa: '/ˈkʌzn/', uk: 'двоюрідний брат / двоюрідна сестра' },
+      'job': { en: 'job', ipa: '/dʒɒb/', uk: 'робота / професія' },
+      'businessman': { en: 'businessman', ipa: '/ˈbɪznəsmæn/', uk: 'бізнесмен / підприємець' },
+      'long hours': { en: 'long hours', ipa: '/lɒŋ ˈaʊəz/', uk: 'довгі години / допізна' },
+      'in the office': { en: 'in the office', ipa: '/ɪn ðə ˈɒfɪs/', uk: 'в офісі' },
+      'sister': { en: 'sister', ipa: '/ˈsɪstə/', uk: 'сестра' },
+      'student': { en: 'student', ipa: '/ˈstjuːdnt/', uk: 'студент / студентка' },
+      'medicine': { en: 'medicine', ipa: '/ˈmedsn/', uk: 'медицина' },
+      'at the university': { en: 'at the university', ipa: '/ət ðə ˌjuːnɪˈvɜːsəti/', uk: 'в університеті' }
+    };
+
+    const DIALOGUE_PARTS = [
+      {
+        id: 'part-1',
+        title: 'Part 1',
+        speakers: ['Michelle', 'Amalia'],
+        badgeClass: 'bg-amber-100 text-amber-900 border-amber-200',
+        lines: [
+          { speaker: 'Michelle', text: 'How do you go to school?' },
+          { speaker: 'Amalia', text: 'I go to school by bus. And you?' },
+          { speaker: 'Michelle', text: 'I go to school by car with her mum.' }
+        ]
+      },
+      {
+        id: 'part-2',
+        title: 'Part 2',
+        speakers: ['Yuki', 'Billy'],
+        badgeClass: 'bg-rose-100 text-rose-900 border-rose-200',
+        lines: [
+          { speaker: 'Yuki', text: "Billy, who's this?" },
+          { speaker: 'Billy', text: 'This is my friend Harry.' },
+          { speaker: 'Yuki', text: 'Where does he live?' },
+          { speaker: 'Billy', text: 'He is from London. He lives in a flat with his family.' }
+        ]
+      },
+      {
+        id: 'part-3',
+        title: 'Part 3',
+        speakers: ['Stan', 'Michelle'],
+        badgeClass: 'bg-sky-100 text-sky-900 border-sky-200',
+        lines: [
+          { speaker: 'Stan', text: "What's your cousin's job?" },
+          { speaker: 'Michelle', text: 'My cousin is a businessman!' },
+          { speaker: 'Stan', text: 'Wow!' },
+          { speaker: 'Michelle', text: 'He works long hours in the office.' }
+        ]
+      },
+      {
+        id: 'part-4',
+        title: 'Part 4',
+        speakers: ['Billy', 'Jamie'],
+        badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-200',
+        lines: [
+          { speaker: 'Billy', text: 'Jamie, do you have a sister?' },
+          { speaker: 'Jamie', text: "Yes! My sister's name is Daisy." },
+          { speaker: 'Billy', text: 'Is your sister a student?' },
+          { speaker: 'Jamie', text: 'Yes, she is. She studies medicine at the university.' }
+        ]
+      }
+    ];
+
+    const WORD_BANK_WORDS = [
+      'flat',
+      'long hours',
+      'sister',
+      'businessman',
+      'by bus',
+      'Harry',
+      'her mum',
+      'medicine'
+    ];
+
+    const GAP_ITEMS = [
+      { id: 'gap-1', before: '1. I go to school', after: '.', answer: 'by bus', fullSentence: 'I go to school by bus.', tip: 'Як людина їде до школи автобусом?' },
+      { id: 'gap-2', before: '2. Michelle goes to school by car with', after: '.', answer: 'her mum', fullSentence: 'Michelle goes to school by car with her mum.', tip: 'З ким Мішель їде машиною до школи?' },
+      { id: 'gap-3', before: "3. Billy's friend's name is", after: '.', answer: 'Harry', fullSentence: "Billy's friend's name is Harry.", tip: 'Як звати друга Біллі?' },
+      { id: 'gap-4', before: '4. He lives in a', after: 'with his family.', answer: 'flat', fullSentence: 'He lives in a flat with his family.', tip: 'У чому він живе з родиною (квартира)?' },
+      { id: 'gap-5', before: "5. Michelle's cousin is a", after: '.', answer: 'businessman', fullSentence: "Michelle's cousin is a businessman.", tip: 'Ким працює кузен Мішель?' },
+      { id: 'gap-6', before: '6. He works', after: 'in the office.', answer: 'long hours', fullSentence: 'He works long hours in the office.', tip: 'Як довго він працює в офісі?' },
+      { id: 'gap-7', before: '7. Billy has a', after: '.', answer: 'sister', fullSentence: 'Billy has a sister.', tip: 'Хто є у родині (сестра)?' },
+      { id: 'gap-8', before: '8. She studies', after: 'at the university.', answer: 'medicine', fullSentence: 'She studies medicine at the university.', tip: 'Яку науку/спеціальність вона вивчає в університеті?' }
+    ];
+
+    const MATCH_PAIRS = [
+      { id: 'm1', en: 'by bus', ipa: '/baɪ bʌs/', uk: 'автобусом' },
+      { id: 'm2', en: 'flat', ipa: '/flæt/', uk: 'квартира' },
+      { id: 'm3', en: 'businessman', ipa: '/ˈbɪznəsmæn/', uk: 'бізнесмен' },
+      { id: 'm4', en: 'long hours', ipa: '/lɒŋ ˈaʊəz/', uk: 'довгі години / допізна' },
+      { id: 'm5', en: 'sister', ipa: '/ˈsɪstə/', uk: 'сестра' },
+      { id: 'm6', en: 'medicine', ipa: '/ˈmedsn/', uk: 'медицина' },
+      { id: 'm7', en: 'her mum', ipa: '/hɜː mʌm/', uk: 'її мама' },
+      { id: 'm8', en: 'at the university', ipa: '/ət ðə ˌjuːnɪˈvɜːsəti/', uk: 'в університеті' }
+    ];
+
+    const TF_ITEMS = [
+      {
+        id: 'tf1',
+        q: '1. Amalia goes to school by bus.',
+        answer: true,
+        explain: 'Так, у 1-й частині Амалія каже: «I go to school by bus».'
+      },
+      {
+        id: 'tf2',
+        q: '2. Harry is from London and lives in a house.',
+        answer: false,
+        explain: 'Ні, Гаррі з Лондона, але він живе у квартирі («in a flat»), а не в будинку.'
+      },
+      {
+        id: 'tf3',
+        q: "3. Michelle's cousin works in the office.",
+        answer: true,
+        explain: 'Так, у 3-й частині сказано: «He works long hours in the office».'
+      },
+      {
+        id: 'tf4',
+        q: "4. Billy's sister is called Daisy.",
+        answer: true,
+        explain: "Так, у 4-й частині йдеться: «My sister's name is Daisy»."
+      },
+      {
+        id: 'tf5',
+        q: '5. Daisy studies art at the university.',
+        answer: false,
+        explain: 'Ні, Дейзі вивчає медицину («She studies medicine at the university»).'
+      },
+      {
+        id: 'tf6',
+        q: '6. Michelle goes to school by train.',
+        answer: false,
+        explain: 'Ні, Мішель їде до школи машиною («by car»).'
+      }
+    ];
+
+    const MEMORY_WORDS = [
+      { key: 'flat', word: 'flat', ipa: '/flæt/', uk: 'квартира' },
+      { key: 'long hours', word: 'long hours', ipa: '/lɒŋ ˈaʊəz/', uk: 'довгі години / допізна' },
+      { key: 'sister', word: 'sister', ipa: '/ˈsɪstə/', uk: 'сестра' },
+      { key: 'businessman', word: 'businessman', ipa: '/ˈbɪznəsmæn/', uk: 'бізнесмен' },
+      { key: 'by bus', word: 'by bus', ipa: '/baɪ bʌs/', uk: 'автобусом' },
+      { key: 'her mum', word: 'her mum', ipa: '/hɜː mʌm/', uk: 'її мама' },
+      { key: 'medicine', word: 'medicine', ipa: '/ˈmedsn/', uk: 'медицина' },
+      { key: 'cousin', word: 'cousin', ipa: '/ˈkʌzn/', uk: 'двоюрідний брат / сестра' }
+    ];
+
+    // =========================================================================
+    // 2. STATE & SCORE MANAGEMENT
+    // =========================================================================
+    const state = {
+      rate: 1.0,
+      transcriptShown: false,
+      isPlaying: false,
+      isPaused: false,
+      queue: [],
+      queueIdx: 0,
+      selectedBankWord: null,
+      gapAnswers: {},
+      wordbankScore: 0,
+      selectedMatchLeft: null,
+      matchedIds: new Set(),
+      tfAnswers: {},
+      tfScore: 0,
+      memMode: 'tiles',
+      memIdx: 0,
+      memMastered: new Set(),
+      memSlots: [],
+      memPool: []
+    };
+
+    const MAX_SCORE = 8 + 8 + 6 + 8; // 30
+    document.getElementById('score-total').textContent = MAX_SCORE;
+
+    function recalcScore() {
+      const total = state.wordbankScore + state.matchedIds.size + state.tfScore + state.memMastered.size;
+      document.getElementById('score-current').textContent = total;
+      document.getElementById('score-bar').style.width = `${Math.min(100, Math.round((total / MAX_SCORE) * 100))}%`;
+    }
+
+    function showToast(text, emoji = '✨') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-emoji').textContent = emoji;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 3. SPEECH SYNTHESIS (SPEAKER VOICES & PITCHES + VISUAL FALLBACK)
+    // =========================================================================
+    let voices = [];
+    function loadVoices() {
+      if ('speechSynthesis' in window) {
+        voices = window.speechSynthesis.getVoices();
+      }
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function getSpeakerVoiceAndPitch(speaker) {
+      const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      const fallback = enVoices[0] || null;
+      const altVoice = enVoices[1] || fallback;
+
+      // Michelle & Amalia -> feminine pitch; Billy, Stan, Yuki, Jamie -> distinct pitch/voice
+      if (speaker === 'Michelle' || speaker === 'Amalia') {
+        const fem = enVoices.find(v => /female|samantha|victoria|kate|libby|sonia|hazel|zira|serena/i.test(v.name));
+        return { voice: fem || fallback, pitch: speaker === 'Michelle' ? 1.14 : 1.06 };
+      }
+      const masc = enVoices.find(v => /male|daniel|george|ryan|david|mark|alex|guy/i.test(v.name));
+      return { voice: masc || altVoice, pitch: speaker === 'Billy' ? 0.94 : 1.0 };
+    }
+
+    function speakLine(text, speaker = null, onDone = null) {
+      if (!('speechSynthesis' in window)) {
+        showToast(text, '🔊');
+        if (onDone) onDone();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-GB';
+      utter.rate = state.rate;
+
+      const cfg = getSpeakerVoiceAndPitch(speaker);
+      if (cfg.voice) utter.voice = cfg.voice;
+      utter.pitch = cfg.pitch;
+
+      utter.onend = () => { if (onDone) onDone(); };
+      utter.onerror = () => { if (onDone) onDone(); };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopAudioQueue() {
+      state.isPlaying = false;
+      state.isPaused = false;
+      state.queue = [];
+      state.queueIdx = 0;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      clearActiveLineHighlights();
+      document.getElementById('audio-eq').classList.remove('eq-active');
+      document.getElementById('audio-status-label').textContent = 'Озвучування зупинено';
+      document.getElementById('blind-live-cue').textContent = 'Натисни «Слухати всі 4 діалоги» або вибери частину 1–4 вище.';
+    }
+
+    function clearActiveLineHighlights() {
+      document.querySelectorAll('.d-line-row').forEach(row => {
+        row.classList.remove('ring-2', 'ring-purple-500', 'bg-purple-100/70');
+      });
+    }
+
+    function startQueue(items, startIdx = 0) {
+      stopAudioQueue();
+      state.queue = items;
+      state.queueIdx = startIdx;
+      state.isPlaying = true;
+      state.isPaused = false;
+      document.getElementById('audio-eq').classList.add('eq-active');
+      runQueueStep();
+    }
+
+    function runQueueStep() {
+      if (!state.isPlaying || state.isPaused) return;
+      if (state.queueIdx >= state.queue.length) {
+        stopAudioQueue();
+        showToast('Прослуховування завершено!', '🎧');
+        return;
+      }
+
+      const item = state.queue[state.queueIdx];
+      clearActiveLineHighlights();
+      const rowEl = document.getElementById(`line-${item.partIdx}-${item.lineIdx}`);
+      if (rowEl && state.transcriptShown) {
+        rowEl.classList.add('ring-2', 'ring-purple-500', 'bg-purple-100/70');
+        rowEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      const statusMsg = `${item.partTitle} (${item.speaker}): репліка ${item.lineIdx + 1}/${item.partTotal}`;
+      document.getElementById('audio-status-label').textContent = statusMsg;
+      document.getElementById('blind-live-cue').textContent = `🎧 Зараз звучить ${item.partTitle} — говорить ${item.speaker}...`;
+
+      speakLine(item.text, item.speaker, () => {
+        if (state.isPlaying && !state.isPaused) {
+          state.queueIdx++;
+          setTimeout(runQueueStep, 260);
+        }
+      });
+    }
+
+    function buildAllQueue(onlyPartIndex = null) {
+      const list = [];
+      DIALOGUE_PARTS.forEach((part, pIdx) => {
+        if (onlyPartIndex !== null && onlyPartIndex !== pIdx) return;
+        part.lines.forEach((ln, lIdx) => {
+          list.push({
+            partIdx: pIdx,
+            lineIdx: lIdx,
+            partTitle: part.title,
+            partTotal: part.lines.length,
+            speaker: ln.speaker,
+            text: ln.text
+          });
+        });
+      });
+      return list;
+    }
+
+    document.getElementById('play-all-parts-btn').addEventListener('click', () => {
+      startQueue(buildAllQueue(null), 0);
+    });
+
+    document.querySelectorAll('.part-play-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pIdx = Number(btn.dataset.part);
+        startQueue(buildAllQueue(pIdx), 0);
+      });
+    });
+
+    document.getElementById('pause-resume-btn').addEventListener('click', (e) => {
+      if (!state.isPlaying && !state.isPaused) return;
+      if (!state.isPaused) {
+        state.isPaused = true;
+        state.isPlaying = false;
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        document.getElementById('audio-eq').classList.remove('eq-active');
+        document.getElementById('audio-status-label').textContent = 'Пауза';
+        e.target.textContent = '▶ Продовжити';
+      } else {
+        state.isPaused = false;
+        state.isPlaying = true;
+        document.getElementById('audio-eq').classList.add('eq-active');
+        e.target.textContent = '⏸ Пауза';
+        runQueueStep();
+      }
+    });
+
+    document.getElementById('stop-audio-btn').addEventListener('click', () => {
+      stopAudioQueue();
+      document.getElementById('pause-resume-btn').textContent = '⏸ Пауза';
+    });
+
+    document.querySelectorAll('.rate-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.rate = parseFloat(btn.dataset.rate);
+        document.querySelectorAll('.rate-btn').forEach(b => {
+          b.className = 'rate-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        });
+        btn.className = 'rate-btn px-2.5 py-1 rounded-lg bg-white text-purple-700 shadow-2xs transition';
+        showToast(`Швидкість: ${state.rate}x`, '🎚️');
+      });
+    });
+
+    // =========================================================
+    // 4. TRANSCRIPT VISIBILITY & HOVER/CLICK POPOVER
+    // =========================================================
+    function setTranscriptShown(shown) {
+      state.transcriptShown = shown;
+      const hiddenBox = document.getElementById('transcript-hidden-box');
+      const contentBox = document.getElementById('transcript-content');
+      const btnText = document.getElementById('transcript-btn-text');
+      const btnIcon = document.getElementById('transcript-btn-icon');
+
+      if (shown) {
+        hiddenBox.classList.add('hidden');
+        contentBox.classList.remove('hidden');
+        btnText.textContent = 'Сховати транскрипт';
+        btnIcon.textContent = '🙈';
+      } else {
+        hiddenBox.classList.remove('hidden');
+        contentBox.classList.add('hidden');
+        btnText.textContent = 'Показати транскрипт';
+        btnIcon.textContent = '👁';
+        popover.classList.remove('pop-shown');
+        popover.classList.add('pop-hidden');
+      }
+    }
+
+    document.getElementById('toggle-transcript-btn').addEventListener('click', () => {
+      setTranscriptShown(!state.transcriptShown);
+    });
+    document.getElementById('reveal-transcript-cta').addEventListener('click', () => {
+      setTranscriptShown(true);
+    });
+    document.getElementById('hide-transcript-top').addEventListener('click', () => {
+      setTranscriptShown(false);
+    });
+
+    function highlightVocabInLine(text) {
+      const keys = Object.keys(VOCAB_DICT).sort((a, b) => b.length - a.length);
+      const pattern = keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+      const regex = new RegExp(`\\b(${pattern})\\b`, 'gi');
+      return text.replace(regex, (match) => {
+        const foundKey = keys.find(k => k.toLowerCase() === match.toLowerCase());
+        if (!foundKey) return match;
+        return `<span class="vocab-token" data-vkey="${foundKey}">${match}</span>`;
+      });
+    }
+
+    function renderTranscriptParts() {
+      const container = document.getElementById('parts-transcript-container');
+      container.innerHTML = '';
+
+      DIALOGUE_PARTS.forEach((part, pIdx) => {
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border border-purple-100 bg-purple-50/30 p-4 sm:p-5 space-y-3';
+
+        const headerHtml = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-purple-100">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-extrabold text-slate-900 text-base">${part.title}</span>
+              ${part.speakers.map(sp => `<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${part.badgeClass}">${sp}</span>`).join('')}
+            </div>
+            <button type="button" data-part-idx="${pIdx}"
+              class="mini-part-listen px-3 py-1 rounded-xl bg-white hover:bg-purple-100 text-purple-800 border border-purple-200 text-xs font-bold transition">
+              🔊 Слухати ${part.title}
+            </button>
+          </div>
+        `;
+
+        const linesHtml = part.lines.map((ln, lIdx) => `
+          <div id="line-${pIdx}-${lIdx}" data-speak-text="${ln.text.replace(/"/g, '&quot;')}" data-speaker="${ln.speaker}"
+            class="d-line-row cursor-pointer rounded-xl bg-white hover:bg-purple-50/70 border border-slate-200/80 px-3.5 py-2.5 flex items-start gap-2.5 transition">
+            <span class="shrink-0 font-extrabold text-xs sm:text-sm text-purple-700 pt-0.5">${ln.speaker}:</span>
+            <p class="text-sm sm:text-[15px] text-slate-800 leading-relaxed">${highlightVocabInLine(ln.text)}</p>
+          </div>
+        `).join('');
+
+        card.innerHTML = headerHtml + `<div class="space-y-2">${linesHtml}</div>`;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll('.mini-part-listen').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          startQueue(buildAllQueue(Number(btn.dataset.partIdx)), 0);
+        });
+      });
+
+      container.querySelectorAll('.d-line-row').forEach(row => {
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('.vocab-token')) return;
+          stopAudioQueue();
+          clearActiveLineHighlights();
+          row.classList.add('ring-2', 'ring-purple-500', 'bg-purple-100/70');
+          speakLine(row.dataset.speakText, row.dataset.speaker, () => clearActiveLineHighlights());
+        });
+      });
+    }
+
+    // Popover logic for hover & click on vocabulary tokens
+    const popover = document.getElementById('word-popover');
+    let currentPopEntry = null;
+    let popHideTimer = null;
+
+    function showPopoverAt(el, speakIt = false) {
+      clearTimeout(popHideTimer);
+      const entry = VOCAB_DICT[el.dataset.vkey];
+      if (!entry) return;
+      currentPopEntry = entry;
+
+      document.querySelectorAll('.vocab-token').forEach(t => t.classList.remove('is-active'));
+      el.classList.add('is-active');
+
+      document.getElementById('pop-en').textContent = entry.en;
+      document.getElementById('pop-ipa').textContent = entry.ipa;
+      document.getElementById('pop-uk').textContent = entry.uk;
+
+      popover.classList.remove('pop-hidden');
+      popover.classList.add('pop-shown');
+
+      const rect = el.getBoundingClientRect();
+      const popRect = popover.getBoundingClientRect();
+      let left = rect.left + rect.width / 2 - popRect.width / 2;
+      let top = rect.top - popRect.height - 10;
+
+      if (left < 10) left = 10;
+      if (left + popRect.width > window.innerWidth - 10) {
+        left = window.innerWidth - popRect.width - 10;
+      }
+      if (top < 80) top = rect.bottom + 10;
+
+      popover.style.left = `${left}px`;
+      popover.style.top = `${top}px`;
+
+      if (speakIt) {
+        stopAudioQueue();
+        speakLine(entry.en);
+      }
+    }
+
+    document.addEventListener('mouseover', (e) => {
+      const token = e.target.closest('.vocab-token');
+      if (token) {
+        showPopoverAt(token, false);
+      } else if (e.target.closest('#word-popover')) {
+        clearTimeout(popHideTimer);
+      }
+    });
+
+    document.addEventListener('mouseout', (e) => {
+      if (e.target.closest('.vocab-token') || e.target.closest('#word-popover')) {
+        popHideTimer = setTimeout(() => {
+          popover.classList.remove('pop-shown');
+          popover.classList.add('pop-hidden');
+          document.querySelectorAll('.vocab-token').forEach(t => t.classList.remove('is-active'));
+        }, 200);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const token = e.target.closest('.vocab-token');
+      if (token) {
+        e.stopPropagation();
+        showPopoverAt(token, true);
+        return;
+      }
+      if (!e.target.closest('#word-popover')) {
+        popover.classList.remove('pop-shown');
+        popover.classList.add('pop-hidden');
+        document.querySelectorAll('.vocab-token').forEach(t => t.classList.remove('is-active'));
+      }
+    });
+
+    document.getElementById('pop-speak-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (currentPopEntry) {
+        stopAudioQueue();
+        speakLine(currentPopEntry.en);
+      }
+    });
+
+    document.getElementById('pop-close-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      popover.classList.remove('pop-shown');
+      popover.classList.add('pop-hidden');
+    });
+
+    // =========================================================
+    // 5. EXERCISE 2: FILL-IN-THE-BLANK WORD BANK
+    // =========================================================
+    function renderWordBankExercise() {
+      const chipsBox = document.getElementById('word-bank-chips');
+      const sentBox = document.getElementById('wordbank-sentences');
+      chipsBox.innerHTML = '';
+      sentBox.innerHTML = '';
+
+      const indicator = document.getElementById('selected-bank-indicator');
+      indicator.textContent = state.selectedBankWord
+        ? `Обрано: «${state.selectedBankWord}» (натисни пропуск)`
+        : 'Обрано: нічого (клікни слово)';
+
+      WORD_BANK_WORDS.forEach(word => {
+        const isSelected = state.selectedBankWord === word;
+        const dictMatch = Object.values(VOCAB_DICT).find(v => v.en.toLowerCase() === word.toLowerCase());
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.title = dictMatch ? `${word} — ${dictMatch.uk}` : word;
+        chip.className = `px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition ${
+          isSelected
+            ? 'bg-purple-600 text-white border-purple-700 shadow-sm scale-105'
+            : 'bg-white hover:bg-purple-50 text-slate-800 border-purple-200 hover:border-purple-400'
+        }`;
+        chip.textContent = word;
+        chip.addEventListener('click', () => {
+          state.selectedBankWord = state.selectedBankWord === word ? null : word;
+          if (state.selectedBankWord) speakLine(word);
+          renderWordBankExercise();
+        });
+        chipsBox.appendChild(chip);
+      });
+
+      GAP_ITEMS.forEach(item => {
+        const val = state.gapAnswers[item.id] || '';
+        const row = document.createElement('div');
+        row.className = 'rounded-2xl bg-slate-50/80 border border-slate-200/90 p-3.5 space-y-2';
+
+        row.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2 text-sm sm:text-base text-slate-800 font-medium">
+            <button type="button" data-full="${item.fullSentence.replace(/"/g, '&quot;')}" title="Озвучити речення"
+              class="say-gap-btn w-7 h-7 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-800 text-xs font-bold flex items-center justify-center shrink-0 transition">
+              🔊
+            </button>
+            <span>${item.before}</span>
+            <input type="text" id="gap-inp-${item.id}" data-gap-id="${item.id}" value="${val}"
+              placeholder="______" autocomplete="off" spellcheck="false"
+              class="gap-text-input w-32 sm:w-36 px-2.5 py-1 rounded-xl border-2 border-purple-300 focus:border-purple-600 bg-white text-purple-900 font-extrabold text-sm text-center focus:outline-none transition" />
+            <span>${item.after}</span>
+          </div>
+          <div id="gap-fb-${item.id}" class="hidden text-xs font-bold pl-9"></div>
+        `;
+        sentBox.appendChild(row);
+      });
+
+      sentBox.querySelectorAll('.gap-text-input').forEach(inp => {
+        const gid = inp.dataset.gapId;
+        inp.addEventListener('input', () => {
+          state.gapAnswers[gid] = inp.value;
+        });
+        inp.addEventListener('click', () => {
+          if (state.selectedBankWord) {
+            state.gapAnswers[gid] = state.selectedBankWord;
+            inp.value = state.selectedBankWord;
+            state.selectedBankWord = null;
+            renderWordBankExercise();
+          }
+        });
+      });
+
+      sentBox.querySelectorAll('.say-gap-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopAudioQueue();
+          speakLine(btn.dataset.full);
+        });
+      });
+    }
+
+    document.getElementById('check-wordbank-btn').addEventListener('click', () => {
+      let score = 0;
+      GAP_ITEMS.forEach(item => {
+        const inp = document.getElementById(`gap-inp-${item.id}`);
+        const fb = document.getElementById(`gap-fb-${item.id}`);
+        const userVal = (inp.value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        const expected = item.answer.toLowerCase();
+
+        fb.classList.remove('hidden');
+        inp.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+
+        if (userVal === expected) {
+          score++;
+          inp.classList.add('border-emerald-500', 'bg-emerald-50');
+          fb.className = 'text-xs font-bold pl-9 text-emerald-700';
+          fb.textContent = `✅ Правильно: «${item.answer}».`;
+        } else {
+          inp.classList.add('border-rose-400', 'bg-rose-50');
+          fb.className = 'text-xs font-bold pl-9 text-rose-700';
+          fb.textContent = `❌ Не зовсім. Підказка: ${item.tip}`;
+        }
+      });
+
+      state.wordbankScore = score;
+      recalcScore();
+      document.getElementById('wordbank-result').textContent = `Результат: ${score} із ${GAP_ITEMS.length} балів`;
+      showToast(`Банк слів перевірено: ${score} / ${GAP_ITEMS.length}`, score === 8 ? '🏆' : '✍️');
+    });
+
+    document.getElementById('clear-wordbank-btn').addEventListener('click', () => {
+      state.gapAnswers = {};
+      state.selectedBankWord = null;
+      state.wordbankScore = 0;
+      recalcScore();
+      document.getElementById('wordbank-result').textContent = '';
+      renderWordBankExercise();
+    });
+
+    // =========================================================
+    // 6. EXERCISE 3: VOCABULARY MATCHING (EN <-> UK)
+    // =========================================================
+    function shuffleArr(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    let shuffledRightMatch = shuffleArr(MATCH_PAIRS);
+
+    function renderMatchingExercise() {
+      const leftBox = document.getElementById('match-left');
+      const rightBox = document.getElementById('match-right');
+      leftBox.innerHTML = '';
+      rightBox.innerHTML = '';
+
+      document.getElementById('match-counter-badge').textContent = `Знайдено пар: ${state.matchedIds.size} / ${MATCH_PAIRS.length}`;
+
+      MATCH_PAIRS.forEach(item => {
+        const done = state.matchedIds.has(item.id);
+        const sel = state.selectedMatchLeft === item.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = done;
+        btn.className = `w-full text-left px-4 py-3 rounded-xl border font-bold text-sm flex items-center justify-between transition ${
+          done
+            ? 'bg-emerald-50 border-emerald-300 text-emerald-800 opacity-75 cursor-default'
+            : sel
+            ? 'bg-purple-50 border-2 border-purple-600 text-purple-900 ring-2 ring-purple-200'
+            : 'bg-white border-slate-200 hover:border-purple-400 text-slate-900 shadow-2xs'
+        }`;
+        btn.innerHTML = `<span>${item.en} <span class="mono text-xs font-normal text-slate-400 ml-1">${item.ipa}</span></span><span>${done ? '✅' : '🔊'}</span>`;
+        btn.addEventListener('click', () => {
+          stopAudioQueue();
+          speakLine(item.en);
+          state.selectedMatchLeft = item.id;
+          renderMatchingExercise();
+        });
+        leftBox.appendChild(btn);
+      });
+
+      shuffledRightMatch.forEach(item => {
+        const done = state.matchedIds.has(item.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = done;
+        btn.className = `w-full text-left px-4 py-3 rounded-xl border font-semibold text-sm transition ${
+          done
+            ? 'bg-emerald-50 border-emerald-300 text-emerald-800 opacity-75 cursor-default'
+            : 'bg-slate-50 hover:bg-white border-slate-200 hover:border-emerald-400 text-slate-800'
+        }`;
+        btn.textContent = item.uk;
+        btn.addEventListener('click', () => {
+          if (!state.selectedMatchLeft) {
+            showToast('Спочатку натисни на англійське слово ліворуч!', '👈');
+            return;
+          }
+          if (state.selectedMatchLeft === item.id) {
+            state.matchedIds.add(item.id);
+            state.selectedMatchLeft = null;
+            recalcScore();
+            renderMatchingExercise();
+            showToast(`Пара знайдена: ${item.en} — ${item.uk}`, '🎉');
+          } else {
+            btn.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-800');
+            setTimeout(() => {
+              btn.classList.remove('bg-rose-100', 'border-rose-400', 'text-rose-800');
+            }, 500);
+            showToast('Не та пара, спробуй ще раз!', '❌');
+          }
+        });
+        rightBox.appendChild(btn);
+      });
+    }
+
+    // =========================================================
+    // 7. EXERCISE 4: COMPREHENSION CHECK (TRUE / FALSE)
+    // =========================================================
+    function renderTrueFalse() {
+      const list = document.getElementById('tf-questions-list');
+      list.innerHTML = '';
+
+      TF_ITEMS.forEach(item => {
+        const chosen = state.tfAnswers[item.id];
+        const row = document.createElement('div');
+        row.className = 'py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="flex-1">
+            <p class="text-sm sm:text-[15px] font-semibold text-slate-800">${item.q}</p>
+            <p id="tf-exp-${item.id}" class="hidden text-xs mt-1 font-bold"></p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" data-id="${item.id}" data-val="true"
+              class="tf-choice px-4 py-2 rounded-xl border text-xs font-extrabold transition ${
+                chosen === true
+                  ? 'bg-sky-600 text-white border-sky-600'
+                  : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300'
+              }">
+              True
+            </button>
+            <button type="button" data-id="${item.id}" data-val="false"
+              class="tf-choice px-4 py-2 rounded-xl border text-xs font-extrabold transition ${
+                chosen === false
+                  ? 'bg-sky-600 text-white border-sky-600'
+                  : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300'
+              }">
+              False
+            </button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll('.tf-choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tfAnswers[btn.dataset.id] = btn.dataset.val === 'true';
+          renderTrueFalse();
+        });
+      });
+    }
+
+    document.getElementById('check-tf-btn').addEventListener('click', () => {
+      let score = 0;
+      TF_ITEMS.forEach(item => {
+        const exp = document.getElementById(`tf-exp-${item.id}`);
+        exp.classList.remove('hidden');
+        if (state.tfAnswers[item.id] === item.answer) {
+          score++;
+          exp.className = 'text-xs mt-1 font-bold text-emerald-700';
+          exp.textContent = `✅ Вірно! ${item.explain}`;
+        } else {
+          exp.className = 'text-xs mt-1 font-bold text-rose-700';
+          exp.textContent = `❌ Помилка. ${item.explain}`;
+        }
+      });
+      state.tfScore = score;
+      recalcScore();
+      document.getElementById('tf-result').textContent = `Результат: ${score} із ${TF_ITEMS.length} балів`;
+      showToast(`Перевірка розуміння: ${score} / ${TF_ITEMS.length}`, score === TF_ITEMS.length ? '🏆' : '📋');
+    });
+
+    // =========================================================
+    // 8. EXERCISE 5: WORD MEMORY & SPELLING TRAINER
+    // =========================================================
+    function initMemoryWord() {
+      const item = MEMORY_WORDS[state.memIdx];
+      document.getElementById('mem-index-label').textContent = state.memIdx + 1;
+      document.getElementById('mem-total-label').textContent = MEMORY_WORDS.length;
+      document.getElementById('mem-uk-prompt').textContent = item.uk;
+      document.getElementById('mem-ipa-prompt').textContent = item.ipa;
+      document.getElementById('mem-mastered-count').textContent = state.memMastered.size;
+
+      const fb = document.getElementById('mem-feedback');
+      fb.classList.add('hidden');
+      fb.textContent = '';
+
+      const typeInp = document.getElementById('mem-type-input');
+      typeInp.value = '';
+      typeInp.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+
+      const chars = item.word.split('').filter(c => c !== ' ');
+      state.memPool = shuffleArr(chars.map((ch, i) => ({ id: `${item.key}-${i}`, ch, used: false })));
+      state.memSlots = [];
+      renderMemoryTiles();
+    }
+
+    function renderMemoryTiles() {
+      const item = MEMORY_WORDS[state.memIdx];
+      const slotsEl = document.getElementById('mem-slots');
+      const poolEl = document.getElementById('mem-pool');
+      slotsEl.innerHTML = '';
+      poolEl.innerHTML = '';
+
+      let ptr = 0;
+      item.word.split('').forEach(ch => {
+        if (ch === ' ') {
+          const sp = document.createElement('div');
+          sp.className = 'w-4 h-10 flex items-center justify-center text-slate-300 font-bold';
+          sp.textContent = '•';
+          slotsEl.appendChild(sp);
+        } else {
+          const placed = state.memSlots[ptr++];
+          const sBtn = document.createElement('button');
+          sBtn.type = 'button';
+          if (placed) {
+            sBtn.className = 'w-9 h-10 sm:w-10 sm:h-11 rounded-xl bg-gradient-to-br from-purple-600 to-pink-500 text-white font-extrabold text-base shadow-2xs';
+            sBtn.textContent = placed.ch;
+            sBtn.addEventListener('click', () => {
+              placed.used = false;
+              state.memSlots = state.memSlots.filter(x => x.id !== placed.id);
+              document.getElementById('mem-feedback').classList.add('hidden');
+              renderMemoryTiles();
+            });
+          } else {
+            sBtn.className = 'w-9 h-10 sm:w-10 sm:h-11 rounded-xl bg-white border border-purple-200 text-purple-300 font-bold text-sm cursor-default';
+            sBtn.textContent = '_';
+          }
+          slotsEl.appendChild(sBtn);
+        }
+      });
+
+      state.memPool.forEach(tile => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.disabled = tile.used;
+        b.className = tile.used
+          ? 'w-10 h-11 rounded-xl bg-slate-200 text-slate-400 font-bold text-base opacity-35 cursor-default'
+          : 'w-10 h-11 rounded-xl bg-white hover:bg-pink-50 border-2 border-purple-200 hover:border-pink-400 text-slate-900 font-extrabold text-base shadow-2xs active:scale-95 transition';
+        b.textContent = tile.ch;
+        b.addEventListener('click', () => {
+          if (tile.used) return;
+          tile.used = true;
+          state.memSlots.push(tile);
+          renderMemoryTiles();
+
+          const expectedNoSpace = item.word.replace(/\s+/g, '');
+          if (state.memSlots.length === expectedNoSpace.length) {
+            const built = state.memSlots.map(x => x.ch).join('').toLowerCase();
+            const fb = document.getElementById('mem-feedback');
+            fb.classList.remove('hidden');
+            if (built === expectedNoSpace.toLowerCase()) {
+              fb.className = 'mt-4 p-3 rounded-xl text-center text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+              fb.textContent = `✅ Чудово! Слово «${item.word}» складено правильно!`;
+              state.memMastered.add(item.key);
+              recalcScore();
+              document.getElementById('mem-mastered-count').textContent = state.memMastered.size;
+              speakLine(item.word);
+            } else {
+              fb.className = 'mt-4 p-3 rounded-xl text-center text-xs sm:text-sm font-bold bg-rose-100 text-rose-800 border border-rose-300';
+              fb.textContent = '❌ Майже! Натисни на літери зверху, щоб змінити їхній порядок.';
+            }
+          }
+        });
+        poolEl.appendChild(b);
+      });
+    }
+
+    document.getElementById('mode-tiles-btn').addEventListener('click', () => {
+      state.memMode = 'tiles';
+      document.getElementById('mode-tiles-btn').className = 'px-3.5 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold shadow-2xs transition';
+      document.getElementById('mode-write-btn').className = 'px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition';
+      document.getElementById('mem-tiles-area').classList.remove('hidden');
+      document.getElementById('mem-write-area').classList.add('hidden');
+      initMemoryWord();
+    });
+
+    document.getElementById('mode-write-btn').addEventListener('click', () => {
+      state.memMode = 'write';
+      document.getElementById('mode-write-btn').className = 'px-3.5 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold shadow-2xs transition';
+      document.getElementById('mode-tiles-btn').className = 'px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition';
+      document.getElementById('mem-write-area').classList.remove('hidden');
+      document.getElementById('mem-tiles-area').classList.add('hidden');
+      initMemoryWord();
+    });
+
+    document.getElementById('mem-listen-btn').addEventListener('click', () => {
+      stopAudioQueue();
+      speakLine(MEMORY_WORDS[state.memIdx].word);
+    });
+
+    document.getElementById('mem-reset-tiles-btn').addEventListener('click', initMemoryWord);
+
+    function checkTypedMemoryWord() {
+      const item = MEMORY_WORDS[state.memIdx];
+      const inp = document.getElementById('mem-type-input');
+      const fb = document.getElementById('mem-feedback');
+      const val = inp.value.trim().toLowerCase().replace(/\s+/g, ' ');
+      fb.classList.remove('hidden');
+
+      if (!val) {
+        fb.className = 'mt-4 p-3 rounded-xl text-center text-xs sm:text-sm font-bold bg-amber-100 text-amber-800';
+        fb.textContent = 'Спочатку введи слово в поле!';
+        return;
+      }
+
+      if (val === item.word.toLowerCase()) {
+        inp.classList.remove('border-rose-400', 'bg-rose-50');
+        inp.classList.add('border-emerald-500', 'bg-emerald-50');
+        fb.className = 'mt-4 p-3 rounded-xl text-center text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+        fb.textContent = `✅ Супер! Правильне написання: «${item.word}».`;
+        state.memMastered.add(item.key);
+        recalcScore();
+        document.getElementById('mem-mastered-count').textContent = state.memMastered.size;
+        speakLine(item.word);
+      } else {
+        inp.classList.remove('border-emerald-500', 'bg-emerald-50');
+        inp.classList.add('border-rose-400', 'bg-rose-50');
+        fb.className = 'mt-4 p-3 rounded-xl text-center text-xs sm:text-sm font-bold bg-rose-100 text-rose-800 border border-rose-300';
+        fb.textContent = '❌ Є помилка в написанні. Натисни «Послухати слово» або попроси підказку.';
+      }
+    }
+
+    document.getElementById('mem-check-type-btn').addEventListener('click', checkTypedMemoryWord);
+    document.getElementById('mem-type-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkTypedMemoryWord();
+    });
+
+    document.getElementById('mem-first-letter-btn').addEventListener('click', () => {
+      const inp = document.getElementById('mem-type-input');
+      inp.value = MEMORY_WORDS[state.memIdx].word.slice(0, 2);
+      inp.focus();
+    });
+
+    document.getElementById('mem-show-answer-btn').addEventListener('click', () => {
+      const item = MEMORY_WORDS[state.memIdx];
+      const fb = document.getElementById('mem-feedback');
+      fb.classList.remove('hidden');
+      fb.className = 'mt-4 p-3 rounded-xl text-center text-xs sm:text-sm font-bold bg-purple-100 text-purple-900 border border-purple-200';
+      fb.textContent = `Відповідь: ${item.word} ${item.ipa}`;
+      speakLine(item.word);
+    });
+
+    document.getElementById('mem-prev-btn').addEventListener('click', () => {
+      state.memIdx = (state.memIdx - 1 + MEMORY_WORDS.length) % MEMORY_WORDS.length;
+      initMemoryWord();
+    });
+
+    document.getElementById('mem-next-btn').addEventListener('click', () => {
+      state.memIdx = (state.memIdx + 1) % MEMORY_WORDS.length;
+      initMemoryWord();
+    });
+
+    // =========================================================
+    // 9. RESET ALL & INITIALIZATION
+    // =========================================================
+    document.getElementById('reset-all-btn').addEventListener('click', () => {
+      stopAudioQueue();
+      setTranscriptShown(false);
+      state.selectedBankWord = null;
+      state.gapAnswers = {};
+      state.wordbankScore = 0;
+      state.selectedMatchLeft = null;
+      state.matchedIds.clear();
+      shuffledRightMatch = shuffleArr(MATCH_PAIRS);
+      state.tfAnswers = {};
+      state.tfScore = 0;
+      state.memIdx = 0;
+      state.memMastered.clear();
+
+      document.getElementById('wordbank-result').textContent = '';
+      document.getElementById('tf-result').textContent = '';
+
+      renderWordBankExercise();
+      renderMatchingExercise();
+      renderTrueFalse();
+      initMemoryWord();
+      recalcScore();
+      showToast('Усі вправи скинуто!', '🔄');
+    });
+
+    function initApp() {
+      setTranscriptShown(false);
+      renderTranscriptParts();
+      renderWordBankExercise();
+      renderMatchingExercise();
+      renderTrueFalse();
+      initMemoryWord();
+      recalcScore();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
