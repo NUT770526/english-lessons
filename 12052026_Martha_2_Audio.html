@@ -1,0 +1,204 @@
+<title>Bored or Boring? Part 2: Listen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Layout: one calm column of word "keys" grouped by exercise; sticky control strip on top */
+:root{--bg:#F7F5F0;--card:#FFFFFF;--ink:#1E2A3A;--soft:#55606E;--line:#E3DED3;--accent:#2F6690;--key:#FFF4CF;--keyline:#F0D98A;--on:#F6C343;
+--ok:#1F6B4A;--okbg:#E3F4EA;--bad:#A3404B;--badbg:#FBE7E9;
+--display:'Rubik','Nunito',Arial,sans-serif;--body:'Nunito',Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151B24;--card:#1E2631;--ink:#E8EDF3;--soft:#A7B1BE;--line:#2E3946;--accent:#8DB8E0;--key:#2A2F38;--keyline:#4A5260;--on:#C89A1E;--ok:#8FD6B2;--okbg:#1D3A2E;--bad:#F0A3AB;--badbg:#42232A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151B24;--card:#1E2631;--ink:#E8EDF3;--soft:#A7B1BE;--line:#2E3946;--accent:#8DB8E0;--key:#2A2F38;--keyline:#4A5260;--on:#C89A1E;--ok:#8FD6B2;--okbg:#1D3A2E;--bad:#F0A3AB;--badbg:#42232A;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 60px;display:flex;flex-direction:column;gap:28px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header h1{font-family:var(--display);font-size:clamp(30px,6vw,44px);margin:0;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--soft)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--ink);font:700 15px var(--body);padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{color:var(--accent);font-weight:800;font-size:15px;text-decoration:none;padding:6px 10px;border-radius:8px}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:80px}
+.eyebrow{font:800 13px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0}
+h2{font-family:var(--display);font-size:26px;margin:0}
+.hint{margin:0;color:var(--soft)}
+.keys{display:flex;flex-wrap:wrap;gap:10px}
+.k{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--keyline);background:var(--key);color:var(--ink);font:700 18px var(--body);padding:9px 14px;border-radius:12px;cursor:pointer}
+.k svg{width:18px;height:18px;flex:none;fill:var(--accent)}
+.k.playing{background:var(--on);border-color:var(--on)}
+.group{display:flex;flex-direction:column;gap:8px}
+.group h3{margin:0;font:800 15px var(--body);color:var(--soft)}
+.all{align-self:flex-start;border:0;background:var(--accent);color:var(--bg);font:700 15px var(--display);padding:9px 18px;border-radius:999px;cursor:pointer}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.rows .k{justify-content:flex-start;font-size:20px;padding:12px 16px}
+.k .tr{font:400 15px var(--body);color:var(--soft);margin-left:auto}
+.quiz{display:flex;flex-direction:column;gap:10px}
+.q{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.q .v1{font:700 20px var(--body)}
+.q input{min-width:0;font:700 18px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--keyline);border-radius:10px;padding:8px 12px}
+.q button{border:0;background:var(--accent);color:var(--bg);font:700 15px var(--display);padding:9px 14px;border-radius:10px;cursor:pointer}
+.q .fb{grid-column:1/-1;margin:0;font-weight:700;font-size:16px}
+.q.right{background:var(--okbg);border-color:var(--ok)}.q.right .fb{color:var(--ok)}
+.q.wrong{background:var(--badbg);border-color:var(--bad)}.q.wrong .fb{color:var(--bad)}
+.score{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.score p{margin:0;font:700 18px var(--display)}
+.ghost{border:1px solid var(--accent);background:transparent;color:var(--accent);font:700 15px var(--display);padding:8px 16px;border-radius:999px;cursor:pointer}
+.rows .k{flex-wrap:wrap;text-align:left;row-gap:2px}
+.k .ipa{font:400 16px var(--body);color:var(--accent);flex-basis:100%;padding-left:26px}
+.k .bad{flex-basis:100%;padding-left:26px;font:400 15px var(--body);color:var(--soft)}
+.warn{background:var(--key);border:1px solid var(--keyline);border-radius:12px;padding:12px 16px;margin:0}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+<header>
+<h1>Bored or Boring? Part 2: Listen</h1>
+<p>Нажми на слово или фразу — послушай и повтори вслух 2–3 раза. Синим — транскрипция, БОЛЬШИМИ буквами — ударный слог.</p>
+</header>
+<p class="warn" id="nosound" hidden>Этот браузер не умеет озвучивать текст. Открой страницу в Chrome, Safari или Edge.</p>
+<div class="bar">
+<div class="seg" role="group" aria-label="Скорость"><button type="button" id="sp-n" aria-pressed="true">Обычно</button><button type="button" id="sp-s" aria-pressed="false">Медленно</button></div>
+<div class="seg" role="group" aria-label="Акцент"><button type="button" id="ac-gb" aria-pressed="true">UK</button><button type="button" id="ac-us" aria-pressed="false">US</button></div>
+<nav aria-label="Разделы"><a href="#adj">-ed / -ing</a><a href="#compare">Like / interested</a><a href="#on">On</a><a href="#text">Текст</a><a href="#check_on">On: перевод</a><a href="#check_gl">Ошибки</a><a href="#check_tr">Перевод</a></nav>
+</div>
+<section id="adj">
+<p class="eyebrow">Bored or boring?</p>
+<h2>Прикметники на -ed / -ing</h2><p class="hint">Послушай пары и повтори.</p>
+<div class="keys rows" data-words="bored|boring|tired|tiring|interested|interesting|dull|She is bored at work.|This old textbook is boring.|She is tired. She’s sleeping.|Waiting at the airport is tiring.|She is interested in new recipes.|This recipe book is interesting." data-ipa="/bɔːd/|/ˈbɔːrɪŋ/|/ˈtaɪəd/|/ˈtaɪərɪŋ/|/ˈɪntrəstɪd/|/ˈɪntrəstɪŋ/|/dʌl/||||||" data-tr="мне скучно|скучный|уставший|утомительный|заинтересованный|интересный|скучный|Ей скучно на работе.|Этот старый учебник скучный.|Она устала. Она спит.|Ждать в аэропорту утомительно.|Ей интересны новые рецепты.|Эта книга рецептов интересная."></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="compare">
+<p class="eyebrow">Like or be interested in?</p>
+<h2>To be или дієслово</h2><p class="hint">Послушай пары и повтори.</p>
+<div class="keys rows" data-words="I am interested in music.|I like music.|I am not interested in music.|I don’t like music.|He is interested in football.|He likes football.|He isn’t interested in football.|He doesn’t like football.|I am tired after school.|I study a lot.|I am not tired today.|I don’t study on Sundays." data-ipa="|||||||||||" data-tr="|||||||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="on">
+<p class="eyebrow">Useful expressions · ON</p>
+<h2>Выражения с on</h2><p class="hint">Послушай и повтори.</p>
+<div class="keys rows" data-words="He is often on the phone.|He isn’t on the phone now.|I often read articles on the Internet.|I don’t often read articles on the Internet.|The information is on the website.|The information isn’t on the website.|I usually work on the computer.|I don’t usually work on the computer." data-ipa="|||||||" data-tr="|||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="text">
+<p class="eyebrow">Reading</p>
+<h2>A Busy but Interesting Life</h2><p class="hint">Послушай абзац, потом прочитай его вслух сама.</p>
+<div class="keys rows" data-words="Helen works for a big company. She usually gets up at seven. She doesn’t get up early on Sundays.|She is usually busy till six, but she isn’t busy at weekends. She often works on the computer and is often on the phone.|Helen speaks English and Spanish. She even speaks a little Finnish, but she doesn’t speak Japanese.|Her daughter still goes to school. She doesn’t go to school on Sundays. She usually gets home at four.|Helen sometimes gets home late. She is often tired in the evening, but she isn’t usually bored.|She is interested in cooking and learning languages. She isn’t interested in dancing. She doesn’t often watch television.|Helen likes her job. Her life is busy, but it isn’t dull." data-ipa="||||||" data-tr="||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="check_on">
+<p class="eyebrow">Self-check · ON</p>
+<h2>Проверь перевод</h2><p class="hint">Сначала переведи в PDF. Потом нажми на предложение — услышишь английский вариант.</p>
+<div class="keys rows" data-words="Моя мама всегда разговаривает по телефону вечером.::My mum is always on the phone in the evening.|Мы не разговариваем по телефону на уроке.::We aren’t on the phone in class.|Мой брат часто играет на компьютере.::My brother often plays on the computer.|Она не делает домашнее задание на компьютере.::She doesn’t do her homework on the computer.|Расписание есть на сайте школы.::The timetable is on the school website.|Этого фильма нет в интернете.::This film isn’t on the Internet.|Она всё ещё разговаривает по телефону.::She is still on the phone.|Я редко покупаю одежду в интернете.::I rarely buy clothes on the Internet." data-ipa="|||||||" data-tr="|||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="check_gl">
+<p class="eyebrow">Self-check · Grammar Detective</p>
+<h2>Проверка: ошибки</h2><p class="hint">Сначала выполни задание. Потом нажми на номер — услышишь правильное предложение.</p>
+<div class="keys rows" data-words="Предложение 1::I am not busy.|Предложение 2::I don’t work on Sundays.|Предложение 3::She isn’t tired.|Предложение 4::He doesn’t speak English.|Предложение 5::She doesn’t go to school.|Предложение 6::She is usually hungry after school.|Предложение 7::He often plays tennis.|Предложение 8::My daughter doesn’t watch TV.|Предложение 9::She is still at school.|Предложение 10::I don’t agree with you.|Предложение 11::They aren’t interested in art.|Предложение 12::He fixes computers.|Предложение 13::She teaches English.|Предложение 14::These books aren’t interesting.|Предложение 15::My brother is interested in cars.|Предложение 16::She never eats breakfast.|Предложение 17::He doesn’t usually play football.|Предложение 18::I don’t get home late." data-ipa="|||||||||||||||||" data-tr="нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="check_tr">
+<p class="eyebrow">Self-check · Final Translation</p>
+<h2>Проверь перевод</h2><p class="hint">Сначала переведи в PDF. Потом нажми на предложение — услышишь английский вариант.</p>
+<div class="keys rows" data-words="Я обычно занята по субботам.::I am usually busy on Saturdays.|Мой папа не работает по пятницам.::My dad doesn’t work on Fridays.|Мы часто устаём после тренировки.::We are often tired after training.|Моя подруга не интересуется футболом.::My friend isn’t interested in football.|Он редко приходит домой рано.::He rarely gets home early.|Этот фильм не скучный.::This film isn’t boring.|Мне скучно на уроках математики.::I am bored in maths lessons.|Эта поездка утомительная.::This trip is tiring.|Моя бабушка всё ещё работает.::My grandma still works.|Мой брат не ходит в школу по субботам.::My brother doesn’t go to school on Saturdays.|Мама сейчас разговаривает по телефону.::Mum is on the phone now.|Я не всегда делаю домашнее задание на компьютере.::I don’t always do my homework on the computer.|Она никогда не опаздывает.::She is never late.|Мы не говорим по-немецки.::We don’t speak German.|Я интересуюсь фотографией.::I am interested in photography.|Мой друг не любит читать.::My friend doesn’t like reading.|Эти фильмы интересные.::These films are interesting.|В этом магазине продают только обувь.::This shop sells only shoes.|Мы не согласны с тобой.::We don’t agree with you.|Ему никогда не бывает скучно дома.::He is never bored at home." data-ipa="|||||||||||||||||||" data-tr="|||||||||||||||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var synth = window.speechSynthesis;
+  var rate = 0.9, lang = 'en-GB', queueId = 0;
+  var icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+
+  document.querySelectorAll('.keys').forEach(function(box){
+    var trs = (box.dataset.tr || '').split('|'); var ipas = (box.dataset.ipa || '').split('|'); var bads = (box.dataset.bad || '').split('|');
+    box.dataset.words.split('|').forEach(function(w, idx){
+      var parts = w.split('::'), label = parts[0], say = parts[1] || parts[0];
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'k'; b.dataset.say = say;
+      b.setAttribute('aria-label', 'Послушать: ' + label);
+      b.innerHTML = icon + '<span></span>';
+      b.querySelector('span').textContent = label;
+      if (trs[idx]) { var t = document.createElement('span'); t.className = 'tr'; t.textContent = trs[idx]; b.appendChild(t); }
+      if (ipas[idx]) { var ip = document.createElement('span'); ip.className = 'ipa'; ip.textContent = ipas[idx]; b.appendChild(ip); }
+      if (bads[idx]) { var bd = document.createElement('span'); bd.className = 'bad'; bd.textContent = bads[idx]; b.appendChild(bd); }
+      b.addEventListener('click', function(){ queueId++; speak([b]); });
+      box.appendChild(b);
+    });
+  });
+
+  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+    document.getElementById('nosound').hidden = false;
+    return;
+  }
+
+  function pickVoice(){
+    var vs = synth.getVoices() || [];
+    var exact = vs.filter(function(v){ return v.lang && v.lang.replace('_','-').toLowerCase() === lang.toLowerCase(); });
+    var any = vs.filter(function(v){ return v.lang && v.lang.toLowerCase().indexOf('en') === 0; });
+    var pool = exact.length ? exact : any;
+    var good = pool.filter(function(v){ return /google|natural|enhanced|premium|daniel|samantha|serena|libby|sonia/i.test(v.name); });
+    return good[0] || pool[0] || null;
+  }
+
+  function speak(buttons, pause){
+    var id = queueId; pause = pause || 450;
+    synth.cancel();
+    var i = 0;
+    (function next(){
+      if (id !== queueId || i >= buttons.length) return;
+      var b = buttons[i++];
+      var u = new SpeechSynthesisUtterance(b.dataset.say);
+      u.lang = lang; u.rate = rate;
+      var v = pickVoice(); if (v) u.voice = v;
+      b.classList.add('playing');
+      var done = function(){ b.classList.remove('playing'); setTimeout(next, pause); };
+      u.onend = done; u.onerror = done;
+      synth.speak(u);
+    })();
+  }
+
+  window.__say = function(text){
+    queueId++; synth.cancel();
+    var u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate;
+    var v = pickVoice(); if (v) u.voice = v; synth.speak(u);
+  };
+
+  document.querySelectorAll('.all').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      queueId++;
+      speak(Array.prototype.slice.call(btn.closest('section').querySelectorAll('.k')), +btn.dataset.pause || 450);
+    });
+  });
+
+  function toggle(onId, offId, fn){
+    document.getElementById(onId).addEventListener('click', function(){
+      document.getElementById(onId).setAttribute('aria-pressed','true');
+      document.getElementById(offId).setAttribute('aria-pressed','false');
+      fn();
+    });
+  }
+  toggle('sp-n','sp-s',function(){ rate = 0.9; });
+  toggle('sp-s','sp-n',function(){ rate = 0.6; });
+  toggle('ac-gb','ac-us',function(){ lang = 'en-GB'; });
+  toggle('ac-us','ac-gb',function(){ lang = 'en-US'; });
+
+  try { var s = localStorage.getItem('lr-rate'); if (s === 'slow') document.getElementById('sp-s').click(); } catch(e){}
+  ['sp-n','sp-s'].forEach(function(id){ document.getElementById(id).addEventListener('click', function(){ try{ localStorage.setItem('lr-rate', id === 'sp-s' ? 'slow' : 'normal'); }catch(e){} }); });
+
+  if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = function(){};
+
+  function goHash(){ var h = location.hash.slice(1); var el = h && document.getElementById(h); if (el) el.scrollIntoView(); }
+  window.addEventListener('hashchange', goHash); goHash();
+})();
+</script>
