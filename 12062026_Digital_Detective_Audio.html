@@ -1,0 +1,204 @@
+<title>Digital Detective: Listen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Layout: one calm column of word "keys" grouped by exercise; sticky control strip on top */
+:root{--bg:#F7F5F0;--card:#FFFFFF;--ink:#1E2A3A;--soft:#55606E;--line:#E3DED3;--accent:#2F6690;--key:#FFF4CF;--keyline:#F0D98A;--on:#F6C343;
+--ok:#1F6B4A;--okbg:#E3F4EA;--bad:#A3404B;--badbg:#FBE7E9;
+--display:'Rubik','Nunito',Arial,sans-serif;--body:'Nunito',Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151B24;--card:#1E2631;--ink:#E8EDF3;--soft:#A7B1BE;--line:#2E3946;--accent:#8DB8E0;--key:#2A2F38;--keyline:#4A5260;--on:#C89A1E;--ok:#8FD6B2;--okbg:#1D3A2E;--bad:#F0A3AB;--badbg:#42232A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151B24;--card:#1E2631;--ink:#E8EDF3;--soft:#A7B1BE;--line:#2E3946;--accent:#8DB8E0;--key:#2A2F38;--keyline:#4A5260;--on:#C89A1E;--ok:#8FD6B2;--okbg:#1D3A2E;--bad:#F0A3AB;--badbg:#42232A;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 60px;display:flex;flex-direction:column;gap:28px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header h1{font-family:var(--display);font-size:clamp(30px,6vw,44px);margin:0;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--soft)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--ink);font:700 15px var(--body);padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{color:var(--accent);font-weight:800;font-size:15px;text-decoration:none;padding:6px 10px;border-radius:8px}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:80px}
+.eyebrow{font:800 13px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0}
+h2{font-family:var(--display);font-size:26px;margin:0}
+.hint{margin:0;color:var(--soft)}
+.keys{display:flex;flex-wrap:wrap;gap:10px}
+.k{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--keyline);background:var(--key);color:var(--ink);font:700 18px var(--body);padding:9px 14px;border-radius:12px;cursor:pointer}
+.k svg{width:18px;height:18px;flex:none;fill:var(--accent)}
+.k.playing{background:var(--on);border-color:var(--on)}
+.group{display:flex;flex-direction:column;gap:8px}
+.group h3{margin:0;font:800 15px var(--body);color:var(--soft)}
+.all{align-self:flex-start;border:0;background:var(--accent);color:var(--bg);font:700 15px var(--display);padding:9px 18px;border-radius:999px;cursor:pointer}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.rows .k{justify-content:flex-start;font-size:20px;padding:12px 16px}
+.k .tr{font:400 15px var(--body);color:var(--soft);margin-left:auto}
+.quiz{display:flex;flex-direction:column;gap:10px}
+.q{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.q .v1{font:700 20px var(--body)}
+.q input{min-width:0;font:700 18px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--keyline);border-radius:10px;padding:8px 12px}
+.q button{border:0;background:var(--accent);color:var(--bg);font:700 15px var(--display);padding:9px 14px;border-radius:10px;cursor:pointer}
+.q .fb{grid-column:1/-1;margin:0;font-weight:700;font-size:16px}
+.q.right{background:var(--okbg);border-color:var(--ok)}.q.right .fb{color:var(--ok)}
+.q.wrong{background:var(--badbg);border-color:var(--bad)}.q.wrong .fb{color:var(--bad)}
+.score{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.score p{margin:0;font:700 18px var(--display)}
+.ghost{border:1px solid var(--accent);background:transparent;color:var(--accent);font:700 15px var(--display);padding:8px 16px;border-radius:999px;cursor:pointer}
+.rows .k{flex-wrap:wrap;text-align:left;row-gap:2px}
+.k .ipa{font:400 16px var(--body);color:var(--accent);flex-basis:100%;padding-left:26px}
+.k .bad{flex-basis:100%;padding-left:26px;font:400 15px var(--body);color:var(--soft)}
+.warn{background:var(--key);border:1px solid var(--keyline);border-radius:12px;padding:12px 16px;margin:0}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+<header>
+<h1>Digital Detective: Listen</h1>
+<p>Нажми на слово или фразу — послушай и повтори вслух 2–3 раза. «Медленно» — для трудных фраз.</p>
+</header>
+<p class="warn" id="nosound" hidden>Этот браузер не умеет озвучивать текст. Открой страницу в Chrome, Safari или Edge.</p>
+<div class="bar">
+<div class="seg" role="group" aria-label="Скорость"><button type="button" id="sp-n" aria-pressed="true">Обычно</button><button type="button" id="sp-s" aria-pressed="false">Медленно</button></div>
+<div class="seg" role="group" aria-label="Акцент"><button type="button" id="ac-gb" aria-pressed="true">UK</button><button type="button" id="ac-us" aria-pressed="false">US</button></div>
+<nav aria-label="Разделы"><a href="#words">Слова</a><a href="#passive">Passive</a><a href="#v3">V3</a><a href="#story">Case 007</a><a href="#check_gl">Ошибки</a><a href="#check_m5">Миссия 5</a><a href="#check_tr">Перевод</a></nav>
+</div>
+<section id="words">
+<p class="eyebrow">Vocabulary</p>
+<h2>Слова урока</h2><p class="hint">Нажми на слово, послушай и повтори 2–3 раза.</p>
+<div class="keys rows" data-words="overshare|reveal|pretend|screenshot|cautious|careless|significant|caring|mate|assignment|trail|digital footprint|privacy|although|It is advisable to use a strong password.|It is sensible to check your privacy settings.|It is careless to share your address." data-ipa="/ˌəʊvəˈʃeə/|/rɪˈviːl/|/prɪˈtend/|/ˈskriːnʃɒt/|/ˈkɔːʃəs/|/ˈkeələs/|/sɪɡˈnɪfɪkənt/|/ˈkeərɪŋ/|/meɪt/|/əˈsaɪnmənt/|/treɪl/|/ˌdɪdʒɪtl ˈfʊtprɪnt/|/ˈprɪvəsi/|/ɔːlˈðəʊ/|||" data-tr="делиться лишним (личным)|раскрывать, выдавать|притворяться|делать скриншот; скриншот|осторожный|беспечный, неосторожный|важный, значительный|заботливый|приятель (брит.)|задание|след|цифровой след|приватность|хотя|Рекомендуется использовать надёжный пароль.|Разумно проверять настройки приватности.|Беспечно делиться адресом."></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="passive">
+<p class="eyebrow">Active → Passive</p>
+<h2>Пары предложений</h2><p class="hint">Послушай пару и повтори пассивное предложение.</p>
+<div class="keys rows" data-words="People speak English.|English is spoken.|Mum cooks dinner.|Dinner is cooked.|They clean the classroom every day.|The classroom is cleaned every day.|Kids play games.|Games are played.|They sell tickets online.|Tickets are sold online.|Someone broke the window.|The window was broken.|They painted the house.|The house was painted.|Dad fixed my bike.|My bike was fixed.|They found the keys.|The keys were found." data-ipa="|||||||||||||||||" data-tr="|||||||||||||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="v3">
+<p class="eyebrow">Irregular verbs</p>
+<h2>Три формы</h2><p class="hint">Послушай и повтори.</p>
+<div class="keys rows" data-words="make — made — made|send — sent — sent|steal — stole — stolen|show — showed — shown|hold — held — held|build — built — built|pay — paid — paid|give — gave — given|write — wrote — written|take — took — taken|see — saw — seen|buy — bought — bought" data-ipa="|||||||||||" data-tr="делать|отправлять|красть|показывать|проводить, держать|строить|платить|давать|писать|брать, фотографировать|видеть|покупать"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="story">
+<p class="eyebrow">Case 007</p>
+<h2>The Mystery Account</h2><p class="hint">Послушай каждое предложение, потом прочитай вслух.</p>
+<div class="keys rows" data-words="Max is an eleven-year-old gamer.|He loves technology and spends a lot of time online with his mates.|One day, Max received a message from a stranger.|The stranger pretended to be a famous gamer and asked Max for his personal information.|Max was careless.|He shared his name, a photo of his pet and the name of his school.|He also posted a photo that revealed his location.|Later, his photo was screenshotted and shared on another account.|Some of his personal information was revealed.|Fortunately, Max told his parents about the situation.|They helped him change his password and report the account.|Although the experience was unpleasant, Max learned a significant lesson: every time you go online, you leave a trail.|Now Max is more cautious and sensible.|He understands that it is advisable not to overshare personal information." data-ipa="|||||||||||||" data-tr="|||||||||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="check_gl">
+<p class="eyebrow">Self-check · Find the glitch</p>
+<h2>Проверка: ошибки</h2><p class="hint">Сначала выполни задание в PDF. Потом нажми на номер — услышишь правильное предложение.</p>
+<div class="keys rows" data-words="Предложение 1::Photos are shared every day.|Предложение 2::My phone was stolen yesterday.|Предложение 3::Elections are held regularly.|Предложение 4::This video was shown last night.|Предложение 5::Personal information is collected online.|Предложение 6::My messages were deleted yesterday.|Предложение 7::Glass is made from sand.|Предложение 8::The assignment was given to me yesterday.|Предложение 9::A lot of money was stolen.|Предложение 10::The news is shared online." data-ipa="|||||||||" data-tr="нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="check_m5">
+<p class="eyebrow">Self-check · Passive mode</p>
+<h2>Проверка: миссия 5 и вопросы</h2><p class="hint">Нажми на номер — услышишь правильный ответ.</p>
+<div class="keys rows" data-words="Mission 5 · 1::Technology is used every day.|Mission 5 · 2::Personal data is collected.|Mission 5 · 3::Your photos are screenshotted.|Mission 5 · 4::Assignments are given.|Mission 5 · 5::Competitions are held every year.|Mission 5 · 6::My password was stolen yesterday.|Mission 5 · 7::The video was shown last night.|Mission 5 · 8::His location was revealed.|Mission 5 · 9::This stadium was built in 2010.|Mission 5 · 10::The message was sent yesterday.|Bonus · 1::Where are videos uploaded?|Bonus · 2::When was the bridge built?|Bonus · 3::When was the film shown?|Bonus · 4::How is this word pronounced?|Bonus · 5::How often is our school cleaned?" data-ipa="||||||||||||||" data-tr="нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать|нажми, чтобы услышать"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="check_tr">
+<p class="eyebrow">Self-check · Translation</p>
+<h2>Проверь перевод</h2><p class="hint">Сначала переведи в PDF. Потом нажми на русское предложение — услышишь английский вариант.</p>
+<div class="keys rows" data-words="Эти фото были сделаны вчера.::These photos were taken yesterday.|Сообщение было отправлено моему другу.::The message was sent to my friend.|Не делись лишним в интернете.::Don’t overshare online.|Будь осторожен с незнакомцами.::Be cautious with strangers.|Английский язык изучают во многих странах.::English is studied in many countries.|Хотя игры весёлые, они могут быть опасными.::Although games are fun, they can be dangerous." data-ipa="|||||" data-tr="|||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var synth = window.speechSynthesis;
+  var rate = 0.9, lang = 'en-GB', queueId = 0;
+  var icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+
+  document.querySelectorAll('.keys').forEach(function(box){
+    var trs = (box.dataset.tr || '').split('|'); var ipas = (box.dataset.ipa || '').split('|'); var bads = (box.dataset.bad || '').split('|');
+    box.dataset.words.split('|').forEach(function(w, idx){
+      var parts = w.split('::'), label = parts[0], say = parts[1] || parts[0];
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'k'; b.dataset.say = say;
+      b.setAttribute('aria-label', 'Послушать: ' + label);
+      b.innerHTML = icon + '<span></span>';
+      b.querySelector('span').textContent = label;
+      if (trs[idx]) { var t = document.createElement('span'); t.className = 'tr'; t.textContent = trs[idx]; b.appendChild(t); }
+      if (ipas[idx]) { var ip = document.createElement('span'); ip.className = 'ipa'; ip.textContent = ipas[idx]; b.appendChild(ip); }
+      if (bads[idx]) { var bd = document.createElement('span'); bd.className = 'bad'; bd.textContent = bads[idx]; b.appendChild(bd); }
+      b.addEventListener('click', function(){ queueId++; speak([b]); });
+      box.appendChild(b);
+    });
+  });
+
+  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+    document.getElementById('nosound').hidden = false;
+    return;
+  }
+
+  function pickVoice(){
+    var vs = synth.getVoices() || [];
+    var exact = vs.filter(function(v){ return v.lang && v.lang.replace('_','-').toLowerCase() === lang.toLowerCase(); });
+    var any = vs.filter(function(v){ return v.lang && v.lang.toLowerCase().indexOf('en') === 0; });
+    var pool = exact.length ? exact : any;
+    var good = pool.filter(function(v){ return /google|natural|enhanced|premium|daniel|samantha|serena|libby|sonia/i.test(v.name); });
+    return good[0] || pool[0] || null;
+  }
+
+  function speak(buttons, pause){
+    var id = queueId; pause = pause || 450;
+    synth.cancel();
+    var i = 0;
+    (function next(){
+      if (id !== queueId || i >= buttons.length) return;
+      var b = buttons[i++];
+      var u = new SpeechSynthesisUtterance(b.dataset.say);
+      u.lang = lang; u.rate = rate;
+      var v = pickVoice(); if (v) u.voice = v;
+      b.classList.add('playing');
+      var done = function(){ b.classList.remove('playing'); setTimeout(next, pause); };
+      u.onend = done; u.onerror = done;
+      synth.speak(u);
+    })();
+  }
+
+  window.__say = function(text){
+    queueId++; synth.cancel();
+    var u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate;
+    var v = pickVoice(); if (v) u.voice = v; synth.speak(u);
+  };
+
+  document.querySelectorAll('.all').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      queueId++;
+      speak(Array.prototype.slice.call(btn.closest('section').querySelectorAll('.k')), +btn.dataset.pause || 450);
+    });
+  });
+
+  function toggle(onId, offId, fn){
+    document.getElementById(onId).addEventListener('click', function(){
+      document.getElementById(onId).setAttribute('aria-pressed','true');
+      document.getElementById(offId).setAttribute('aria-pressed','false');
+      fn();
+    });
+  }
+  toggle('sp-n','sp-s',function(){ rate = 0.9; });
+  toggle('sp-s','sp-n',function(){ rate = 0.6; });
+  toggle('ac-gb','ac-us',function(){ lang = 'en-GB'; });
+  toggle('ac-us','ac-gb',function(){ lang = 'en-US'; });
+
+  try { var s = localStorage.getItem('lr-rate'); if (s === 'slow') document.getElementById('sp-s').click(); } catch(e){}
+  ['sp-n','sp-s'].forEach(function(id){ document.getElementById(id).addEventListener('click', function(){ try{ localStorage.setItem('lr-rate', id === 'sp-s' ? 'slow' : 'normal'); }catch(e){} }); });
+
+  if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = function(){};
+
+  function goHash(){ var h = location.hash.slice(1); var el = h && document.getElementById(h); if (el) el.scrollIntoView(); }
+  window.addEventListener('hashchange', goHash); goHash();
+})();
+</script>
