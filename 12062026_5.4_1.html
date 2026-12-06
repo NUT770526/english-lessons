@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Неправильные глаголы (V3) — Игровая арена</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap');
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 8% 6%, rgba(59, 130, 246, 0.12) 0%, transparent 38%),
+        radial-gradient(circle at 92% 10%, rgba(16, 185, 129, 0.12) 0%, transparent 36%),
+        radial-gradient(circle at 82% 90%, rgba(139, 92, 246, 0.10) 0%, transparent 40%);
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* 3D Flip Card Styles for Game 1 */
+    .flip-perspective {
+      perspective: 1000px;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.is-flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Subtle shake animation on wrong answer */
+    @keyframes quickShake {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-6px); }
+      45% { transform: translateX(6px); }
+      70% { transform: translateX(-4px); }
+    }
+    .shake-it {
+      animation: quickShake 0.32s ease-in-out;
+    }
+
+    /* Pop animation on XP gain */
+    @keyframes popScale {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+    .pop-xp {
+      animation: popScale 0.3s ease;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+  </style>
+</head>
+<body class="min-h-screen pb-16 selection:bg-blue-200 selection:text-blue-950">
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-2.5 text-sm font-bold">
+      <span id="toast-icon" class="text-base">⚡</span>
+      <span id="toast-msg">Отлично!</span>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TOP ARCADE HUD HEADER                                     -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Brand / Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 text-white flex items-center justify-center font-black text-lg shadow-md shrink-0">
+            V3
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
+                Irregular Verbs • 12 глаголов
+              </span>
+              <span id="rank-badge" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200">
+                Ранг: Новичок
+              </span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+              Битва неправильных глаголов (V3)
+            </h1>
+          </div>
+        </div>
+
+        <!-- Arcade Stats & Controls -->
+        <div class="flex flex-wrap items-center justify-between md:justify-end gap-2">
+          <!-- XP & Streak Pill -->
+          <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-1.5">
+            <div id="xp-box">
+              <div class="text-[10px] uppercase tracking-wider font-extrabold text-blue-600">Опыт (XP)</div>
+              <div class="text-sm font-black text-slate-900"><span id="xp-value">0</span> XP</div>
+            </div>
+            <div class="h-6 w-px bg-slate-200"></div>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider font-extrabold text-amber-600">Серия</div>
+              <div class="text-sm font-black text-slate-900">🔥 <span id="streak-value">0</span></div>
+            </div>
+            <div class="h-6 w-px bg-slate-200 hidden sm:block"></div>
+            <div class="hidden sm:block">
+              <div class="text-[10px] uppercase tracking-wider font-extrabold text-emerald-600">Изучено V3</div>
+              <div class="text-sm font-black text-slate-900"><span id="mastered-value">0</span> / 12</div>
+            </div>
+          </div>
+
+          <!-- Sound Toggle -->
+          <button id="sfx-toggle-btn" type="button" title="Включить или выключить звуковые эффекты"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-extrabold transition">
+            🔊 Звук: ВКЛ
+          </button>
+
+          <!-- Global Shuffle Button -->
+          <button id="global-shuffle-btn" type="button" title="Перемешать все карточки и вопросы"
+            class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-extrabold shadow-xs transition">
+            🔀 Перемешать всё
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 Game Mode Tabs -->
+      <nav class="flex items-center gap-1.5 mt-3 pt-2.5 border-t border-slate-100 overflow-x-auto text-xs sm:text-sm font-extrabold" role="tablist">
+        <button type="button" data-game="cards" class="game-tab px-3.5 py-2 rounded-xl bg-blue-600 text-white shadow-xs whitespace-nowrap transition">
+          🃏 1. Карточки «Назови V3»
+        </button>
+        <button type="button" data-game="sprint" class="game-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition">
+          🚀 2. Космический спринт
+        </button>
+        <button type="button" data-game="builder" class="game-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition">
+          🧩 3. Собери по буквам
+        </button>
+        <button type="button" data-game="match" class="game-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition">
+          ⚡ 4. Найди пару (V1 ↔ V3)
+        </button>
+        <button type="button" data-game="boss" class="game-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition">
+          👾 5. Битва с Боссом
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6">
+
+    <!-- ========================================================= -->
+    <!-- GAME 1: FLIP CARDS "НАЗОВИ V3" (FROM SCREENSHOT)          -->
+    <!-- ========================================================= -->
+    <section id="panel-cards" class="game-panel space-y-5">
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-blue-50 text-blue-700 mb-1">
+              Режим 1 • Тренировка памяти
+            </span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">
+              Назови V3 и нажми на карточку, чтобы проверить себя
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Посмотри на глагол, вспомни 3-ю форму (Past Participle), кликни по карточке для проверки и отметь: «Знаю!» или «Повторить».
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="cards-flip-all-btn" type="button"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+              👁 Перевернуть все
+            </button>
+            <button id="cards-reset-btn" type="button"
+              class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-extrabold shadow-xs transition">
+              🔄 Reset &amp; Shuffle cards
+            </button>
+          </div>
+        </div>
+
+        <!-- 12 Cards Grid (3 columns on desktop like the screenshot) -->
+        <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5"></div>
+
+        <!-- Bottom Reset Bar matching screenshot -->
+        <div class="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-xs font-bold text-slate-500">
+            Отмечено как «Знаю»: <span id="cards-known-count" class="text-emerald-600 font-black">0</span> из 12
+          </div>
+          <button id="cards-bottom-reset-btn" type="button"
+            class="w-full sm:w-auto px-8 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-98 text-white font-extrabold text-sm shadow-sm transition">
+            Reset cards (Сбросить и перемешать карточки)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- GAME 2: SPACE SPRINT (TIMED V3 MULTIPLE CHOICE)           -->
+    <!-- ========================================================= -->
+    <section id="panel-sprint" class="game-panel hidden">
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-xs max-w-2xl mx-auto">
+        <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-violet-100 text-violet-800 mb-1">
+              Режим 2 • Аркада на скорость
+            </span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">🚀 Космический спринт V3</h2>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-bold text-slate-400">Раунд</div>
+            <div class="text-lg font-black text-slate-900"><span id="sprint-q-num">1</span> / 12</div>
+          </div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="sprint-start-screen" class="py-8 text-center space-y-4">
+          <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-violet-500 to-blue-600 text-white text-3xl flex items-center justify-center mx-auto shadow-md">
+            🚀
+          </div>
+          <h3 class="text-lg sm:text-xl font-black text-slate-900">Готов к старту?</h3>
+          <p class="text-sm text-slate-600 max-w-md mx-auto">
+            У тебя есть <strong>45 секунд</strong>, чтобы выбрать правильную форму <strong>V3</strong> для всех 12 глаголов и не попасться на ловушки вроде <em>maked</em> или <em>stealed</em>!
+          </p>
+          <button id="sprint-start-btn" type="button"
+            class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 active:scale-95 text-white font-black text-base shadow-md transition">
+            ▶ Запустить спринт!
+          </button>
+        </div>
+
+        <!-- Active Sprint Screen -->
+        <div id="sprint-play-screen" class="hidden py-5 space-y-5">
+          <!-- Timer Bar -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-extrabold">
+              <span class="text-slate-500">Осталось времени: <span id="sprint-time-text" class="text-violet-700 text-sm">45с</span></span>
+              <span class="text-emerald-600">Очки спринта: <span id="sprint-score-text">0</span></span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+              <div id="sprint-timer-bar" class="h-full bg-gradient-to-r from-emerald-500 via-blue-500 to-violet-500 transition-all duration-200" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <!-- Prompt Card -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Выбери форму V3 для глагола:</div>
+            <div class="flex items-center justify-center gap-3">
+              <span id="sprint-v1-word" class="text-3xl sm:text-4xl font-black text-slate-900">steal</span>
+              <button id="sprint-speak-v1" type="button" class="w-9 h-9 rounded-xl bg-blue-100 hover:bg-blue-200 text-blue-700 font-bold flex items-center justify-center transition">
+                🔊
+              </button>
+            </div>
+            <div id="sprint-ru-hint" class="text-sm font-bold text-slate-500">красть / воровать</div>
+          </div>
+
+          <!-- 4 Shuffled Options -->
+          <div id="sprint-options-grid" class="grid grid-cols-2 gap-3"></div>
+          <div id="sprint-feedback" class="hidden p-3 rounded-xl text-center text-sm font-extrabold"></div>
+        </div>
+
+        <!-- End Screen -->
+        <div id="sprint-end-screen" class="hidden py-8 text-center space-y-4">
+          <div id="sprint-end-emoji" class="text-5xl">🏆</div>
+          <h3 class="text-2xl font-black text-slate-900">Финиш!</h3>
+          <p id="sprint-end-summary" class="text-sm sm:text-base font-bold text-slate-600"></p>
+          <button id="sprint-restart-btn" type="button"
+            class="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-sm transition">
+            🔄 Сыграть ещё раз (новые варианты)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- GAME 3: LETTER-TILE SPELLING BUILDER                      -->
+    <!-- ========================================================= -->
+    <section id="panel-builder" class="game-panel hidden">
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-xs max-w-2xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-amber-100 text-amber-800 mb-1">
+              Режим 3 • Конструктор слов
+            </span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">🧩 Собери форму V3 по буквам</h2>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-extrabold">
+            <button id="builder-mode-tiles" type="button" class="px-3 py-1.5 rounded-lg bg-white text-blue-700 shadow-2xs transition">
+              Плитки букв
+            </button>
+            <button id="builder-mode-type" type="button" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
+              Клавиатура
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-5 space-y-5">
+          <div class="flex items-center justify-between text-xs font-extrabold text-slate-500">
+            <span>Глагол <span id="builder-idx">1</span> из 12 (в случайном порядке)</span>
+            <button id="builder-listen-btn" type="button"
+              class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-extrabold transition">
+              🔊 Послушать V1 → V3
+            </button>
+          </div>
+
+          <!-- Prompt -->
+          <div class="bg-gradient-to-br from-slate-50 to-blue-50/60 border border-slate-200 rounded-2xl p-5 text-center space-y-1.5">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-blue-600">Начальная форма (V1) и перевод:</div>
+            <div class="text-2xl sm:text-3xl font-black text-slate-900">
+              <span id="builder-v1">write</span>
+              <span class="text-slate-400 font-bold text-lg mx-1.5">—</span>
+              <span id="builder-ru" class="text-indigo-700">писать</span>
+            </div>
+            <div class="text-xs font-bold text-slate-500">
+              V2: <span id="builder-v2" class="mono text-slate-700">wrote</span> → <span class="text-emerald-700 font-extrabold">Собери V3!</span>
+            </div>
+          </div>
+
+          <!-- Tiles Mode Area -->
+          <div id="builder-tiles-box" class="space-y-4">
+            <div id="builder-slots" class="min-h-[58px] p-3 rounded-2xl bg-slate-50 border-2 border-dashed border-blue-300 flex flex-wrap items-center justify-center gap-2"></div>
+            <div id="builder-pool" class="flex flex-wrap items-center justify-center gap-2"></div>
+            <div class="flex items-center justify-center gap-4 text-xs font-extrabold">
+              <button id="builder-reset-tiles" type="button" class="text-slate-500 hover:text-slate-800">
+                ↺ Сбросить буквы
+              </button>
+              <button id="builder-hint-tile" type="button" class="text-blue-600 hover:underline">
+                💡 Поставить следующую букву
+              </button>
+            </div>
+          </div>
+
+          <!-- Keyboard Mode Area -->
+          <div id="builder-type-box" class="hidden space-y-2.5">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="builder-input" type="text" autocomplete="off" spellcheck="false"
+                placeholder="Напиши форму V3 на английском..."
+                class="flex-1 px-4 py-3 rounded-xl bg-white border-2 border-slate-300 focus:border-blue-600 focus:outline-none font-extrabold text-base text-slate-900" />
+              <button id="builder-check-btn" type="button"
+                class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-xs transition">
+                Проверить
+              </button>
+            </div>
+            <div class="flex justify-between text-xs font-bold">
+              <button id="builder-type-hint" type="button" class="text-blue-600 hover:underline">💡 Подсказать первую букву</button>
+              <button id="builder-type-reveal" type="button" class="text-slate-500 hover:text-slate-800">Показать V3</button>
+            </div>
+          </div>
+
+          <div id="builder-feedback" class="hidden p-3.5 rounded-2xl text-center text-sm font-extrabold"></div>
+
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+            <button id="builder-prev-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
+              ← Назад
+            </button>
+            <span class="text-xs font-bold text-slate-500">
+              Собрано: <span id="builder-done-count" class="text-emerald-600 font-black">0</span> / 12
+            </span>
+            <button id="builder-next-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
+              Дальше →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- GAME 4: MATCHING PAIRS (V1 <-> V3 INDEPENDENTLY SHUFFLED) -->
+    <!-- ========================================================= -->
+    <section id="panel-match" class="game-panel hidden">
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-emerald-100 text-emerald-800 mb-1">
+              Режим 4 • Соедини пары
+            </span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">⚡ Найди пару: V1 ↔ V3</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Обе колонки перемешаны независимо друг от друга. Нажми на глагол слева (он озвучится), а затем на его форму V3 справа!
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" data-mround="0" class="match-round-btn px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-extrabold transition">
+              Раунд 1 (6 пар)
+            </button>
+            <button type="button" data-mround="1" class="match-round-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-extrabold transition">
+              Раунд 2 (6 пар)
+            </button>
+            <button id="match-reshuffle-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
+              🔀 Перемешать
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between text-xs font-extrabold text-slate-500 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200">
+          <span>Найдено пар: <span id="match-found-total" class="text-emerald-600 font-black">0</span> / 12</span>
+          <span id="match-hint-status" class="text-blue-600">Выбери глагол в левой колонке</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <div id="match-col-left" class="space-y-2.5"></div>
+          <div id="match-col-right" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- GAME 5: BOSS BATTLE (FILL IN V3 IN CONTEXT SENTENCES)     -->
+    <!-- ========================================================= -->
+    <section id="panel-boss" class="game-panel hidden">
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-xs max-w-3xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-rose-100 text-rose-800 mb-1">
+              Режим 5 • Финальный квест
+            </span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">👾 Битва с Кибер-Драконом V3</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Каждый правильный глагол V3 в предложении наносит Боссу 1 удар! Победи его, чтобы получить медаль чемпиона.
+            </p>
+          </div>
+          <button id="boss-restart-btn" type="button"
+            class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
+            🔄 Новая битва
+          </button>
+        </div>
+
+        <!-- Boss HP Bar -->
+        <div class="mt-5 bg-slate-900 text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div id="boss-avatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-3xl shadow-md shrink-0">
+              👾
+            </div>
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-rose-400">Босс уровня</div>
+              <div class="text-lg font-black">Кибер-Дракон Грамматики</div>
+              <div id="boss-status-line" class="text-xs text-slate-300 mt-0.5">«Попробуй поставить глаголы в форму V3!»</div>
+            </div>
+          </div>
+
+          <div class="sm:w-52 space-y-1.5">
+            <div class="flex justify-between text-xs font-extrabold">
+              <span class="text-rose-300">HP Босса</span>
+              <span><span id="boss-hp-val">12</span> / 12</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+              <div id="boss-hp-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Quest Card -->
+        <div id="boss-quest-area" class="mt-5 space-y-4">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between text-xs font-extrabold text-slate-400">
+              <span>Атака <span id="boss-q-idx">1</span> из 12</span>
+              <button id="boss-speak-sentence" type="button"
+                class="px-3 py-1 rounded-lg bg-white hover:bg-blue-50 text-blue-700 border border-slate-200 font-extrabold transition">
+                🔊 Озвучить предложение
+              </button>
+            </div>
+
+            <p id="boss-sentence" class="text-base sm:text-lg font-extrabold text-slate-900 leading-relaxed">
+              We have <span class="px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-800">___ (build)</span> a huge rocket in Minecraft!
+            </p>
+            <p id="boss-translation" class="text-xs sm:text-sm font-semibold text-slate-500">
+              Мы построили огромную ракету в Майнкрафте!
+            </p>
+          </div>
+
+          <!-- 4 Shuffled V3 Choices -->
+          <div id="boss-choices" class="grid grid-cols-2 gap-3"></div>
+          <div id="boss-feedback" class="hidden p-3.5 rounded-2xl text-center text-sm font-extrabold"></div>
+        </div>
+
+        <!-- Victory Banner -->
+        <div id="boss-victory-area" class="hidden mt-5 p-6 rounded-2xl bg-gradient-to-br from-emerald-50 to-amber-50 border-2 border-emerald-300 text-center space-y-3">
+          <div class="text-5xl">🏅</div>
+          <h3 class="text-2xl font-black text-slate-900">Победа! Босс повержен!</h3>
+          <p class="text-sm font-bold text-slate-700">
+            Ты правильно использовал все 12 глаголов в форме V3 и заработал звание Мастера Неправильных Глаголов!
+          </p>
+          <button id="boss-play-again-btn" type="button"
+            class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition">
+            ⚔️ Сразиться ещё раз (перемешать задания)
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. ALL 12 IRREGULAR VERBS FROM THE SCREENSHOT
+    // =========================================================================
+    const VERBS = [
+      {
+        id: 'make',
+        v1: 'make',
+        v2: 'made',
+        v3: 'made',
+        ipa: '/meɪd/',
+        ru: 'делать / создавать',
+        traps: ['maked', 'maden', 'mad'],
+        sentence: 'I have ___ (make) a cool robot for the school contest!',
+        sentenceFull: 'I have made a cool robot for the school contest!',
+        sentenceRu: 'Я сделал крутого робота для школьного конкурса!'
+      },
+      {
+        id: 'send',
+        v1: 'send',
+        v2: 'sent',
+        v3: 'sent',
+        ipa: '/sent/',
+        ru: 'отправлять / посылать',
+        traps: ['sended', 'senden', 'sant'],
+        sentence: 'Have you ___ (send) the secret message to your friend?',
+        sentenceFull: 'Have you sent the secret message to your friend?',
+        sentenceRu: 'Ты уже отправил секретное сообщение своему другу?'
+      },
+      {
+        id: 'steal',
+        v1: 'steal',
+        v2: 'stole',
+        v3: 'stolen',
+        ipa: '/ˈstəʊlən/',
+        ru: 'красть / похищать',
+        traps: ['stole', 'stealed', 'stollen'],
+        sentence: 'Oh no! Someone has ___ (steal) the golden key!',
+        sentenceFull: 'Oh no! Someone has stolen the golden key!',
+        sentenceRu: 'О нет! Кто-то похитил золотой ключ!'
+      },
+      {
+        id: 'show',
+        v1: 'show',
+        v2: 'showed',
+        v3: 'shown',
+        ipa: '/ʃəʊn/',
+        ru: 'показывать',
+        traps: ['showed', 'shewn', 'showen'],
+        sentence: 'Max has ___ (show) me a new trick on his BMX bike.',
+        sentenceFull: 'Max has shown me a new trick on his BMX bike.',
+        sentenceRu: 'Макс показал мне новый трюк на своём BMX-велосипеде.'
+      },
+      {
+        id: 'hold',
+        v1: 'hold',
+        v2: 'held',
+        v3: 'held',
+        ipa: '/held/',
+        ru: 'держать / проводить',
+        traps: ['holded', 'helden', 'hould'],
+        sentence: 'The world championship was ___ (hold) in London.',
+        sentenceFull: 'The world championship was held in London.',
+        sentenceRu: 'Чемпионат мира был проведён в Лондоне.'
+      },
+      {
+        id: 'build',
+        v1: 'build',
+        v2: 'built',
+        v3: 'built',
+        ipa: '/bɪlt/',
+        ru: 'строить',
+        traps: ['builded', 'builten', 'bild'],
+        sentence: 'We have ___ (build) a secret base in the forest!',
+        sentenceFull: 'We have built a secret base in the forest!',
+        sentenceRu: 'Мы построили секретную базу в лесу!'
+      },
+      {
+        id: 'pay',
+        v1: 'pay',
+        v2: 'paid',
+        v3: 'paid',
+        ipa: '/peɪd/',
+        ru: 'платить',
+        traps: ['payed', 'paiden', 'payd'],
+        sentence: 'Dad has already ___ (pay) for our cinema tickets.',
+        sentenceFull: 'Dad has already paid for our cinema tickets.',
+        sentenceRu: 'Папа уже заплатил за наши билеты в кино.'
+      },
+      {
+        id: 'give',
+        v1: 'give',
+        v2: 'gave',
+        v3: 'given',
+        ipa: '/ˈɡɪvn/',
+        ru: 'давать / дарить',
+        traps: ['gave', 'gived', 'gaven'],
+        sentence: 'My uncle has ___ (give) me a powerful flashlight.',
+        sentenceFull: 'My uncle has given me a powerful flashlight.',
+        sentenceRu: 'Дядя подарил мне мощный фонарик.'
+      },
+      {
+        id: 'write',
+        v1: 'write',
+        v2: 'wrote',
+        v3: 'written',
+        ipa: '/ˈrɪtn/',
+        ru: 'писать',
+        traps: ['wrote', 'writed', 'writen'],
+        sentence: 'She has ___ (write) a funny story about space pirates.',
+        sentenceFull: 'She has written a funny story about space pirates.',
+        sentenceRu: 'Она написала весёлую историю о космических пиратах.'
+      },
+      {
+        id: 'take',
+        v1: 'take',
+        v2: 'took',
+        v3: 'taken',
+        ipa: '/ˈteɪkən/',
+        ru: 'брать / взять / фотографировать',
+        traps: ['took', 'taked', 'tooken'],
+        sentence: 'I have ___ (take) awesome photos of the mountains.',
+        sentenceFull: 'I have taken awesome photos of the mountains.',
+        sentenceRu: 'Я сделал потрясающие фотографии гор.'
+      },
+      {
+        id: 'see',
+        v1: 'see',
+        v2: 'saw',
+        v3: 'seen',
+        ipa: '/siːn/',
+        ru: 'видеть',
+        traps: ['saw', 'seed', 'sawn'],
+        sentence: 'Have you ever ___ (see) a real meteor shower?',
+        sentenceFull: 'Have you ever seen a real meteor shower?',
+        sentenceRu: 'Ты когда-нибудь видел настоящий звездопад?'
+      },
+      {
+        id: 'buy',
+        v1: 'buy',
+        v2: 'bought',
+        v3: 'bought',
+        ipa: '/bɔːt/',
+        ru: 'покупать',
+        traps: ['buyed', 'brought', 'baught'],
+        sentence: 'We have ___ (buy) snacks for the movie night.',
+        sentenceFull: 'We have bought snacks for the movie night.',
+        sentenceRu: 'Мы купили вкусняшки для вечера кино.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. FISHER-YATES SHUFFLE HELPER
+    // =========================================================================
+    function shuffleArray(arr, ensureDifferent = true) {
+      const copy = [...arr];
+      if (copy.length <= 1) return copy;
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      if (ensureDifferent && copy.every((v, i) => v === arr[i])) {
+        [copy[0], copy[1]] = [copy[1], copy[0]];
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // 3. WEB AUDIO API ARCADE SOUND EFFECTS + ENGLISH TTS
+    // =========================================================================
+    let audioCtx = null;
+    function playSfx(type) {
+      if (!state.sfxOn) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'flip') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.08);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'good') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        } else if (type === 'bad') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.22);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } else if (type === 'win') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          osc.frequency.setValueAtTime(1046.5, now + 0.3);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+          osc.start(now);
+          osc.stop(now + 0.52);
+        }
+      } catch (e) {}
+    }
+
+    let enVoices = [];
+    function refreshVoices() {
+      if ('speechSynthesis' in window) {
+        enVoices = window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      }
+    }
+    if ('speechSynthesis' in window) {
+      refreshVoices();
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+
+    function speakEn(text, rate = 0.95) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-GB';
+      u.rate = rate;
+      if (enVoices.length > 0) {
+        const uk = enVoices.find(v => /en-gb|en-us/i.test(v.lang));
+        u.voice = uk || enVoices[0];
+      }
+      window.speechSynthesis.speak(u);
+    }
+
+    // =========================================================================
+    // 4. GLOBAL GAME STATE & HUD UPDATES
+    // =========================================================================
+    const state = {
+      sfxOn: true,
+      xp: 0,
+      streak: 0,
+      masteredIds: new Set(),
+
+      // Game 1: Cards
+      cardsOrder: [],
+      flippedIds: new Set(),
+      knownIds: new Set(),
+
+      // Game 2: Sprint
+      sprintOrder: [],
+      sprintIdx: 0,
+      sprintScore: 0,
+      sprintTimeLeft: 45,
+      sprintTimerId: null,
+      sprintLocked: false,
+
+      // Game 3: Spelling Builder
+      builderOrder: [],
+      builderIdx: 0,
+      builderMode: 'tiles',
+      builderDoneIds: new Set(),
+      builderSlots: [],
+      builderPool: [],
+
+      // Game 4: Match V1 <-> V3
+      matchRound: 0,
+      matchR0Left: [],
+      matchR0Right: [],
+      matchR1Left: [],
+      matchR1Right: [],
+      matchSelectedLeft: null,
+      matchFoundIds: new Set(),
+
+      // Game 5: Boss Battle
+      bossOrder: [],
+      bossIdx: 0,
+      bossHp: 12,
+      bossLocked: false
+    };
+
+    function addXp(points, verbId = null) {
+      state.xp += points;
+      state.streak += 1;
+      if (verbId) state.masteredIds.add(verbId);
+      updateHud(true);
+    }
+
+    function resetStreak() {
+      state.streak = 0;
+      updateHud(false);
+    }
+
+    function updateHud(animateXp = false) {
+      document.getElementById('xp-value').textContent = state.xp;
+      document.getElementById('streak-value').textContent = state.streak;
+      document.getElementById('mastered-value').textContent = state.masteredIds.size;
+
+      const rankEl = document.getElementById('rank-badge');
+      if (state.xp >= 450) rankEl.textContent = 'Ранг: Легенда V3 👑';
+      else if (state.xp >= 250) rankEl.textContent = 'Ранг: Мастер глаголов ⚡';
+      else if (state.xp >= 100) rankEl.textContent = 'Ранг: Исследователь 🚀';
+      else rankEl.textContent = 'Ранг: Новичок';
+
+      if (animateXp) {
+        const box = document.getElementById('xp-box');
+        box.classList.remove('pop-xp');
+        void box.offsetWidth;
+        box.classList.add('pop-xp');
+      }
+    }
+
+    function showToast(msg, icon = '⚡') {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      t.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        t.classList.add('translate-y-24', 'opacity-0');
+      }, 2200);
+    }
+
+    document.getElementById('sfx-toggle-btn').addEventListener('click', (e) => {
+      state.sfxOn = !state.sfxOn;
+      e.target.textContent = state.sfxOn ? '🔊 Звук: ВКЛ' : '🔇 Звук: ВЫКЛ';
+    });
+
+    // Tab Navigation
+    document.querySelectorAll('.game-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.game;
+        document.querySelectorAll('.game-tab').forEach(b => {
+          b.className = 'game-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition';
+        });
+        btn.className = 'game-tab px-3.5 py-2 rounded-xl bg-blue-600 text-white shadow-xs whitespace-nowrap transition';
+
+        document.querySelectorAll('.game-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`panel-${target}`).classList.remove('hidden');
+
+        if (target !== 'sprint' && state.sprintTimerId) {
+          clearInterval(state.sprintTimerId);
+          state.sprintTimerId = null;
+        }
+      });
+    });
+
+    // =========================================================================
+    // 5. GAME 1: FLIP CARDS "НАЗОВИ V3" (LIKE THE SCREENSHOT)
+    // =========================================================================
+    function initCardsGame(reshuffle = true) {
+      if (reshuffle || state.cardsOrder.length === 0) {
+        state.cardsOrder = shuffleArray(VERBS);
+      }
+      state.flippedIds.clear();
+      renderCardsGrid();
+    }
+
+    function renderCardsGrid() {
+      const grid = document.getElementById('cards-grid');
+      grid.innerHTML = '';
+      document.getElementById('cards-known-count').textContent = state.knownIds.size;
+
+      state.cardsOrder.forEach(item => {
+        const isFlipped = state.flippedIds.has(item.id);
+        const isKnown = state.knownIds.has(item.id);
+
+        const wrapper = document.createElement('div');
+        wrapper.className = `flip-card flip-perspective h-44 cursor-pointer select-none ${isFlipped ? 'is-flipped' : ''}`;
+
+        wrapper.innerHTML = `
+          <div class="flip-inner">
+            <!-- FRONT: V1 + "V3 = ?" -->
+            <div class="flip-face rounded-2xl border-2 ${isKnown ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-200 bg-white hover:border-blue-400'} p-5 shadow-2xs hover:shadow-md flex flex-col items-center justify-center text-center transition">
+              ${isKnown ? '<span class="absolute top-3 right-3 text-xs font-black text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-md">✓ Знаю</span>' : ''}
+              <div class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">${item.v1}</div>
+              <div class="mt-2.5 px-3 py-1 rounded-xl bg-slate-100 text-slate-600 font-extrabold text-sm">
+                V3 = ?
+              </div>
+              <div class="mt-3 text-[11px] font-bold text-slate-400">Нажми, чтобы проверить</div>
+            </div>
+
+            <!-- BACK: V3 + IPA + Russian + Audio + Self-Check -->
+            <div class="flip-face flip-back rounded-2xl border-2 border-blue-500 bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-4 shadow-lg flex flex-col justify-between">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-[11px] uppercase tracking-wider font-bold text-blue-200">${item.v1} → V3:</div>
+                  <div class="text-2xl sm:text-3xl font-black text-white leading-tight">${item.v3}</div>
+                  <div class="mono text-xs text-blue-200 mt-0.5">${item.ipa} • <span class="font-sans font-semibold text-white">${item.ru}</span></div>
+                </div>
+                <button type="button" data-speak="${item.v1}, ${item.v2}, ${item.v3}" title="Послушать 3 формы"
+                  class="card-speak-btn shrink-0 w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 text-white flex items-center justify-center text-sm font-bold transition">
+                  🔊
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/15">
+                <button type="button" data-id="${item.id}"
+                  class="card-know-btn py-1.5 px-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs transition">
+                  ✓ Знаю (+10 XP)
+                </button>
+                <button type="button" data-id="${item.id}"
+                  class="card-repeat-btn py-1.5 px-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs transition">
+                  ↺ Повторить
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        wrapper.addEventListener('click', (e) => {
+          if (e.target.closest('.card-speak-btn') || e.target.closest('.card-know-btn') || e.target.closest('.card-repeat-btn')) return;
+          playSfx('flip');
+          if (state.flippedIds.has(item.id)) {
+            state.flippedIds.delete(item.id);
+          } else {
+            state.flippedIds.add(item.id);
+            speakEn(item.v3);
+          }
+          wrapper.classList.toggle('is-flipped');
+        });
+
+        grid.appendChild(wrapper);
+      });
+
+      grid.querySelectorAll('.card-speak-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          speakEn(btn.dataset.speak, 0.88);
+        });
+      });
+
+      grid.querySelectorAll('.card-know-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.id;
+          if (!state.knownIds.has(id)) {
+            state.knownIds.add(id);
+            addXp(10, id);
+            playSfx('good');
+            showToast('+10 XP! Глагол изучен!', '⭐');
+          }
+          state.flippedIds.delete(id);
+          renderCardsGrid();
+        });
+      });
+
+      grid.querySelectorAll('.card-repeat-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.id;
+          state.knownIds.delete(id);
+          state.flippedIds.delete(id);
+          playSfx('flip');
+          renderCardsGrid();
+        });
+      });
+    }
+
+    document.getElementById('cards-flip-all-btn').addEventListener('click', () => {
+      playSfx('flip');
+      if (state.flippedIds.size === VERBS.length) {
+        state.flippedIds.clear();
+      } else {
+        VERBS.forEach(v => state.flippedIds.add(v.id));
+      }
+      renderCardsGrid();
+    });
+
+    function resetAndShuffleCards() {
+      state.knownIds.clear();
+      state.flippedIds.clear();
+      state.cardsOrder = shuffleArray(VERBS);
+      playSfx('flip');
+      renderCardsGrid();
+      showToast('Карточки сброшены и перемешаны!', '🔄');
+    }
+
+    document.getElementById('cards-reset-btn').addEventListener('click', resetAndShuffleCards);
+    document.getElementById('cards-bottom-reset-btn').addEventListener('click', resetAndShuffleCards);
+
+    // =========================================================================
+    // 6. GAME 2: SPACE SPRINT (TIMED MULTIPLE CHOICE)
+    // =========================================================================
+    function startSprintGame() {
+      clearInterval(state.sprintTimerId);
+      state.sprintOrder = shuffleArray(VERBS);
+      state.sprintIdx = 0;
+      state.sprintScore = 0;
+      state.sprintTimeLeft = 45;
+      state.sprintLocked = false;
+
+      document.getElementById('sprint-start-screen').classList.add('hidden');
+      document.getElementById('sprint-end-screen').classList.add('hidden');
+      document.getElementById('sprint-play-screen').classList.remove('hidden');
+
+      updateSprintTimerUI();
+      renderSprintQuestion();
+
+      state.sprintTimerId = setInterval(() => {
+        state.sprintTimeLeft--;
+        updateSprintTimerUI();
+        if (state.sprintTimeLeft <= 0) {
+          finishSprintGame();
+        }
+      }, 1000);
+    }
+
+    function updateSprintTimerUI() {
+      document.getElementById('sprint-time-text').textContent = `${Math.max(0, state.sprintTimeLeft)}с`;
+      document.getElementById('sprint-score-text').textContent = state.sprintScore;
+      const pct = Math.max(0, Math.round((state.sprintTimeLeft / 45) * 100));
+      document.getElementById('sprint-timer-bar').style.width = `${pct}%`;
+    }
+
+    function renderSprintQuestion() {
+      if (state.sprintIdx >= state.sprintOrder.length) {
+        finishSprintGame();
+        return;
+      }
+      state.sprintLocked = false;
+      const item = state.sprintOrder[state.sprintIdx];
+      document.getElementById('sprint-q-num').textContent = state.sprintIdx + 1;
+      document.getElementById('sprint-v1-word').textContent = item.v1;
+      document.getElementById('sprint-ru-hint').textContent = item.ru;
+
+      const fb = document.getElementById('sprint-feedback');
+      fb.classList.add('hidden');
+
+      const options = shuffleArray([item.v3, ...item.traps.slice(0, 3)]);
+      const grid = document.getElementById('sprint-options-grid');
+      grid.innerHTML = '';
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'py-4 px-4 rounded-2xl bg-white hover:bg-blue-50 border-2 border-slate-200 hover:border-blue-500 text-slate-900 font-black text-lg shadow-2xs active:scale-95 transition';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => handleSprintChoice(opt, btn));
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleSprintChoice(choice, btnEl) {
+      if (state.sprintLocked) return;
+      state.sprintLocked = true;
+      const item = state.sprintOrder[state.sprintIdx];
+      const fb = document.getElementById('sprint-feedback');
+      fb.classList.remove('hidden');
+
+      if (choice === item.v3) {
+        btnEl.className = 'py-4 px-4 rounded-2xl bg-emerald-500 border-2 border-emerald-600 text-white font-black text-lg shadow-md';
+        fb.className = 'p-3 rounded-xl text-center text-sm font-extrabold bg-emerald-100 text-emerald-900';
+        fb.textContent = `✅ Верно! ${item.v1} — ${item.v3} ${item.ipa}`;
+        state.sprintScore++;
+        addXp(15, item.id);
+        playSfx('good');
+        speakEn(item.v3);
+      } else {
+        btnEl.className = 'py-4 px-4 rounded-2xl bg-rose-500 border-2 border-rose-600 text-white font-black text-lg shake-it';
+        fb.className = 'p-3 rounded-xl text-center text-sm font-extrabold bg-rose-100 text-rose-900';
+        fb.textContent = `❌ Ловушка! Правильно: ${item.v3} ${item.ipa}`;
+        resetStreak();
+        playSfx('bad');
+        speakEn(item.v3);
+      }
+
+      updateSprintTimerUI();
+      setTimeout(() => {
+        state.sprintIdx++;
+        renderSprintQuestion();
+      }, 950);
+    }
+
+    function finishSprintGame() {
+      clearInterval(state.sprintTimerId);
+      state.sprintTimerId = null;
+      document.getElementById('sprint-play-screen').classList.add('hidden');
+      document.getElementById('sprint-end-screen').classList.remove('hidden');
+      playSfx('win');
+
+      const s = state.sprintScore;
+      document.getElementById('sprint-end-emoji').textContent = s >= 10 ? '🏆' : s >= 6 ? '🚀' : '⚡';
+      document.getElementById('sprint-end-summary').textContent =
+        `Ты дал ${s} правильных ответов из 12! Заработано +${s * 15} XP.`;
+    }
+
+    document.getElementById('sprint-start-btn').addEventListener('click', startSprintGame);
+    document.getElementById('sprint-restart-btn').addEventListener('click', startSprintGame);
+    document.getElementById('sprint-speak-v1').addEventListener('click', () => {
+      speakEn(state.sprintOrder[state.sprintIdx].v1);
+    });
+
+    // =========================================================================
+    // 7. GAME 3: LETTER-TILE SPELLING BUILDER
+    // =========================================================================
+    function initBuilderGame() {
+      state.builderOrder = shuffleArray(VERBS);
+      state.builderIdx = 0;
+      loadBuilderVerb();
+    }
+
+    function loadBuilderVerb() {
+      const item = state.builderOrder[state.builderIdx];
+      document.getElementById('builder-idx').textContent = state.builderIdx + 1;
+      document.getElementById('builder-v1').textContent = item.v1;
+      document.getElementById('builder-ru').textContent = item.ru;
+      document.getElementById('builder-v2').textContent = item.v2;
+      document.getElementById('builder-done-count').textContent = state.builderDoneIds.size;
+
+      const fb = document.getElementById('builder-feedback');
+      fb.classList.add('hidden');
+
+      const inp = document.getElementById('builder-input');
+      inp.value = '';
+      inp.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+
+      const letters = item.v3.split('');
+      state.builderPool = shuffleArray(letters.map((ch, idx) => ({ id: `${item.id}-${idx}`, ch, used: false })));
+      state.builderSlots = [];
+      renderBuilderTiles();
+    }
+
+    function renderBuilderTiles() {
+      const item = state.builderOrder[state.builderIdx];
+      const slotsBox = document.getElementById('builder-slots');
+      const poolBox = document.getElementById('builder-pool');
+      slotsBox.innerHTML = '';
+      poolBox.innerHTML = '';
+
+      for (let i = 0; i < item.v3.length; i++) {
+        const placed = state.builderSlots[i];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        if (placed) {
+          btn.className = 'w-11 h-12 rounded-xl bg-blue-600 text-white font-black text-xl shadow-xs hover:bg-blue-700 transition';
+          btn.textContent = placed.ch;
+          btn.addEventListener('click', () => {
+            placed.used = false;
+            state.builderSlots = state.builderSlots.filter(x => x.id !== placed.id);
+            document.getElementById('builder-feedback').classList.add('hidden');
+            renderBuilderTiles();
+          });
+        } else {
+          btn.className = 'w-11 h-12 rounded-xl bg-white border-2 border-slate-200 text-slate-300 font-black text-lg cursor-default';
+          btn.textContent = '_';
+        }
+        slotsBox.appendChild(btn);
+      }
+
+      state.builderPool.forEach(tile => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.disabled = tile.used;
+        b.className = tile.used
+          ? 'w-11 h-12 rounded-xl bg-slate-200 text-slate-400 font-black text-xl opacity-35 cursor-default'
+          : 'w-11 h-12 rounded-xl bg-white hover:bg-amber-50 border-2 border-slate-300 hover:border-amber-500 text-slate-900 font-black text-xl shadow-2xs active:scale-95 transition';
+        b.textContent = tile.ch;
+        b.addEventListener('click', () => {
+          if (tile.used) return;
+          tile.used = true;
+          state.builderSlots.push(tile);
+          playSfx('flip');
+          renderBuilderTiles();
+
+          if (state.builderSlots.length === item.v3.length) {
+            const built = state.builderSlots.map(x => x.ch).join('').toLowerCase();
+            const fb = document.getElementById('builder-feedback');
+            fb.classList.remove('hidden');
+            if (built === item.v3) {
+              fb.className = 'p-3.5 rounded-2xl text-center text-sm font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300';
+              fb.textContent = `🎉 Супер! ${item.v1} → ${item.v3} ${item.ipa} (+15 XP)`;
+              if (!state.builderDoneIds.has(item.id)) {
+                state.builderDoneIds.add(item.id);
+                addXp(15, item.id);
+              }
+              document.getElementById('builder-done-count').textContent = state.builderDoneIds.size;
+              playSfx('good');
+              speakEn(item.v3);
+            } else {
+              fb.className = 'p-3.5 rounded-2xl text-center text-sm font-extrabold bg-rose-100 text-rose-900 border border-rose-300 shake-it';
+              fb.textContent = '❌ Почти! Нажми на буквы сверху, чтобы убрать лишнюю или поменять порядок.';
+              resetStreak();
+              playSfx('bad');
+            }
+          }
+        });
+        poolBox.appendChild(b);
+      });
+    }
+
+    document.getElementById('builder-mode-tiles').addEventListener('click', () => {
+      state.builderMode = 'tiles';
+      document.getElementById('builder-mode-tiles').className = 'px-3 py-1.5 rounded-lg bg-white text-blue-700 shadow-2xs transition';
+      document.getElementById('builder-mode-type').className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('builder-tiles-box').classList.remove('hidden');
+      document.getElementById('builder-type-box').classList.add('hidden');
+      loadBuilderVerb();
+    });
+
+    document.getElementById('builder-mode-type').addEventListener('click', () => {
+      state.builderMode = 'type';
+      document.getElementById('builder-mode-type').className = 'px-3 py-1.5 rounded-lg bg-white text-blue-700 shadow-2xs transition';
+      document.getElementById('builder-mode-tiles').className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('builder-type-box').classList.remove('hidden');
+      document.getElementById('builder-tiles-box').classList.add('hidden');
+      loadBuilderVerb();
+    });
+
+    document.getElementById('builder-reset-tiles').addEventListener('click', loadBuilderVerb);
+
+    document.getElementById('builder-hint-tile').addEventListener('click', () => {
+      const item = state.builderOrder[state.builderIdx];
+      const nextIdx = state.builderSlots.length;
+      if (nextIdx >= item.v3.length) return;
+      const neededChar = item.v3[nextIdx];
+      const matchTile = state.builderPool.find(t => !t.used && t.ch === neededChar);
+      if (matchTile) {
+        matchTile.used = true;
+        state.builderSlots.push(matchTile);
+        playSfx('flip');
+        renderBuilderTiles();
+      }
+    });
+
+    function checkTypedBuilder() {
+      const item = state.builderOrder[state.builderIdx];
+      const inp = document.getElementById('builder-input');
+      const fb = document.getElementById('builder-feedback');
+      const val = inp.value.trim().toLowerCase();
+      fb.classList.remove('hidden');
+
+      if (!val) return;
+      if (val === item.v3) {
+        inp.classList.remove('border-rose-500', 'bg-rose-50');
+        inp.classList.add('border-emerald-500', 'bg-emerald-50');
+        fb.className = 'p-3.5 rounded-2xl text-center text-sm font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300';
+        fb.textContent = `🎉 Отлично! ${item.v1} → ${item.v3} ${item.ipa} (+15 XP)`;
+        if (!state.builderDoneIds.has(item.id)) {
+          state.builderDoneIds.add(item.id);
+          addXp(15, item.id);
+        }
+        document.getElementById('builder-done-count').textContent = state.builderDoneIds.size;
+        playSfx('good');
+        speakEn(item.v3);
+      } else {
+        inp.classList.remove('border-emerald-500', 'bg-emerald-50');
+        inp.classList.add('border-rose-500', 'bg-rose-50');
+        fb.className = 'p-3.5 rounded-2xl text-center text-sm font-extrabold bg-rose-100 text-rose-900 border border-rose-300';
+        fb.textContent = '❌ Ошибка в букве! Послушай произношение или возьми подсказку.';
+        resetStreak();
+        playSfx('bad');
+      }
+    }
+
+    document.getElementById('builder-check-btn').addEventListener('click', checkTypedBuilder);
+    document.getElementById('builder-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkTypedBuilder();
+    });
+    document.getElementById('builder-type-hint').addEventListener('click', () => {
+      const inp = document.getElementById('builder-input');
+      inp.value = state.builderOrder[state.builderIdx].v3.slice(0, 1);
+      inp.focus();
+    });
+    document.getElementById('builder-type-reveal').addEventListener('click', () => {
+      const item = state.builderOrder[state.builderIdx];
+      const fb = document.getElementById('builder-feedback');
+      fb.classList.remove('hidden');
+      fb.className = 'p-3.5 rounded-2xl text-center text-sm font-extrabold bg-blue-50 text-blue-900 border border-blue-200';
+      fb.textContent = `Форма V3: ${item.v3} ${item.ipa}`;
+      speakEn(item.v3);
+    });
+
+    document.getElementById('builder-listen-btn').addEventListener('click', () => {
+      const item = state.builderOrder[state.builderIdx];
+      speakEn(`${item.v1} ... ${item.v3}`, 0.88);
+    });
+
+    document.getElementById('builder-prev-btn').addEventListener('click', () => {
+      state.builderIdx = (state.builderIdx - 1 + VERBS.length) % VERBS.length;
+      loadBuilderVerb();
+    });
+    document.getElementById('builder-next-btn').addEventListener('click', () => {
+      state.builderIdx = (state.builderIdx + 1) % VERBS.length;
+      loadBuilderVerb();
+    });
+
+    // =========================================================================
+    // 8. GAME 4: MATCHING PAIRS (V1 <-> V3 INDEPENDENTLY SHUFFLED)
+    // =========================================================================
+    function initMatchGame() {
+      const shuffled = shuffleArray(VERBS);
+      const r0 = shuffled.slice(0, 6);
+      const r1 = shuffled.slice(6, 12);
+      state.matchR0Left = shuffleArray(r0);
+      state.matchR0Right = shuffleArray(r0);
+      state.matchR1Left = shuffleArray(r1);
+      state.matchR1Right = shuffleArray(r1);
+      state.matchSelectedLeft = null;
+      renderMatchGame();
+    }
+
+    function renderMatchGame() {
+      const leftCol = document.getElementById('match-col-left');
+      const rightCol = document.getElementById('match-col-right');
+      leftCol.innerHTML = '';
+      rightCol.innerHTML = '';
+
+      document.getElementById('match-found-total').textContent = state.matchFoundIds.size;
+
+      document.querySelectorAll('.match-round-btn').forEach(btn => {
+        const r = Number(btn.dataset.mround);
+        btn.className = r === state.matchRound
+          ? 'match-round-btn px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-extrabold transition'
+          : 'match-round-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-extrabold transition';
+      });
+
+      const leftList = state.matchRound === 0 ? state.matchR0Left : state.matchR1Left;
+      const rightList = state.matchRound === 0 ? state.matchR0Right : state.matchR1Right;
+
+      leftList.forEach(item => {
+        const done = state.matchFoundIds.has(item.id);
+        const selected = state.matchSelectedLeft === item.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = done;
+        btn.className = `w-full px-4 py-3.5 rounded-2xl border-2 text-left flex items-center justify-between font-extrabold text-sm sm:text-base transition ${
+          done
+            ? 'bg-emerald-50 border-emerald-300 text-emerald-800 opacity-70 cursor-default'
+            : selected
+            ? 'bg-blue-50 border-blue-600 text-blue-950 ring-2 ring-blue-200'
+            : 'bg-white border-slate-200 hover:border-blue-400 text-slate-900 shadow-2xs'
+        }`;
+        btn.innerHTML = `<span>${item.v1} <span class="text-xs font-semibold text-slate-400 ml-1.5">(${item.ru})</span></span><span>${done ? '✅' : '🔊'}</span>`;
+        btn.addEventListener('click', () => {
+          state.matchSelectedLeft = item.id;
+          document.getElementById('match-hint-status').textContent = `Выбрано «${item.v1}» → найди V3 справа!`;
+          speakEn(item.v1);
+          renderMatchGame();
+        });
+        leftCol.appendChild(btn);
+      });
+
+      rightList.forEach(item => {
+        const done = state.matchFoundIds.has(item.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = done;
+        btn.className = `w-full px-4 py-3.5 rounded-2xl border-2 text-left flex items-center justify-between font-black text-sm sm:text-base transition ${
+          done
+            ? 'bg-emerald-50 border-emerald-300 text-emerald-800 opacity-70 cursor-default'
+            : 'bg-slate-50 hover:bg-white border-slate-200 hover:border-emerald-500 text-slate-900'
+        }`;
+        btn.innerHTML = `<span>${item.v3}</span><span class="mono text-xs font-semibold text-slate-400">${item.ipa}</span>`;
+        btn.addEventListener('click', () => {
+          if (!state.matchSelectedLeft) {
+            showToast('Сначала выбери глагол слева!', '👈');
+            return;
+          }
+          if (state.matchSelectedLeft === item.id) {
+            state.matchFoundIds.add(item.id);
+            state.matchSelectedLeft = null;
+            addXp(10, item.id);
+            playSfx('good');
+            speakEn(item.v3);
+            document.getElementById('match-hint-status').textContent = `Верно: ${item.v1} → ${item.v3}! (+10 XP)`;
+            renderMatchGame();
+          } else {
+            btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'shake-it');
+            resetStreak();
+            playSfx('bad');
+            setTimeout(() => {
+              btn.classList.remove('bg-rose-100', 'border-rose-500', 'text-rose-900', 'shake-it');
+            }, 450);
+          }
+        });
+        rightCol.appendChild(btn);
+      });
+    }
+
+    document.querySelectorAll('.match-round-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.matchRound = Number(btn.dataset.mround);
+        state.matchSelectedLeft = null;
+        renderMatchGame();
+      });
+    });
+
+    document.getElementById('match-reshuffle-btn').addEventListener('click', () => {
+      if (state.matchRound === 0) {
+        state.matchR0Left = shuffleArray(state.matchR0Left);
+        state.matchR0Right = shuffleArray(state.matchR0Right);
+      } else {
+        state.matchR1Left = shuffleArray(state.matchR1Left);
+        state.matchR1Right = shuffleArray(state.matchR1Right);
+      }
+      state.matchSelectedLeft = null;
+      renderMatchGame();
+      showToast('Колонки перемешаны!', '🔀');
+    });
+
+    // =========================================================================
+    // 9. GAME 5: BOSS BATTLE (CONTEXT SENTENCES WITH V3)
+    // =========================================================================
+    function initBossBattle() {
+      state.bossOrder = shuffleArray(VERBS);
+      state.bossIdx = 0;
+      state.bossHp = 12;
+      state.bossLocked = false;
+
+      document.getElementById('boss-quest-area').classList.remove('hidden');
+      document.getElementById('boss-victory-area').classList.add('hidden');
+      document.getElementById('boss-avatar').textContent = '👾';
+      document.getElementById('boss-status-line').textContent = '«Попробуй поставить глаголы в форму V3!»';
+
+      updateBossHpUI();
+      renderBossQuestion();
+    }
+
+    function updateBossHpUI() {
+      document.getElementById('boss-hp-val').textContent = state.bossHp;
+      const pct = Math.max(0, Math.round((state.bossHp / 12) * 100));
+      document.getElementById('boss-hp-bar').style.width = `${pct}%`;
+    }
+
+    function renderBossQuestion() {
+      if (state.bossIdx >= state.bossOrder.length || state.bossHp <= 0) {
+        document.getElementById('boss-quest-area').classList.add('hidden');
+        document.getElementById('boss-victory-area').classList.remove('hidden');
+        document.getElementById('boss-avatar').textContent = '💫';
+        document.getElementById('boss-status-line').textContent = '«Ай! Ты знаешь все 12 форм V3!»';
+        playSfx('win');
+        return;
+      }
+
+      state.bossLocked = false;
+      const item = state.bossOrder[state.bossIdx];
+      document.getElementById('boss-q-idx').textContent = state.bossIdx + 1;
+
+      const highlightedSentence = item.sentence.replace(
+        `___ (${item.v1})`,
+        `<span class="px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-800 border border-blue-200">___ (${item.v1})</span>`
+      );
+      document.getElementById('boss-sentence').innerHTML = highlightedSentence;
+      document.getElementById('boss-translation').textContent = item.sentenceRu;
+
+      const fb = document.getElementById('boss-feedback');
+      fb.classList.add('hidden');
+
+      const options = shuffleArray([item.v3, ...item.traps.slice(0, 3)]);
+      const choicesBox = document.getElementById('boss-choices');
+      choicesBox.innerHTML = '';
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'py-3.5 px-4 rounded-2xl bg-white hover:bg-blue-50 border-2 border-slate-200 hover:border-blue-500 text-slate-900 font-black text-base sm:text-lg shadow-2xs active:scale-95 transition';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => handleBossAttack(opt, btn));
+        choicesBox.appendChild(btn);
+      });
+    }
+
+    function handleBossAttack(choice, btnEl) {
+      if (state.bossLocked) return;
+      state.bossLocked = true;
+      const item = state.bossOrder[state.bossIdx];
+      const fb = document.getElementById('boss-feedback');
+      fb.classList.remove('hidden');
+
+      if (choice === item.v3) {
+        btnEl.className = 'py-3.5 px-4 rounded-2xl bg-emerald-500 border-2 border-emerald-600 text-white font-black text-base sm:text-lg shadow-md';
+        fb.className = 'p-3.5 rounded-2xl text-center text-sm font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300';
+        fb.textContent = `⚔️ Прямое попадание! «${item.sentenceFull}» (+20 XP)`;
+        state.bossHp = Math.max(0, state.bossHp - 1);
+        updateBossHpUI();
+        addXp(20, item.id);
+        playSfx('good');
+        speakEn(item.sentenceFull);
+
+        setTimeout(() => {
+          state.bossIdx++;
+          renderBossQuestion();
+        }, 1450);
+      } else {
+        btnEl.className = 'py-3.5 px-4 rounded-2xl bg-rose-500 border-2 border-rose-600 text-white font-black text-base sm:text-lg shake-it';
+        fb.className = 'p-3.5 rounded-2xl text-center text-sm font-extrabold bg-rose-100 text-rose-900 border border-rose-300';
+        fb.textContent = `🛡️ Броня дракона отразила удар! Нужна форма V3 от «${item.v1}» — это «${item.v3}».`;
+        resetStreak();
+        playSfx('bad');
+        setTimeout(() => {
+          state.bossLocked = false;
+        }, 700);
+      }
+    }
+
+    document.getElementById('boss-speak-sentence').addEventListener('click', () => {
+      speakEn(state.bossOrder[state.bossIdx].sentenceFull);
+    });
+    document.getElementById('boss-restart-btn').addEventListener('click', initBossBattle);
+    document.getElementById('boss-play-again-btn').addEventListener('click', initBossBattle);
+
+    // =========================================================================
+    // 10. GLOBAL SHUFFLE & INITIALIZATION
+    // =========================================================================
+    document.getElementById('global-shuffle-btn').addEventListener('click', () => {
+      initCardsGame(true);
+      initBuilderGame();
+      initMatchGame();
+      initBossBattle();
+      playSfx('flip');
+      showToast('Все карточки и игры перемешаны!', '🔀');
+    });
+
+    function initApp() {
+      initCardsGame(true);
+      initBuilderGame();
+      initMatchGame();
+      initBossBattle();
+      updateHud(false);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
