@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=deviace-width, initial-scale=1.0" />
+  <title>Asking for &amp; Giving Directions (Two Dialogues) — Интерактивный рабочий лист</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap');
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Interactive Vocabulary Highlight in Dialogue */
+    .vocab-phrase {
+      background-color: #e0f2fe;
+      color: #0369a1;
+      border-bottom: 2px solid #0284c7;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-block;
+      line-height: 1.45;
+    }
+
+    .vocab-phrase:hover,
+    .vocab-phrase.active-phrase {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-bottom-color: #075985;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px -2px rgba(2, 132, 199, 0.35);
+    }
+
+    /* Floating Popover Card */
+    #vocab-popover {
+      position: fixed;
+      z-index: 9999;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      max-width: 320px;
+      width: max-content;
+    }
+
+    #vocab-popover.pop-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px) scale(0.97);
+    }
+
+    #vocab-popover.pop-shown {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Equalizer Bars */
+    @keyframes eqWave {
+      0%, 100% { transform: scaleY(0.28); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      transform: scaleY(0.28);
+      transition: transform 0.2s ease;
+    }
+    .eq-running .eq-bar {
+      animation: eqWave 0.72s infinite ease-in-out;
+    }
+    .eq-running .eq-bar:nth-child(2) { animation-delay: 0.14s; }
+    .eq-running .eq-bar:nth-child(3) { animation-delay: 0.28s; }
+    .eq-running .eq-bar:nth-child(4) { animation-delay: 0.16s; }
+    .eq-running .eq-bar:nth-child(5) { animation-delay: 0.32s; }
+
+    /* Interactive Map Building Hover */
+    .map-building {
+      cursor: pointer;
+      transition: filter 0.16s ease, transform 0.16s ease;
+    }
+    .map-building:hover {
+      filter: brightness(0.95) drop-shadow(0 4px 6px rgba(15, 23, 42, 0.2));
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen pb-16 selection:bg-sky-200 selection:text-sky-950">
+
+  <!-- Floating Vocabulary Tooltip -->
+  <div id="vocab-popover" class="pop-hidden bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 p-3.5" role="dialog" aria-live="polite">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="pop-en" class="font-bold text-base text-sky-300 tracking-tight">sports centre</span>
+          <span id="pop-ipa" class="mono text-xs text-slate-300 bg-slate-800 px-2 py-0.5 rounded-md">[ˈspɔːts ˌsentə]</span>
+        </div>
+        <p id="pop-ru" class="text-sm text-white font-semibold mt-1.5">спортивный центр</p>
+        <p id="pop-note" class="text-xs text-slate-300 mt-1 leading-snug">Место, где занимаются спортом и плаванием.</p>
+      </div>
+      <button id="pop-speak-btn" type="button" title="Озвучить"
+        class="shrink-0 w-9 h-9 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-white flex items-center justify-center transition shadow">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+      </button>
+    </div>
+    <div class="mt-2.5 pt-1.5 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+      <span>Нажми на слово для озвучки</span>
+      <button id="pop-close-btn" type="button" class="text-slate-400 hover:text-white px-1 font-bold">✕</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-sm font-medium">
+      <span id="toast-icon">✅</span>
+      <span id="toast-text">Готово!</span>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- STICKY HEADER & GLOBAL PROGRESS                           -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-sky-500 to-emerald-500 text-white flex items-center justify-center font-extrabold text-base shadow-sm shrink-0">
+            26
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-100">
+                Two Dialogues • Audio 26
+              </span>
+              <span class="text-xs text-slate-500 font-medium">Sports Centre &amp; Club Coffee</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              Asking for &amp; Giving Directions (вперемешку)
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-2">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-1.5 flex items-center gap-3">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider font-bold text-slate-500">Прогресс</div>
+              <div class="text-sm font-extrabold text-slate-900">
+                <span id="total-score">0</span> / <span id="total-max">55</span> баллов
+              </div>
+            </div>
+            <div class="w-20 sm:w-28 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="total-progress-bar" class="h-full bg-gradient-to-r from-indigo-600 via-sky-500 to-emerald-500 transition-all duration-500 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <button id="shuffle-everything-btn" type="button"
+            class="px-3 py-2 rounded-xl text-xs font-bold text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition flex items-center gap-1"
+            title="Перемешать все задания и карточки заново">
+            🔀 <span class="hidden md:inline">Перемешать всё</span>
+          </button>
+
+          <button id="reset-all-btn" type="button"
+            class="px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition flex items-center gap-1"
+            title="Сбросить все упражнения">
+            ↺ <span class="hidden md:inline">Сбросить</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Section Navigation -->
+      <nav class="flex items-center gap-1.5 mt-3 pt-2.5 border-t border-slate-100 overflow-x-auto text-xs font-bold">
+        <a href="#sec-audio" class="px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 whitespace-nowrap transition">1. Аудио и транскрипт</a>
+        <a href="#sec-ex2" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">2. Упр. 2 (Куда идут?)</a>
+        <a href="#sec-ex3" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">3. Упр. 3 (Порядок 1–7)</a>
+        <a href="#sec-map" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">4. Карта маршрутов</a>
+        <a href="#sec-vocab" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">5. Словарь (18 слов)</a>
+        <a href="#sec-preps" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">6. Тест на предлоги</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
+
+    <!-- ========================================================= -->
+    <!-- SECTION 1: AUDIO PLAYER & HIDDEN-BY-DEFAULT TRANSCRIPT    -->
+    <!-- ========================================================= -->
+    <section id="sec-audio" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-200 bg-gradient-to-r from-slate-50 via-sky-50/70 to-indigo-50/50">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold bg-sky-100 text-sky-800 mb-1.5">
+              Раздел 1 • Аудирование и разбор лексики
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Прослушай два диалога (вместе или по отдельности)</h2>
+            <p class="text-sm text-slate-600 mt-0.5">
+              Транскрипт скрыт по умолчанию для тренировки слуха. После прослушивания открой текст и наводи курсор на сложные слова, чтобы увидеть перевод, транскрипцию и озвучить их.
+            </p>
+          </div>
+
+          <button type="button" id="toggle-transcript-btn"
+            class="shrink-0 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center gap-2 transition">
+            <span id="transcript-btn-icon">👁</span>
+            <span id="transcript-btn-label">Открыть транскрипт</span>
+          </button>
+        </div>
+
+        <!-- Audio Control Panel -->
+        <div class="mt-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="play-both-btn"
+                class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center gap-1.5 transition">
+                <span>▶</span>
+                <span>Слушать оба диалога подряд</span>
+              </button>
+
+              <button type="button" id="play-d1-btn"
+                class="px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-xs sm:text-sm transition">
+                ▶ Диалог 1
+              </button>
+
+              <button type="button" id="play-d2-btn"
+                class="px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-bold text-xs sm:text-sm transition">
+                ▶ Диалог 2
+              </button>
+
+              <button type="button" id="pause-resume-btn"
+                class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-bold text-xs sm:text-sm transition">
+                ⏸ Пауза
+              </button>
+
+              <button type="button" id="stop-audio-btn"
+                class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 border border-slate-200 hover:border-rose-200 font-bold text-xs sm:text-sm transition">
+                ⏹ Стоп
+              </button>
+            </div>
+
+            <!-- Speed Selector -->
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-500">Скорость:</span>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-bold">
+                <button type="button" data-speed="0.75" class="speed-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">0.75x</button>
+                <button type="button" data-speed="0.9" class="speed-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">0.9x</button>
+                <button type="button" data-speed="1.0" class="speed-btn px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-2xs transition">1.0x</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Equalizer Status Bar -->
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2">
+              <div id="audio-eq" class="flex items-end gap-0.5 h-4 w-5" aria-hidden="true">
+                <span class="eq-bar w-1 h-full bg-indigo-600 rounded-full"></span>
+                <span class="eq-bar w-1 h-full bg-sky-500 rounded-full"></span>
+                <span class="eq-bar w-1 h-full bg-emerald-500 rounded-full"></span>
+                <span class="eq-bar w-1 h-full bg-amber-500 rounded-full"></span>
+                <span class="eq-bar w-1 h-full bg-indigo-600 rounded-full"></span>
+              </div>
+              <div class="text-xs">
+                <span id="speaker-status" class="font-bold text-slate-800">Готово к запуску</span>
+                <span id="line-counter" class="text-slate-500 font-medium ml-2">Реплика 0 / 12</span>
+              </div>
+            </div>
+            <span class="text-xs text-slate-400 font-medium">Разные голоса для прохожего, Сары и подруги</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hidden Transcript Placeholder (Shown by default) -->
+      <div id="listening-mode-banner" class="p-6 sm:p-8 text-center bg-gradient-to-b from-sky-50/50 to-white">
+        <div class="max-w-lg mx-auto">
+          <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-2xl mx-auto mb-3">
+            🎧
+          </div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-800 mb-2">
+            Транскрипт скрыт — режим аудирования
+          </span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">
+            Сначала послушай диалоги и выполни упражнения 2 и 3!
+          </h3>
+          <p id="blind-status-text" class="text-sm font-semibold text-slate-600 mt-1.5">
+            Нажми «Слушать оба диалога подряд» или выбери «Диалог 1» / «Диалог 2» выше.
+          </p>
+          <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <button type="button" id="open-transcript-inline-btn"
+              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+              👁 Открыть транскрипт
+            </button>
+            <a href="#sec-ex2"
+              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm transition">
+              К заданиям учебника ↓
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Interactive Transcript (Hidden by default) -->
+      <div id="transcript-container" class="hidden p-5 sm:p-6 space-y-6 bg-white">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5">
+          <span>
+            💡 Наведи мышку (или нажми на телефоне) на <span class="vocab-phrase">выделенное слово</span>, чтобы увидеть перевод на русский, транскрипцию и озвучку.
+          </span>
+          <button type="button" id="hide-transcript-inline-btn" class="font-bold text-indigo-700 hover:underline">
+            Скрыть транскрипт
+          </button>
+        </div>
+
+        <div id="dialogues-transcript-box" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 2: TEXTBOOK EX. 2 — WHERE DO THE SPEAKERS WANT TO GO? -->
+    <!-- ========================================================= -->
+    <section id="sec-ex2" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-200 bg-gradient-to-r from-slate-50 to-amber-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-900 mb-1.5">
+            Упражнение 1 (Задание 2 из учебника) • Listen to two dialogues
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Where do the speakers want to go? (Куда хотят попасть герои?)</h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Слова в банке перемешаны! Выбери правильное место для Диалога 1 и Диалога 2 (нажми на слово, затем на поле ввода, или впиши с клавиатуры).
+          </p>
+        </div>
+        <button type="button" id="ex2-reshuffle-btn"
+          class="shrink-0 px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-xs font-bold text-slate-700 transition">
+          🔀 Перемешать слова
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-5">
+        <!-- Shuffled Word Bank -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+              Перемешанный банк слов (нажми, чтобы выбрать):
+            </span>
+            <span id="ex2-selected-hint" class="text-xs font-bold text-indigo-600">Ничего не выбрано</span>
+          </div>
+          <div id="ex2-word-bank" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Dialogue 1 Destination -->
+          <div class="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/80 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-extrabold text-slate-900">1. Dialogue 1 — куда ищет дорогу прохожий?</span>
+              <button type="button" id="ex2-listen-1" class="px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-xs font-bold text-amber-900 hover:bg-amber-100 transition">
+                🔊 Диалог 1
+              </button>
+            </div>
+            <input type="text" id="ex2-input-1" placeholder="Нажми на слово или впиши ответ..." autocomplete="off" spellcheck="false"
+              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:border-indigo-600 bg-white font-bold text-sm text-slate-900 focus:outline-none transition" />
+            <div id="ex2-fb-1" class="hidden text-xs font-bold"></div>
+          </div>
+
+          <!-- Dialogue 2 Destination -->
+          <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-extrabold text-slate-900">2. Dialogue 2 — куда спешит собеседница Сары?</span>
+              <button type="button" id="ex2-listen-2" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-xs font-bold text-emerald-900 hover:bg-emerald-100 transition">
+                🔊 Диалог 2
+              </button>
+            </div>
+            <input type="text" id="ex2-input-2" placeholder="Нажми на слово или впиши ответ..." autocomplete="off" spellcheck="false"
+              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:border-indigo-600 bg-white font-bold text-sm text-slate-900 focus:outline-none transition" />
+            <div id="ex2-fb-2" class="hidden text-xs font-bold"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="ex2-check-btn"
+              class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-sm shadow-sm transition">
+              ✓ Проверить
+            </button>
+            <button type="button" id="ex2-reset-btn"
+              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+              ↺ Сбросить
+            </button>
+          </div>
+          <div id="ex2-score-label" class="text-sm font-extrabold text-slate-800"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 3: TEXTBOOK EX. 3 — NUMBER EXPRESSIONS 1-7        -->
+    <!-- ========================================================= -->
+    <section id="sec-ex3" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-200 bg-gradient-to-r from-slate-50 to-indigo-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold bg-indigo-100 text-indigo-800 mb-1.5">
+            Упражнение 2 (Задание 3 из учебника) • Number the expressions (1–7)
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Пронумеруй выражения (1–7) в том порядке, в котором они звучат</h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Фразы перемешаны в случайном порядке (не по алфавиту и не по очереди!). Выбери номер от <strong>1</strong> до <strong>7</strong> для каждой фразы.
+          </p>
+        </div>
+        <button type="button" id="ex3-reshuffle-btn"
+          class="shrink-0 px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-xs font-bold text-slate-700 transition">
+          🔀 Перемешать порядок
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4">
+        <div id="ex3-expressions-list" class="space-y-2.5"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="ex3-check-btn"
+              class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-sm shadow-sm transition">
+              ✓ Проверить порядок (1–7)
+            </button>
+            <button type="button" id="ex3-show-btn"
+              class="px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-sm transition">
+              👁 Показать правильные номера
+            </button>
+            <button type="button" id="ex3-reset-btn"
+              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+              ↺ Сбросить
+            </button>
+          </div>
+          <div id="ex3-score-label" class="text-sm font-extrabold text-slate-800"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 4: INTERACTIVE SVG CITY MAP (SHUFFLED CHALLENGES) -->
+    <!-- ========================================================= -->
+    <section id="sec-map" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-200 bg-gradient-to-r from-emerald-50/60 via-sky-50/50 to-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800 mb-1.5">
+            Упражнение 3 • Интерактивная карта маршрутов
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Найди нужное место на карте города</h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Задания и кнопки зданий перемешаны! Проследи путь по описанию (или послушай 🔊) и нажми на здание на карте или на кнопку ниже.
+          </p>
+        </div>
+        <button type="button" id="map-reshuffle-btn"
+          class="shrink-0 px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 text-xs font-bold text-slate-700 transition">
+          🔀 Перемешать вопросы
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- SVG Map of Both Dialogues -->
+        <div class="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-3 sm:p-4">
+          <svg viewBox="0 0 640 440" class="w-full h-auto rounded-xl bg-emerald-50/60 select-none" role="img" aria-label="Карта города для двух диалогов">
+            <rect x="0" y="0" width="640" height="440" fill="#ecfdf5" rx="14" />
+
+            <!-- ROADS -->
+            <!-- Top horizontal: Hill Road -->
+            <rect x="15" y="75" width="330" height="42" fill="#475569" rx="6" />
+            <line x1="28" y1="96" x2="332" y2="96" stroke="#f8fafc" stroke-width="2.5" stroke-dasharray="10 8" />
+            <text x="175" y="100" fill="#f8fafc" font-size="11" font-weight="800" letter-spacing="1.2" text-anchor="middle">HILL ROAD</text>
+
+            <!-- Vertical Left-Center: Park Road -->
+            <rect x="165" y="75" width="44" height="230" fill="#475569" rx="6" />
+            <line x1="187" y1="88" x2="187" y2="292" stroke="#f8fafc" stroke-width="2.5" stroke-dasharray="10 8" />
+            <g transform="translate(191, 195) rotate(-90)">
+              <text x="0" y="0" fill="#f8fafc" font-size="11" font-weight="800" letter-spacing="1.2" text-anchor="middle">PARK ROAD</text>
+            </g>
+
+            <!-- Bottom Horizontal: This Road (Dialogue 1) & New Road (Dialogue 2) -->
+            <rect x="15" y="295" width="610" height="46" fill="#475569" rx="6" />
+            <line x1="28" y1="318" x2="612" y2="318" stroke="#f8fafc" stroke-width="2.5" stroke-dasharray="12 10" />
+            <text x="145" y="322" fill="#f8fafc" font-size="11" font-weight="800" letter-spacing="1.2" text-anchor="middle">THIS ROAD (D1)</text>
+            <text x="480" y="322" fill="#f8fafc" font-size="11" font-weight="800" letter-spacing="1.2" text-anchor="middle">NEW ROAD (D2)</text>
+
+            <!-- Vertical Right: Street past Shopping Centre -->
+            <rect x="440" y="75" width="44" height="245" fill="#475569" rx="6" />
+            <line x1="462" y1="88" x2="462" y2="305" stroke="#f8fafc" stroke-width="2.5" stroke-dasharray="10 8" />
+
+            <!-- Animated Route Line -->
+            <path id="map-route-path" d="" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 7" class="hidden" />
+
+            <!-- START MARKERS -->
+            <g>
+              <circle cx="38" cy="318" r="13" fill="#f59e0b" stroke="#ffffff" stroke-width="2.5" />
+              <text x="38" y="322" fill="#ffffff" font-size="11" font-weight="800" text-anchor="middle">S1</text>
+              <text x="56" y="356" fill="#b45309" font-size="10" font-weight="800" text-anchor="middle">Старт Д1</text>
+            </g>
+
+            <!-- BUILDINGS (Clickable) -->
+            <!-- Sports Centre (Top Right of Hill Road, on the right) -->
+            <g class="map-building" data-building="sports_centre">
+              <rect x="225" y="14" width="145" height="52" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2.2" />
+              <text x="297" y="37" fill="#1e3a8a" font-size="11.5" font-weight="800" text-anchor="middle">🏊 SPORTS CENTRE</text>
+              <text x="297" y="53" fill="#1d4ed8" font-size="10" font-weight="600" text-anchor="middle">Спортцентр</text>
+            </g>
+
+            <!-- Library (Along This Road before Park Road) -->
+            <g class="map-building" data-building="library">
+              <rect x="45" y="218" width="108" height="66" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2.2" />
+              <text x="99" y="248" fill="#4c1d95" font-size="11.5" font-weight="800" text-anchor="middle">📚 LIBRARY</text>
+              <text x="99" y="264" fill="#6d28d9" font-size="10" font-weight="600" text-anchor="middle">Библиотека</text>
+            </g>
+
+            <!-- Bookshop (Bottom Right on New Road - Start of D2) -->
+            <g class="map-building" data-building="bookshop">
+              <rect x="505" y="354" width="115" height="66" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.2" />
+              <text x="562" y="384" fill="#92400e" font-size="11.5" font-weight="800" text-anchor="middle">📖 BOOKSHOP</text>
+              <text x="562" y="400" fill="#b45309" font-size="10" font-weight="600" text-anchor="middle">Книжный (Старт Д2)</text>
+            </g>
+
+            <!-- Big Restaurant (Corner of New Road) -->
+            <g class="map-building" data-building="restaurant">
+              <rect x="315" y="354" width="135" height="66" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2.2" />
+              <text x="382" y="384" fill="#7c2d12" font-size="11" font-weight="800" text-anchor="middle">🍽 BIG RESTAURANT</text>
+              <text x="382" y="400" fill="#c2410c" font-size="10" font-weight="600" text-anchor="middle">Большой ресторан</text>
+            </g>
+
+            <!-- Shopping Centre (Middle right along vertical street) -->
+            <g class="map-building" data-building="shopping_centre">
+              <rect x="498" y="182" width="128" height="72" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="2.2" />
+              <text x="562" y="213" fill="#831843" font-size="10.5" font-weight="800" text-anchor="middle">🛍 SHOPPING</text>
+              <text x="562" y="227" fill="#831843" font-size="10.5" font-weight="800" text-anchor="middle">CENTRE</text>
+              <text x="562" y="243" fill="#be185d" font-size="9.5" font-weight="600" text-anchor="middle">Торговый центр</text>
+            </g>
+
+            <!-- Club Coffee Cafe (Top Right, opposite Cinema) -->
+            <g class="map-building" data-building="cafe">
+              <rect x="498" y="84" width="128" height="74" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2.2" />
+              <text x="562" y="114" fill="#14532d" font-size="11" font-weight="800" text-anchor="middle">☕ CLUB COFFEE</text>
+              <text x="562" y="130" fill="#15803d" font-size="10" font-weight="600" text-anchor="middle">Кафе</text>
+            </g>
+
+            <!-- Cinema (Opposite Club Coffee) -->
+            <g class="map-building" data-building="cinema">
+              <rect x="305" y="128" width="120" height="74" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2" />
+              <text x="365" y="160" fill="#0c4a6e" font-size="11.5" font-weight="800" text-anchor="middle">🎬 CINEMA</text>
+              <text x="365" y="176" fill="#0369a1" font-size="10" font-weight="600" text-anchor="middle">Кинотеатр</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Shuffled Map Questions Panel -->
+        <div class="lg:col-span-5 space-y-4">
+          <div id="map-tabs-row" class="grid grid-cols-4 gap-1.5"></div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="map-q-badge" class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-emerald-100 text-emerald-900">
+                Вопрос 1 из 4
+              </span>
+              <button type="button" id="map-speak-btn"
+                class="px-3 py-1.5 rounded-xl bg-white hover:bg-sky-50 text-sky-700 border border-slate-200 text-xs font-bold shadow-2xs transition">
+                🔊 Озвучить
+              </button>
+            </div>
+
+            <div id="map-q-text" class="bg-white rounded-xl border border-slate-200 p-3.5 text-sm text-slate-800 font-medium leading-relaxed"></div>
+
+            <div>
+              <div class="text-xs font-bold text-slate-500 mb-2">Выбери здание на карте или нажми кнопку (перемешаны):</div>
+              <div id="map-choice-buttons" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div id="map-feedback" class="hidden p-3 rounded-xl text-xs font-bold"></div>
+
+            <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-500">Решено: <span id="map-solved-count" class="text-emerald-600 font-extrabold">0</span> / 4</span>
+              <button type="button" id="map-show-route-btn" class="font-bold text-indigo-700 hover:underline">
+                Показать линию маршрута
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 5: SHUFFLED VOCABULARY TRAINER (18 WORDS)         -->
+    <!-- ========================================================= -->
+    <section id="sec-vocab" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-200 bg-gradient-to-r from-slate-50 to-sky-50/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold bg-sky-100 text-sky-800 mb-1.5">
+            Упражнение 4 • Тренажёр лексики (18 слов и фраз в случайном порядке)
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Карточки, «Найди пару» и правописание</h2>
+          <p class="text-sm text-slate-600 mt-0.5">Все карточки, обе колонки в «Найди пару» и слова для сборки полностью перемешаны!</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="vocab-reshuffle-all-btn"
+            class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-extrabold transition">
+            🔀 Перемешать слова
+          </button>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <button type="button" data-vtab="cards" class="vtab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-sky-700 shadow-2xs transition">
+              1. Карточки
+            </button>
+            <button type="button" data-vtab="match" class="vtab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+              2. Найди пару
+            </button>
+            <button type="button" data-vtab="spell" class="vtab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+              3. Правописание
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: SHUFFLED FLASHCARDS -->
+      <div id="vtab-cards" class="p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <p class="text-xs sm:text-sm text-slate-600 font-medium">Нажми на карточку, чтобы перевернуть её, или на 🔊, чтобы прослушать.</p>
+          <button type="button" id="toggle-cards-ru-btn"
+            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+            👁 Скрыть перевод (проверь себя)
+          </button>
+        </div>
+        <div id="flashcards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </div>
+
+      <!-- TAB 2: INDEPENDENTLY SHUFFLED MATCHING (2 ROUNDS x 9 PAIRS = 18 WORDS) -->
+      <div id="vtab-match" class="hidden p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" data-mround="0" class="mround-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white transition">
+              Раунд 1 (9 слов)
+            </button>
+            <button type="button" data-mround="1" class="mround-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">
+              Раунд 2 (9 слов)
+            </button>
+            <span id="match-progress-text" class="text-xs text-slate-600 font-bold ml-2">Найдено пар: 0 / 18</span>
+          </div>
+          <button type="button" id="reshuffle-match-btn"
+            class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-700 transition">
+            🔀 Перемешать обе колонки
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div id="match-en-col" class="space-y-2.5"></div>
+          <div id="match-ru-col" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: SHUFFLED SPELLING TRAINER -->
+      <div id="vtab-spell" class="hidden p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="flex items-center gap-2">
+            <button type="button" id="spell-sub-tiles"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-2xs transition">
+              🧩 Собери из букв
+            </button>
+            <button type="button" id="spell-sub-type"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              ⌨️ Напиши сам
+            </button>
+          </div>
+          <div class="text-xs font-bold text-slate-500">
+            Изучено: <span id="spell-done-count" class="text-emerald-600 font-extrabold">0</span> / 18
+          </div>
+        </div>
+
+        <div class="max-w-xl mx-auto bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-400 mb-3">
+            <span>Слово <span id="spell-num">1</span> из 18 (в случайном порядке)</span>
+            <button type="button" id="spell-speak-btn"
+              class="px-3 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold transition">
+              🔊 Послушать
+            </button>
+          </div>
+
+          <div class="text-center py-2">
+            <div class="text-xs uppercase tracking-wider font-bold text-slate-400">Переведи на английский:</div>
+            <div id="spell-ru-target" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">напротив</div>
+            <div id="spell-ipa-target" class="mono text-xs text-slate-500 mt-1">[ˈɒpəzɪt]</div>
+          </div>
+
+          <!-- Letter Tiles -->
+          <div id="spell-tiles-box" class="mt-4">
+            <div id="spell-slots" class="min-h-[52px] p-2.5 bg-white rounded-xl border-2 border-dashed border-slate-300 flex flex-wrap items-center justify-center gap-1.5 mb-4"></div>
+            <div id="spell-pool" class="flex flex-wrap items-center justify-center gap-2"></div>
+            <div class="mt-3 text-center">
+              <button type="button" id="spell-clear-tiles" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-3 py-1.5 rounded-lg hover:bg-slate-200/70 transition">
+                ↺ Очистить буквы
+              </button>
+            </div>
+          </div>
+
+          <!-- Keyboard Input -->
+          <div id="spell-type-box" class="hidden mt-4">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="spell-input" autocomplete="off" spellcheck="false"
+                placeholder="Введи слово или фразу по-английски..."
+                class="flex-1 px-4 py-3 rounded-xl bg-white border-2 border-slate-300 focus:border-indigo-600 focus:outline-none font-bold text-slate-900 text-base" />
+              <button type="button" id="spell-check-input-btn"
+                class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-2xs transition">
+                Проверить
+              </button>
+            </div>
+            <div class="flex items-center justify-between mt-2.5 text-xs">
+              <button type="button" id="spell-hint-btn" class="font-bold text-indigo-700 hover:underline">
+                💡 Подсказать первые 2 буквы
+              </button>
+              <button type="button" id="spell-reveal-btn" class="font-bold text-slate-500 hover:text-slate-800">
+                Показать ответ
+              </button>
+            </div>
+          </div>
+
+          <div id="spell-feedback" class="hidden mt-4 p-3 rounded-xl text-center text-sm font-bold"></div>
+
+          <div class="flex items-center justify-between mt-6 pt-4 border-t border-slate-200">
+            <button type="button" id="spell-prev-btn" class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700 transition">
+              ← Назад
+            </button>
+            <button type="button" id="spell-next-btn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white transition">
+              Дальше →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 6: SHUFFLED PREPOSITIONS & DIRECTIONS QUIZ        -->
+    <!-- ========================================================= -->
+    <section id="sec-preps" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800 mb-1.5">
+            Упражнение 5 • Предлоги места и движения (вперемешку)
+          </span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Выбери правильный предлог или выражение</h2>
+          <p class="text-sm text-slate-600 mt-0.5">И сами предложения, и 4 варианта ответа в каждом вопросе перемешаны!</p>
+        </div>
+        <button type="button" id="preps-reshuffle-btn"
+          class="shrink-0 px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 text-xs font-bold text-slate-700 transition">
+          🔀 Перемешать вопросы и варианты
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6">
+        <div id="prep-quiz-list" class="divide-y divide-slate-100"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 mt-5 pt-4 border-t border-slate-200">
+          <button type="button" id="check-prep-btn"
+            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-sm shadow-sm transition">
+            ✓ Проверить предлоги
+          </button>
+          <div id="prep-score-msg" class="text-sm font-extrabold text-slate-800"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. HELPER: FISHER-YATES SHUFFLE (GUARANTEED NON-IDENTITY WHEN POSSIBLE)
+    // =========================================================================
+    function shuffleArray(arr, ensureDifferent = true) {
+      const copy = [...arr];
+      if (copy.length <= 1) return copy;
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      if (ensureDifferent && copy.every((item, idx) => item === arr[idx])) {
+        [copy[0], copy[1]] = [copy[1], copy[0]];
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // 2. DATA: 18 KEY VOCABULARY ITEMS, TWO DIALOGUES, EXERCISES & MAP
+    // =========================================================================
+    const VOCAB_DATA = [
+      { id: 'v1', en: 'sports centre', ipa: '[ˈspɔːts ˌsentə]', ru: 'спортивный центр', note: 'Здание со спортзалом, бассейном и секциями.', forms: ['sports centre'] },
+      { id: 'v2', en: 'near here', ipa: '[nɪə hɪə]', ru: 'рядом / поблизости отсюда', note: 'Is there a ... near here? — Есть ли здесь поблизости...?', forms: ['near here'] },
+      { id: 'v3', en: 'walk along', ipa: '[wɔːk əˈlɒŋ]', ru: 'идти вдоль (улицы / дороги)', note: 'Walk along this road — Идите вдоль этой дороги.', forms: ['Walk along', 'walk along'] },
+      { id: 'v4', en: 'go past', ipa: '[ɡəʊ pɑːst]', ru: 'пройти мимо', note: 'Go past the library — Пройдите мимо библиотеки.', forms: ['go past', 'Go past'] },
+      { id: 'v5', en: 'library', ipa: '[ˈlaɪbrəri]', ru: 'библиотека', note: 'Не путать с bookshop (книжный магазин).', forms: ['library'] },
+      { id: 'v6', en: 'turn right', ipa: '[tɜːn raɪt]', ru: 'повернуть направо', note: 'Противоположное выражение — turn left.', forms: ['turn right'] },
+      { id: 'v7', en: 'turn left', ipa: '[tɜːn left]', ru: 'повернуть налево', note: 'Turn left at Hill Road — Поверните налево на Хилл-роуд.', forms: ['turn left'] },
+      { id: 'v8', en: 'on the right', ipa: '[ɒn ðə raɪt]', ru: 'справа / по правую сторону', note: 'The sports centre is on the right.', forms: ['on the right'] },
+      { id: 'v9', en: "you're late", ipa: '[jʊə leɪt]', ru: 'ты опаздываешь', note: 'Сокращение от You are late.', forms: ["You're late"] },
+      { id: 'v10', en: 'cafe', ipa: '[ˈkæfeɪ]', ru: 'кафе', note: 'Также пишется с ударением: café.', forms: ['cafe', 'café'] },
+      { id: 'v11', en: 'next to', ipa: '[ˈnekst tə]', ru: 'рядом с / по соседству с', note: "I'm next to the bookshop — Я рядом с книжным магазином.", forms: ['next to'] },
+      { id: 'v12', en: 'bookshop', ipa: '[ˈbʊkʃɒp]', ru: 'книжный магазин', note: 'Магазин, где покупают книги (в отличие от library).', forms: ['bookshop'] },
+      { id: 'v13', en: 'how to get to', ipa: '[haʊ tə ɡet tə]', ru: 'как добраться до / пройти к', note: 'Can you tell me how to get to the cafe, please?', forms: ['how to get to'] },
+      { id: 'v14', en: 'different', ipa: '[ˈdɪfrənt]', ru: 'другой / отличающийся', note: "That's a different cafe — Это другое кафе.", forms: ['different'] },
+      { id: 'v15', en: 'restaurant', ipa: '[ˈrestrɒnt]', ru: 'ресторан', note: 'Обрати внимание на написание: r-e-s-t-a-u-r-a-n-t.', forms: ['restaurant'] },
+      { id: 'v16', en: 'shopping centre', ipa: '[ˈʃɒpɪŋ ˌsentə]', ru: 'торговый центр', note: 'Большой комплекс с разными магазинами.', forms: ['shopping centre'] },
+      { id: 'v17', en: 'opposite', ipa: '[ˈɒpəzɪt]', ru: 'напротив (через дорогу)', note: 'Используется без предлога of: opposite the cinema.', forms: ['opposite'] },
+      { id: 'v18', en: 'cinema', ipa: '[ˈsɪnəmə]', ru: 'кинотеатр', note: 'Буква c перед i читается как [s]: [ˈsɪnəmə].', forms: ['cinema'] }
+    ];
+
+    const DIALOGUES = [
+      {
+        id: 1,
+        title: 'Dialogue 1 — Sports Centre',
+        badgeClass: 'bg-amber-100 text-amber-900 border-amber-200',
+        lines: [
+          { speaker: 'Passer-by', voiceRole: 'A', text: 'Excuse me, is there a sports centre near here?' },
+          { speaker: 'Local', voiceRole: 'B', text: 'Hmm, yes. Walk along this road, go past the library and turn right. Go along Park Road and then turn left at Hill Road. The sports centre is on the right.' },
+          { speaker: 'Passer-by', voiceRole: 'A', text: "Yes, it's on the right." },
+          { speaker: 'Passer-by', voiceRole: 'A', text: 'Great. Thank you for your help.' }
+        ]
+      },
+      {
+        id: 2,
+        title: 'Dialogue 2 — Club Coffee',
+        badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-200',
+        lines: [
+          { speaker: 'Sarah', voiceRole: 'B', text: "Hi, Sarah. Where are you? You're late." },
+          { speaker: 'Friend', voiceRole: 'A', text: "We're in the cafe. Sorry." },
+          { speaker: 'Sarah', voiceRole: 'B', text: "What's the name of the cafe?" },
+          { speaker: 'Friend', voiceRole: 'A', text: 'Club Coffee. Where are you?' },
+          { speaker: 'Sarah', voiceRole: 'B', text: "I'm next to the bookshop. So, can you tell me how to get to the cafe, please?" },
+          { speaker: 'Friend', voiceRole: 'A', text: 'Is it on Top Road?' },
+          { speaker: 'Sarah', voiceRole: 'B', text: "No, that's a different cafe. Walk along New Road, turn left at the big restaurant, then go past the shopping centre. It's opposite the cinema." },
+          { speaker: 'Friend', voiceRole: 'A', text: 'Ah, yes. Thanks. See you soon.' }
+        ]
+      }
+    ];
+
+    // Exercise 2 (Textbook Ex. 2): Shuffled Word Bank
+    const EX2_BASE_BANK = [
+      'cafe / Club Coffee',
+      'sports centre',
+      'cinema',
+      'library',
+      'shopping centre',
+      'bookshop'
+    ];
+
+    // Exercise 3 (Textbook Ex. 3): 7 Expressions with true chronological order (1-7)
+    const EX3_BASE_EXPRESSIONS = [
+      { id: 'd', text: 'Is there a sports centre near here?', trueOrder: 1 },
+      { id: 'g', text: 'Walk along this road.', trueOrder: 2 },
+      { id: 'b', text: 'Go past the library and turn right.', trueOrder: 3 },
+      { id: 'e', text: "It's on the right.", trueOrder: 4 },
+      { id: 'a', text: 'Can you tell me how to get to the café, please?', trueOrder: 5 },
+      { id: 'c', text: 'Go past the shopping centre.', trueOrder: 6 },
+      { id: 'f', text: "It's opposite the cinema.", trueOrder: 7 }
+    ];
+
+    // Map Questions & Building Choices
+    const MAP_BASE_QUESTIONS = [
+      {
+        id: 'mq1',
+        text: 'Dialogue 1: "Walk along this road, go past the library and turn right. Go along Park Road and then turn left at Hill Road. The place is on the right."',
+        target: 'sports_centre',
+        targetLabel: 'Sports Centre',
+        pathD: 'M 38 318 L 187 318 L 187 96 L 297 96 L 297 68',
+        explain: 'Верно! Прошли мимо библиотеки, повернули направо на Park Road, затем налево на Hill Road — Sports Centre справа!'
+      },
+      {
+        id: 'mq2',
+        text: 'Dialogue 2: "Start next to the bookshop. Walk along New Road, turn left at the big restaurant, then go past the shopping centre. It\'s opposite the cinema."',
+        target: 'cafe',
+        targetLabel: 'Club Coffee (cafe)',
+        pathD: 'M 562 352 L 562 318 L 462 318 L 462 122 L 496 122',
+        explain: 'Отлично! От книжного магазина вдоль New Road, поворот налево у большого ресторана, мимо торгового центра — кафе Club Coffee напротив кинотеатра!'
+      },
+      {
+        id: 'mq3',
+        text: 'Dialogue 1 landmark: "Walk along this road and go past this building before you turn right onto Park Road."',
+        target: 'library',
+        targetLabel: 'Library',
+        pathD: 'M 38 318 L 99 318 L 99 286',
+        explain: 'Правильно! Перед поворотом на Park Road мы проходим мимо библиотеки (Library).'
+      },
+      {
+        id: 'mq4',
+        text: 'Dialogue 2 landmark: "It is directly across the street (opposite) from Club Coffee cafe."',
+        target: 'cinema',
+        targetLabel: 'Cinema',
+        pathD: 'M 496 122 L 462 122 L 462 165 L 427 165',
+        explain: 'Верно! Напротив кафе Club Coffee находится кинотеатр (Cinema).'
+      }
+    ];
+
+    const MAP_BUILDINGS_LIST = [
+      { id: 'sports_centre', label: '🏊 Sports Centre' },
+      { id: 'cafe', label: '☕ Club Coffee' },
+      { id: 'library', label: '📚 Library' },
+      { id: 'cinema', label: '🎬 Cinema' },
+      { id: 'shopping_centre', label: '🛍 Shopping Centre' },
+      { id: 'restaurant', label: '🍽 Big Restaurant' },
+      { id: 'bookshop', label: '📖 Bookshop' }
+    ];
+
+    // Prepositions Quiz (6 items, questions AND 4 options inside each will be shuffled)
+    const PREP_BASE_QUESTIONS = [
+      {
+        id: 'pq1',
+        sentence: 'Walk ___ this road and go past the library.',
+        options: ['along', 'opposite', 'next to', 'at'],
+        answer: 'along',
+        explain: 'Идти вдоль дороги — walk along this road.'
+      },
+      {
+        id: 'pq2',
+        sentence: 'Go ___ the shopping centre and you will see the cafe.',
+        options: ['past', 'along', 'on', 'to'],
+        answer: 'past',
+        explain: 'Пройти мимо здания — go past.'
+      },
+      {
+        id: 'pq3',
+        sentence: 'Go along Park Road and then turn left ___ Hill Road.',
+        options: ['at', 'in', 'past', 'under'],
+        answer: 'at',
+        explain: 'Повернуть на конкретную улицу — turn left/right at + название улицы.'
+      },
+      {
+        id: 'pq4',
+        sentence: 'The sports centre is ___ the right.',
+        options: ['on', 'at', 'in', 'to'],
+        answer: 'on',
+        explain: 'Справа / слева всегда употребляется с предлогом on: on the right.'
+      },
+      {
+        id: 'pq5',
+        sentence: "I'm ___ the bookshop. How do I get to the cafe?",
+        options: ['next to', 'along', 'past', 'straight'],
+        answer: 'next to',
+        explain: 'Рядом с книжным магазином — next to the bookshop.'
+      },
+      {
+        id: 'pq6',
+        sentence: "Club Coffee is ___ the cinema (across the street).",
+        options: ['opposite', 'along', 'past', 'at'],
+        answer: 'opposite',
+        explain: 'Напротив (через дорогу) — opposite.'
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    const state = {
+      speed: 1.0,
+      transcriptOpen: false,
+      isPlaying: false,
+      isPaused: false,
+      queue: [],
+      queueIdx: 0,
+      playSessionId: 0,
+      activeUtterance: null,
+      fallbackTimer: null,
+
+      // Ex 2
+      ex2Bank: [],
+      ex2SelectedWord: null,
+      ex2Score: 0,
+
+      // Ex 3
+      ex3ShuffledList: [],
+      ex3UserOrders: {},
+      ex3Score: 0,
+
+      // Map
+      mapShuffledQuestions: [],
+      mapShuffledButtons: [],
+      mapActiveIdx: 0,
+      mapSolvedIds: new Set(),
+
+      // Vocab Trainer
+      cardsShuffled: [],
+      cardsRuHidden: false,
+      matchRound: 0,
+      matchRound0Left: [],
+      matchRound0Right: [],
+      matchRound1Left: [],
+      matchRound1Right: [],
+      selectedMatchLeftId: null,
+      matchedVocabIds: new Set(),
+
+      spellShuffled: [],
+      spellIdx: 0,
+      spellMode: 'tiles',
+      spellMasteredIds: new Set(),
+      spellSlots: [],
+      spellPool: [],
+
+      // Prepositions
+      prepShuffledQuestions: [],
+      prepUserChoices: {},
+      prepScore: 0
+    };
+
+    // Max points: 2 (Ex2) + 7 (Ex3) + 4 (Map) + 18 (Match) + 18 (Spell) + 6 (Preps) = 55
+    const MAX_POINTS = 2 + 7 + 4 + 18 + 18 + 6;
+    document.getElementById('total-max').textContent = MAX_POINTS;
+
+    function updateProgress() {
+      const current =
+        state.ex2Score +
+        state.ex3Score +
+        state.mapSolvedIds.size +
+        state.matchedVocabIds.size +
+        state.spellMasteredIds.size +
+        state.prepScore;
+
+      document.getElementById('total-score').textContent = current;
+      const pct = Math.min(100, Math.round((current / MAX_POINTS) * 100));
+      document.getElementById('total-progress-bar').style.width = `${pct}%`;
+    }
+
+    function showToast(msg, icon = '✅') {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-text').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      banner.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        banner.classList.add('translate-y-24', 'opacity-0');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 4. SEQUENTIAL WEB SPEECH API AUDIO ENGINE
+    // =========================================================================
+    let cachedVoices = [];
+    function loadVoices() {
+      if ('speechSynthesis' in window) {
+        cachedVoices = window.speechSynthesis.getVoices();
+      }
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function clearSpeechTimer() {
+      if (state.fallbackTimer) {
+        clearTimeout(state.fallbackTimer);
+        state.fallbackTimer = null;
+      }
+    }
+
+    function speakUtterance(text, voiceRole = null, sessionId = null, onComplete = null) {
+      clearSpeechTimer();
+
+      if (!('speechSynthesis' in window)) {
+        showToast(text, '🔊');
+        if (onComplete) state.fallbackTimer = setTimeout(onComplete, 900);
+        return;
+      }
+
+      if (cachedVoices.length === 0) {
+        cachedVoices = window.speechSynthesis.getVoices();
+      }
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-GB';
+      utter.rate = state.speed;
+
+      const enVoices = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (enVoices.length > 0) {
+        if (voiceRole === 'A') {
+          const fem = enVoices.find(v => /female|hazel|sonia|libby|samantha|victoria|kate|zira|serena/i.test(v.name));
+          utter.voice = fem || enVoices[0];
+          utter.pitch = 1.12;
+        } else if (voiceRole === 'B') {
+          const masc = enVoices.find(v => /male|daniel|george|ryan|david|mark|alex|guy/i.test(v.name));
+          utter.voice = masc || enVoices[enVoices.length - 1];
+          utter.pitch = 0.96;
+        } else {
+          const ukOrUs = enVoices.find(v => /en-gb|en-us/i.test(v.lang));
+          utter.voice = ukOrUs || enVoices[0];
+        }
+      }
+
+      state.activeUtterance = utter;
+
+      let finished = false;
+      const handleDone = () => {
+        if (finished) return;
+        finished = true;
+        clearSpeechTimer();
+        if (sessionId !== null && sessionId !== state.playSessionId) return;
+        if (onComplete) onComplete();
+      };
+
+      utter.onend = handleDone;
+      utter.onerror = handleDone;
+
+      const wordsCount = text.trim().split(/\s+/).length;
+      const estimatedMs = Math.max(1500, Math.round(((wordsCount * 460 + text.length * 42) / state.speed) + 950));
+      state.fallbackTimer = setTimeout(handleDone, estimatedMs);
+
+      try {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        handleDone();
+      }
+    }
+
+    function speakStandalone(text, voiceRole = null, onComplete = null) {
+      state.playSessionId++;
+      clearSpeechTimer();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      const sid = state.playSessionId;
+      setTimeout(() => {
+        if (sid === state.playSessionId) {
+          speakUtterance(text, voiceRole, sid, onComplete);
+        }
+      }, 45);
+    }
+
+    function buildDialogueQueue(dialogueId = null) {
+      const items = [];
+      DIALOGUES.forEach(d => {
+        if (dialogueId !== null && d.id !== dialogueId) return;
+        d.lines.forEach((ln, lIdx) => {
+          items.push({
+            dialogueId: d.id,
+            lineIdx: lIdx,
+            speaker: ln.speaker,
+            voiceRole: ln.voiceRole,
+            text: ln.text
+          });
+        });
+      });
+      return items;
+    }
+
+    function clearDialogueHighlights() {
+      document.querySelectorAll('.d-line-card').forEach(el => {
+        el.classList.remove('ring-2', 'ring-indigo-500', 'bg-sky-100/70');
+      });
+    }
+
+    function stopAllAudio() {
+      state.isPlaying = false;
+      state.isPaused = false;
+      state.queue = [];
+      state.queueIdx = 0;
+      state.playSessionId++;
+      state.activeUtterance = null;
+      clearSpeechTimer();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      clearDialogueHighlights();
+      document.getElementById('audio-eq').classList.remove('eq-running');
+      document.getElementById('pause-resume-btn').textContent = '⏸ Пауза';
+      document.getElementById('speaker-status').textContent = 'Готово к запуску';
+      document.getElementById('line-counter').textContent = 'Реплика 0 / 12';
+      document.getElementById('blind-status-text').textContent = 'Нажми «Слушать оба диалога подряд» или выбери «Диалог 1» / «Диалог 2» выше.';
+    }
+
+    function runQueueStep(sessionId) {
+      if (!state.isPlaying || state.isPaused || sessionId !== state.playSessionId) return;
+
+      if (state.queueIdx >= state.queue.length) {
+        stopAllAudio();
+        showToast('Прослушивание завершено!', '🎧');
+        return;
+      }
+
+      const item = state.queue[state.queueIdx];
+      document.getElementById('audio-eq').classList.add('eq-running');
+      document.getElementById('speaker-status').textContent = `Диалог ${item.dialogueId} (${item.speaker})`;
+      document.getElementById('line-counter').textContent = `Реплика ${state.queueIdx + 1} / ${state.queue.length}`;
+      document.getElementById('blind-status-text').textContent = `🎧 Звучит Диалог ${item.dialogueId} — говорит ${item.speaker} (${state.queueIdx + 1}/${state.queue.length})...`;
+
+      clearDialogueHighlights();
+      const rowEl = document.getElementById(`d-${item.dialogueId}-line-${item.lineIdx}`);
+      if (rowEl && state.transcriptOpen) {
+        rowEl.classList.add('ring-2', 'ring-indigo-500', 'bg-sky-100/70');
+        rowEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      speakUtterance(item.text, item.voiceRole, sessionId, () => {
+        if (!state.isPlaying || state.isPaused || sessionId !== state.playSessionId) return;
+        state.fallbackTimer = setTimeout(() => {
+          if (state.isPlaying && !state.isPaused && sessionId === state.playSessionId) {
+            state.queueIdx++;
+            runQueueStep(sessionId);
+          }
+        }, 300);
+      });
+    }
+
+    function startQueuePlayback(items) {
+      stopAllAudio();
+      state.queue = items;
+      state.queueIdx = 0;
+      state.isPlaying = true;
+      state.isPaused = false;
+      const sid = state.playSessionId;
+      setTimeout(() => {
+        if (state.isPlaying && sid === state.playSessionId) {
+          runQueueStep(sid);
+        }
+      }, 50);
+    }
+
+    document.getElementById('play-both-btn').addEventListener('click', () => startQueuePlayback(buildDialogueQueue(null)));
+    document.getElementById('play-d1-btn').addEventListener('click', () => startQueuePlayback(buildDialogueQueue(1)));
+    document.getElementById('play-d2-btn').addEventListener('click', () => startQueuePlayback(buildDialogueQueue(2)));
+    document.getElementById('stop-audio-btn').addEventListener('click', stopAllAudio);
+
+    document.getElementById('pause-resume-btn').addEventListener('click', (e) => {
+      if (!state.isPlaying && !state.isPaused) return;
+      if (!state.isPaused) {
+        state.isPaused = true;
+        state.isPlaying = false;
+        state.playSessionId++;
+        clearSpeechTimer();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        document.getElementById('audio-eq').classList.remove('eq-running');
+        document.getElementById('speaker-status').textContent = 'Пауза';
+        e.target.textContent = '▶ Продолжить';
+      } else {
+        state.isPaused = false;
+        state.isPlaying = true;
+        e.target.textContent = '⏸ Пауза';
+        const sid = state.playSessionId;
+        runQueueStep(sid);
+      }
+    });
+
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.speed = parseFloat(btn.dataset.speed);
+        document.querySelectorAll('.speed-btn').forEach(b => {
+          b.className = 'speed-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        });
+        btn.className = 'speed-btn px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-2xs transition';
+        showToast(`Скорость речи: ${state.speed}x`, '🎚️');
+      });
+    });
+
+    // =========================================================================
+    // 5. TRANSCRIPT TOGGLE & HOVER/CLICK VOCABULARY POPOVER
+    // =========================================================================
+    function setTranscriptOpen(open) {
+      state.transcriptOpen = open;
+      const banner = document.getElementById('listening-mode-banner');
+      const container = document.getElementById('transcript-container');
+      const btn = document.getElementById('toggle-transcript-btn');
+      const icon = document.getElementById('transcript-btn-icon');
+      const label = document.getElementById('transcript-btn-label');
+
+      if (open) {
+        banner.classList.add('hidden');
+        container.classList.remove('hidden');
+        btn.className = 'shrink-0 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center gap-2 transition';
+        icon.textContent = '🙈';
+        label.textContent = 'Скрыть транскрипт';
+      } else {
+        banner.classList.remove('hidden');
+        container.classList.add('hidden');
+        btn.className = 'shrink-0 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center gap-2 transition';
+        icon.textContent = '👁';
+        label.textContent = 'Открыть транскрипт';
+        popover.classList.remove('pop-shown');
+        popover.classList.add('pop-hidden');
+      }
+    }
+
+    document.getElementById('toggle-transcript-btn').addEventListener('click', () => setTranscriptOpen(!state.transcriptOpen));
+    document.getElementById('open-transcript-inline-btn').addEventListener('click', () => setTranscriptOpen(true));
+    document.getElementById('hide-transcript-inline-btn').addEventListener('click', () => setTranscriptOpen(false));
+
+    function highlightVocabHTML(text) {
+      const patterns = [];
+      VOCAB_DATA.forEach(item => {
+        item.forms.forEach(f => patterns.push({ form: f, item }));
+      });
+      patterns.sort((a, b) => b.form.length - a.form.length);
+
+      const regexStr = patterns.map(p => p.form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+      const regex = new RegExp(`\\b(${regexStr})\\b`, 'gi');
+
+      return text.replace(regex, (match) => {
+        const found = patterns.find(p => p.form.toLowerCase() === match.toLowerCase());
+        if (!found) return match;
+        return `<span class="vocab-phrase" data-vid="${found.item.id}">${match}</span>`;
+      });
+    }
+
+    function renderDialoguesTranscript() {
+      const box = document.getElementById('dialogues-transcript-box');
+      box.innerHTML = '';
+
+      DIALOGUES.forEach(d => {
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-3';
+
+        const header = `
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold border ${d.badgeClass}">${d.title}</span>
+            <button type="button" data-did="${d.id}"
+              class="listen-d-card-btn px-3 py-1 rounded-lg bg-white hover:bg-sky-50 border border-slate-200 text-xs font-bold text-slate-700 transition">
+              🔊 Слушать целиком
+            </button>
+          </div>
+        `;
+
+        const linesHTML = d.lines.map((ln, idx) => `
+          <div id="d-${d.id}-line-${idx}" class="d-line-card flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200/90 transition">
+            <button type="button" data-did="${d.id}" data-lidx="${idx}" title="Озвучить реплику"
+              class="play-single-line shrink-0 w-7 h-7 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold flex items-center justify-center mt-0.5 transition">
+              ▶
+            </button>
+            <div class="text-sm leading-relaxed text-slate-800">
+              <span class="font-extrabold text-indigo-700 mr-1">${ln.speaker}:</span>
+              ${highlightVocabHTML(ln.text)}
+            </div>
+          </div>
+        `).join('');
+
+        card.innerHTML = header + `<div class="space-y-2">${linesHTML}</div>`;
+        box.appendChild(card);
+      });
+
+      box.querySelectorAll('.listen-d-card-btn').forEach(btn => {
+        btn.addEventListener('click', () => startQueuePlayback(buildDialogueQueue(Number(btn.dataset.did))));
+      });
+
+      box.querySelectorAll('.play-single-line').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopAllAudio();
+          const did = Number(btn.dataset.did);
+          const lidx = Number(btn.dataset.lidx);
+          const d = DIALOGUES.find(x => x.id === did);
+          const ln = d.lines[lidx];
+          const row = document.getElementById(`d-${did}-line-${lidx}`);
+          if (row) row.classList.add('ring-2', 'ring-indigo-500', 'bg-sky-100/70');
+          speakStandalone(ln.text, ln.voiceRole, () => clearDialogueHighlights());
+        });
+      });
+    }
+
+    const popover = document.getElementById('vocab-popover');
+    let currentPopVocab = null;
+    let popTimer = null;
+
+    function openVocabPopover(el, speakIt = false) {
+      clearTimeout(popTimer);
+      const item = VOCAB_DATA.find(v => v.id === el.dataset.vid);
+      if (!item) return;
+      currentPopVocab = item;
+
+      document.querySelectorAll('.vocab-phrase').forEach(p => p.classList.remove('active-phrase'));
+      el.classList.add('active-phrase');
+
+      document.getElementById('pop-en').textContent = item.en;
+      document.getElementById('pop-ipa').textContent = item.ipa;
+      document.getElementById('pop-ru').textContent = item.ru;
+      document.getElementById('pop-note').textContent = item.note;
+
+      popover.classList.remove('pop-hidden');
+      popover.classList.add('pop-shown');
+
+      const rect = el.getBoundingClientRect();
+      const popRect = popover.getBoundingClientRect();
+      let left = rect.left + rect.width / 2 - popRect.width / 2;
+      let top = rect.top - popRect.height - 10;
+
+      if (left < 10) left = 10;
+      if (left + popRect.width > window.innerWidth - 10) left = window.innerWidth - popRect.width - 10;
+      if (top < 78) top = rect.bottom + 10;
+
+      popover.style.left = `${left}px`;
+      popover.style.top = `${top}px`;
+
+      if (speakIt) {
+        stopAllAudio();
+        speakStandalone(item.en);
+      }
+    }
+
+    document.addEventListener('mouseover', (e) => {
+      const target = e.target.closest('.vocab-phrase');
+      if (target) openVocabPopover(target, false);
+      else if (e.target.closest('#vocab-popover')) clearTimeout(popTimer);
+    });
+
+    document.addEventListener('mouseout', (e) => {
+      if (e.target.closest('.vocab-phrase') || e.target.closest('#vocab-popover')) {
+        popTimer = setTimeout(() => {
+          popover.classList.remove('pop-shown');
+          popover.classList.add('pop-hidden');
+          document.querySelectorAll('.vocab-phrase').forEach(p => p.classList.remove('active-phrase'));
+        }, 210);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('.vocab-phrase');
+      if (target) {
+        e.stopPropagation();
+        openVocabPopover(target, true);
+        return;
+      }
+      if (!e.target.closest('#vocab-popover')) {
+        popover.classList.remove('pop-shown');
+        popover.classList.add('pop-hidden');
+        document.querySelectorAll('.vocab-phrase').forEach(p => p.classList.remove('active-phrase'));
+      }
+    });
+
+    document.getElementById('pop-speak-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (currentPopVocab) {
+        stopAllAudio();
+        speakStandalone(currentPopVocab.en);
+      }
+    });
+
+    document.getElementById('pop-close-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      popover.classList.remove('pop-shown');
+      popover.classList.add('pop-hidden');
+    });
+
+    // =========================================================================
+    // 6. EXERCISE 2 (TEXTBOOK EX. 2) — SHUFFLED WORD BANK
+    // =========================================================================
+    function initEx2() {
+      state.ex2Bank = shuffleArray(EX2_BASE_BANK);
+      state.ex2SelectedWord = null;
+      renderEx2Bank();
+    }
+
+    function renderEx2Bank() {
+      const bankBox = document.getElementById('ex2-word-bank');
+      bankBox.innerHTML = '';
+
+      document.getElementById('ex2-selected-hint').textContent = state.ex2SelectedWord
+        ? `Выбрано: «${state.ex2SelectedWord}» (нажми на поле ввода)`
+        : 'Ничего не выбрано';
+
+      state.ex2Bank.forEach(word => {
+        const selected = state.ex2SelectedWord === word;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition ${
+          selected
+            ? 'bg-indigo-600 text-white border-indigo-700 shadow-sm scale-105'
+            : 'bg-white hover:bg-indigo-50 text-slate-800 border-slate-300 hover:border-indigo-400'
+        }`;
+        btn.textContent = word;
+        btn.addEventListener('click', () => {
+          state.ex2SelectedWord = selected ? null : word;
+          if (state.ex2SelectedWord) speakStandalone(word);
+          renderEx2Bank();
+        });
+        bankBox.appendChild(btn);
+      });
+    }
+
+    ['ex2-input-1', 'ex2-input-2'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (state.ex2SelectedWord) {
+          e.target.value = state.ex2SelectedWord;
+          state.ex2SelectedWord = null;
+          renderEx2Bank();
+        }
+      });
+    });
+
+    document.getElementById('ex2-listen-1').addEventListener('click', () => startQueuePlayback(buildDialogueQueue(1)));
+    document.getElementById('ex2-listen-2').addEventListener('click', () => startQueuePlayback(buildDialogueQueue(2)));
+    document.getElementById('ex2-reshuffle-btn').addEventListener('click', () => {
+      initEx2();
+      showToast('Слова в банке перемешаны!', '🔀');
+    });
+
+    document.getElementById('ex2-check-btn').addEventListener('click', () => {
+      const v1 = document.getElementById('ex2-input-1').value.trim().toLowerCase();
+      const v2 = document.getElementById('ex2-input-2').value.trim().toLowerCase();
+      const fb1 = document.getElementById('ex2-fb-1');
+      const fb2 = document.getElementById('ex2-fb-2');
+      fb1.classList.remove('hidden');
+      fb2.classList.remove('hidden');
+
+      let score = 0;
+      if (v1 === 'sports centre' || v1 === 'sports center' || v1 === 'the sports centre') {
+        score++;
+        fb1.className = 'text-xs font-bold text-emerald-700';
+        fb1.textContent = '✅ Верно! В Диалоге 1 прохожий ищет sports centre.';
+      } else {
+        fb1.className = 'text-xs font-bold text-rose-700';
+        fb1.textContent = '❌ Неверно. В Диалоге 1 спрашивают: «is there a sports centre near here?»';
+      }
+
+      if (v2.includes('cafe') || v2.includes('café') || v2.includes('club coffee')) {
+        score++;
+        fb2.className = 'text-xs font-bold text-emerald-700';
+        fb2.textContent = '✅ Верно! В Диалоге 2 собеседница идёт в кафе Club Coffee.';
+      } else {
+        fb2.className = 'text-xs font-bold text-rose-700';
+        fb2.textContent = '❌ Неверно. Подруга ждёт в кафе Club Coffee (cafe).';
+      }
+
+      state.ex2Score = score;
+      updateProgress();
+      document.getElementById('ex2-score-label').textContent = `Результат: ${score} из 2 баллов`;
+      showToast(`Упражнение 2: ${score} / 2`, score === 2 ? '🏆' : '✍️');
+    });
+
+    document.getElementById('ex2-reset-btn').addEventListener('click', () => {
+      document.getElementById('ex2-input-1').value = '';
+      document.getElementById('ex2-input-2').value = '';
+      document.getElementById('ex2-fb-1').classList.add('hidden');
+      document.getElementById('ex2-fb-2').classList.add('hidden');
+      document.getElementById('ex2-score-label').textContent = '';
+      state.ex2Score = 0;
+      updateProgress();
+      initEx2();
+    });
+
+    // =========================================================================
+    // 7. EXERCISE 3 (TEXTBOOK EX. 3) — SHUFFLED EXPRESSIONS NUMBERED 1-7
+    // =========================================================================
+    function initEx3() {
+      state.ex3ShuffledList = shuffleArray(EX3_BASE_EXPRESSIONS);
+      state.ex3UserOrders = {};
+      state.ex3Score = 0;
+      document.getElementById('ex3-score-label').textContent = '';
+      renderEx3();
+    }
+
+    function renderEx3() {
+      const list = document.getElementById('ex3-expressions-list');
+      list.innerHTML = '';
+
+      state.ex3ShuffledList.forEach(item => {
+        const chosen = state.ex3UserOrders[item.id] || '';
+        const row = document.createElement('div');
+        row.id = `ex3-row-${item.id}`;
+        row.className = 'flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 transition';
+
+        const optionsHTML = [1, 2, 3, 4, 5, 6, 7]
+          .map(n => `<option value="${n}" ${Number(chosen) === n ? 'selected' : ''}>${n}</option>`)
+          .join('');
+
+        row.innerHTML = `
+          <div class="flex items-center gap-3 flex-1">
+            <button type="button" data-text="${item.text.replace(/"/g, '&quot;')}" title="Озвучить фразу"
+              class="ex3-say-btn shrink-0 w-8 h-8 rounded-lg bg-white hover:bg-sky-100 border border-slate-200 text-sky-700 text-xs font-bold flex items-center justify-center transition">
+              ▶
+            </button>
+            <div>
+              <span class="text-sm sm:text-[15px] font-semibold text-slate-800">${item.text}</span>
+              <div id="ex3-fb-${item.id}" class="hidden text-xs font-bold mt-0.5"></div>
+            </div>
+          </div>
+          <div class="shrink-0 flex items-center gap-2">
+            <label class="text-xs font-bold text-slate-400 hidden sm:inline">№ по порядку:</label>
+            <select data-eid="${item.id}"
+              class="ex3-select w-16 px-2.5 py-2 rounded-xl border-2 border-slate-300 focus:border-indigo-600 bg-white font-extrabold text-sm text-center text-slate-900 focus:outline-none transition">
+              <option value="">—</option>
+              ${optionsHTML}
+            </select>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll('.ex3-say-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopAllAudio();
+          speakStandalone(btn.dataset.text);
+        });
+      });
+
+      list.querySelectorAll('.ex3-select').forEach(sel => {
+        sel.addEventListener('change', () => {
+          state.ex3UserOrders[sel.dataset.eid] = sel.value;
+        });
+      });
+    }
+
+    document.getElementById('ex3-reshuffle-btn').addEventListener('click', () => {
+      initEx3();
+      updateProgress();
+      showToast('Выражения перемешаны в новом порядке!', '🔀');
+    });
+
+    document.getElementById('ex3-check-btn').addEventListener('click', () => {
+      let score = 0;
+      state.ex3ShuffledList.forEach(item => {
+        const row = document.getElementById(`ex3-row-${item.id}`);
+        const fb = document.getElementById(`ex3-fb-${item.id}`);
+        const userNum = Number(state.ex3UserOrders[item.id]);
+        fb.classList.remove('hidden');
+        row.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+
+        if (userNum === item.trueOrder) {
+          score++;
+          row.classList.add('border-emerald-500', 'bg-emerald-50');
+          fb.className = 'text-xs font-bold mt-0.5 text-emerald-700';
+          fb.textContent = `✅ Верно! Эта фраза звучит под номером ${item.trueOrder}.`;
+        } else {
+          row.classList.add('border-rose-400', 'bg-rose-50');
+          fb.className = 'text-xs font-bold mt-0.5 text-rose-700';
+          fb.textContent = `❌ Неверно. В диалоге эта фраза звучит под номером ${item.trueOrder}.`;
+        }
+      });
+
+      state.ex3Score = score;
+      updateProgress();
+      document.getElementById('ex3-score-label').textContent = `Результат: ${score} из 7 баллов`;
+      showToast(`Порядок фраз: ${score} / 7`, score === 7 ? '🏆' : '🔢');
+    });
+
+    document.getElementById('ex3-show-btn').addEventListener('click', () => {
+      state.ex3ShuffledList.forEach(item => {
+        state.ex3UserOrders[item.id] = String(item.trueOrder);
+      });
+      renderEx3();
+      state.ex3ShuffledList.forEach(item => {
+        const row = document.getElementById(`ex3-row-${item.id}`);
+        row.classList.add('border-emerald-500', 'bg-emerald-50');
+      });
+      state.ex3Score = 7;
+      updateProgress();
+      document.getElementById('ex3-score-label').textContent = 'Показаны правильные номера (7 / 7)';
+    });
+
+    document.getElementById('ex3-reset-btn').addEventListener('click', () => {
+      state.ex3UserOrders = {};
+      state.ex3Score = 0;
+      document.getElementById('ex3-score-label').textContent = '';
+      renderEx3();
+      updateProgress();
+    });
+
+    // =========================================================================
+    // 8. EXERCISE 4: INTERACTIVE SVG CITY MAP (SHUFFLED QUESTIONS & BUTTONS)
+    // =========================================================================
+    function initMapExercise() {
+      state.mapShuffledQuestions = shuffleArray(MAP_BASE_QUESTIONS);
+      state.mapShuffledButtons = shuffleArray(MAP_BUILDINGS_LIST);
+      state.mapActiveIdx = 0;
+      renderMapPanel();
+    }
+
+    function renderMapPanel() {
+      const q = state.mapShuffledQuestions[state.mapActiveIdx];
+      const tabsRow = document.getElementById('map-tabs-row');
+      tabsRow.innerHTML = '';
+
+      state.mapShuffledQuestions.forEach((item, idx) => {
+        const solved = state.mapSolvedIds.has(item.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = idx === state.mapActiveIdx
+          ? 'py-2 px-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-2xs transition'
+          : solved
+          ? 'py-2 px-2 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 transition'
+          : 'py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        btn.textContent = solved ? `✓ №${idx + 1}` : `Вопрос ${idx + 1}`;
+        btn.addEventListener('click', () => {
+          state.mapActiveIdx = idx;
+          renderMapPanel();
+        });
+        tabsRow.appendChild(btn);
+      });
+
+      document.getElementById('map-q-badge').textContent = `Случайный вопрос ${state.mapActiveIdx + 1} из 4`;
+      document.getElementById('map-q-text').textContent = q.text;
+      document.getElementById('map-solved-count').textContent = state.mapSolvedIds.size;
+
+      // Render shuffled building choice buttons
+      const choicesBox = document.getElementById('map-choice-buttons');
+      choicesBox.innerHTML = '';
+      state.mapShuffledButtons.forEach(bItem => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-400 text-xs font-bold text-slate-800 transition';
+        btn.textContent = bItem.label;
+        btn.addEventListener('click', () => handleMapBuildingChoice(bItem.id));
+        choicesBox.appendChild(btn);
+      });
+
+      const fb = document.getElementById('map-feedback');
+      const pathLine = document.getElementById('map-route-path');
+      if (state.mapSolvedIds.has(q.id)) {
+        fb.classList.remove('hidden');
+        fb.className = 'p-3 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300';
+        fb.textContent = `✅ ${q.explain}`;
+        pathLine.setAttribute('d', q.pathD);
+        pathLine.classList.remove('hidden');
+      } else {
+        fb.classList.add('hidden');
+        pathLine.classList.add('hidden');
+      }
+    }
+
+    function handleMapBuildingChoice(buildingId) {
+      const q = state.mapShuffledQuestions[state.mapActiveIdx];
+      const fb = document.getElementById('map-feedback');
+      fb.classList.remove('hidden');
+
+      if (buildingId === q.target) {
+        state.mapSolvedIds.add(q.id);
+        updateProgress();
+        renderMapPanel();
+        showToast(`Верно! Это ${q.targetLabel}`, '📍');
+      } else {
+        fb.className = 'p-3 rounded-xl text-xs font-bold bg-rose-100 text-rose-900 border border-rose-300';
+        fb.textContent = '❌ Не это здание! Проследи повороты (turn left / turn right / go past / opposite) ещё раз.';
+      }
+    }
+
+    document.querySelectorAll('.map-building').forEach(g => {
+      g.addEventListener('click', () => handleMapBuildingChoice(g.dataset.building));
+    });
+
+    document.getElementById('map-speak-btn').addEventListener('click', () => {
+      stopAllAudio();
+      speakStandalone(state.mapShuffledQuestions[state.mapActiveIdx].text);
+    });
+
+    document.getElementById('map-show-route-btn').addEventListener('click', () => {
+      const q = state.mapShuffledQuestions[state.mapActiveIdx];
+      const pathLine = document.getElementById('map-route-path');
+      pathLine.setAttribute('d', q.pathD);
+      pathLine.classList.remove('hidden');
+    });
+
+    document.getElementById('map-reshuffle-btn').addEventListener('click', () => {
+      initMapExercise();
+      showToast('Вопросы и кнопки на карте перемешаны!', '🔀');
+    });
+
+    // =========================================================================
+    // 9. EXERCISE 5: SHUFFLED VOCABULARY TRAINER (18 WORDS)
+    // =========================================================================
+    document.querySelectorAll('.vtab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.vtab;
+        document.querySelectorAll('.vtab-btn').forEach(b => {
+          b.className = 'vtab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+        });
+        btn.className = 'vtab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-sky-700 shadow-2xs transition';
+        ['cards', 'match', 'spell'].forEach(t => {
+          document.getElementById(`vtab-${t}`).classList.toggle('hidden', t !== tab);
+        });
+      });
+    });
+
+    // 9A. Shuffled Flashcards
+    function initShuffledFlashcards() {
+      state.cardsShuffled = shuffleArray(VOCAB_DATA);
+      renderFlashcards();
+    }
+
+    function renderFlashcards() {
+      const grid = document.getElementById('flashcards-grid');
+      grid.innerHTML = '';
+
+      state.cardsShuffled.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-50 hover:bg-white border border-slate-200 hover:border-sky-300 rounded-xl p-4 transition shadow-2xs hover:shadow-md flex flex-col justify-between cursor-pointer';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-slate-900 text-base">${item.en}</div>
+              <div class="mono text-xs text-sky-700 font-medium mt-0.5">${item.ipa}</div>
+            </div>
+            <button type="button" data-speak="${item.en}" title="Озвучить"
+              class="fc-speak w-8 h-8 rounded-lg bg-sky-100 hover:bg-sky-600 text-sky-700 hover:text-white flex items-center justify-center text-xs font-bold transition shrink-0">
+              🔊
+            </button>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-200/80">
+            <div class="fc-ru-text text-sm font-semibold text-slate-800 ${state.cardsRuHidden ? 'blur-xs select-none opacity-25' : ''} transition">
+              ${item.ru}
+            </div>
+          </div>
+        `;
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.fc-speak')) return;
+          const ruEl = card.querySelector('.fc-ru-text');
+          ruEl.classList.toggle('blur-xs');
+          ruEl.classList.toggle('select-none');
+          ruEl.classList.toggle('opacity-25');
+        });
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll('.fc-speak').forEach(b => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          stopAllAudio();
+          speakStandalone(b.dataset.speak);
+        });
+      });
+    }
+
+    document.getElementById('toggle-cards-ru-btn').addEventListener('click', (e) => {
+      state.cardsRuHidden = !state.cardsRuHidden;
+      e.target.textContent = state.cardsRuHidden ? '👁 Показать перевод' : '👁 Скрыть перевод (проверь себя)';
+      renderFlashcards();
+    });
+
+    // 9B. Independently Shuffled Matching Game (Both Left AND Right Columns Shuffled!)
+    function initMatchRounds() {
+      const allShuffled = shuffleArray(VOCAB_DATA);
+      const r0 = allShuffled.slice(0, 9);
+      const r1 = allShuffled.slice(9, 18);
+
+      // Independently shuffle left column AND right column so no pair sits across from each other
+      state.matchRound0Left = shuffleArray(r0);
+      state.matchRound0Right = shuffleArray(r0);
+      state.matchRound1Left = shuffleArray(r1);
+      state.matchRound1Right = shuffleArray(r1);
+      state.selectedMatchLeftId = null;
+      renderMatchGame();
+    }
+
+    function renderMatchGame() {
+      const enCol = document.getElementById('match-en-col');
+      const ruCol = document.getElementById('match-ru-col');
+      enCol.innerHTML = '';
+      ruCol.innerHTML = '';
+
+      document.getElementById('match-progress-text').textContent = `Найдено пар: ${state.matchedVocabIds.size} / ${VOCAB_DATA.length}`;
+
+      document.querySelectorAll('.mround-btn').forEach(btn => {
+        const r = Number(btn.dataset.mround);
+        btn.className = r === state.matchRound
+          ? 'mround-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white transition'
+          : 'mround-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition';
+      });
+
+      const leftItems = state.matchRound === 0 ? state.matchRound0Left : state.matchRound1Left;
+      const rightItems = state.matchRound === 0 ? state.matchRound0Right : state.matchRound1Right;
+
+      leftItems.forEach(item => {
+        const done = state.matchedVocabIds.has(item.id);
+        const sel = state.selectedMatchLeftId === item.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = done;
+        btn.className = `w-full text-left px-4 py-3 rounded-xl border font-bold text-sm flex items-center justify-between transition ${
+          done
+            ? 'bg-emerald-50 border-emerald-300 text-emerald-800 opacity-75 cursor-default'
+            : sel
+            ? 'bg-sky-50 border-2 border-sky-600 text-sky-900 ring-2 ring-sky-200'
+            : 'bg-white border-slate-200 hover:border-sky-400 text-slate-900 shadow-2xs'
+        }`;
+        btn.innerHTML = `<span>${item.en} <span class="mono text-xs font-normal text-slate-400 ml-1">${item.ipa}</span></span><span>${done ? '✅' : '🔊'}</span>`;
+        btn.addEventListener('click', () => {
+          stopAllAudio();
+          speakStandalone(item.en);
+          state.selectedMatchLeftId = item.id;
+          renderMatchGame();
+        });
+        enCol.appendChild(btn);
+      });
+
+      rightItems.forEach(item => {
+        const done = state.matchedVocabIds.has(item.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = done;
+        btn.className = `w-full text-left px-4 py-3 rounded-xl border font-semibold text-sm transition ${
+          done
+            ? 'bg-emerald-50 border-emerald-300 text-emerald-800 opacity-75 cursor-default'
+            : 'bg-slate-50 hover:bg-white border-slate-200 hover:border-emerald-400 text-slate-800'
+        }`;
+        btn.textContent = item.ru;
+        btn.addEventListener('click', () => {
+          if (!state.selectedMatchLeftId) {
+            showToast('Сначала выбери английское слово слева!', '👈');
+            return;
+          }
+          if (state.selectedMatchLeftId === item.id) {
+            state.matchedVocabIds.add(item.id);
+            state.selectedMatchLeftId = null;
+            updateProgress();
+            renderMatchGame();
+            showToast(`Верно! ${item.en} — ${item.ru}`, '🎉');
+          } else {
+            btn.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-800');
+            setTimeout(() => btn.classList.remove('bg-rose-100', 'border-rose-400', 'text-rose-800'), 500);
+            showToast('Неверная пара, попробуй ещё раз', '❌');
+          }
+        });
+        ruCol.appendChild(btn);
+      });
+    }
+
+    document.querySelectorAll('.mround-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.matchRound = Number(btn.dataset.mround);
+        state.selectedMatchLeftId = null;
+        renderMatchGame();
+      });
+    });
+
+    document.getElementById('reshuffle-match-btn').addEventListener('click', () => {
+      if (state.matchRound === 0) {
+        state.matchRound0Left = shuffleArray(state.matchRound0Left);
+        state.matchRound0Right = shuffleArray(state.matchRound0Right);
+      } else {
+        state.matchRound1Left = shuffleArray(state.matchRound1Left);
+        state.matchRound1Right = shuffleArray(state.matchRound1Right);
+      }
+      state.selectedMatchLeftId = null;
+      renderMatchGame();
+      showToast('Обе колонки перемешаны заново!', '🔀');
+    });
+
+    // 9C. Shuffled Spelling & Word-Building Trainer
+    function initSpellingOrder() {
+      state.spellShuffled = shuffleArray(VOCAB_DATA);
+      state.spellIdx = 0;
+      loadSpellWord();
+    }
+
+    function loadSpellWord() {
+      const item = state.spellShuffled[state.spellIdx];
+      document.getElementById('spell-num').textContent = state.spellIdx + 1;
+      document.getElementById('spell-ru-target').textContent = item.ru;
+      document.getElementById('spell-ipa-target').textContent = item.ipa;
+      document.getElementById('spell-done-count').textContent = state.spellMasteredIds.size;
+
+      const fb = document.getElementById('spell-feedback');
+      fb.classList.add('hidden');
+      fb.textContent = '';
+
+      const inp = document.getElementById('spell-input');
+      inp.value = '';
+      inp.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+
+      const chars = item.en.split('').filter(c => c !== ' ');
+      state.spellPool = shuffleArray(chars.map((ch, i) => ({ id: `${item.id}-${i}`, ch, used: false })));
+      state.spellSlots = [];
+      renderSpellingTiles();
+    }
+
+    function renderSpellingTiles() {
+      const item = state.spellShuffled[state.spellIdx];
+      const slotsEl = document.getElementById('spell-slots');
+      const poolEl = document.getElementById('spell-pool');
+      slotsEl.innerHTML = '';
+      poolEl.innerHTML = '';
+
+      let ptr = 0;
+      item.en.split('').forEach(ch => {
+        if (ch === ' ') {
+          const sp = document.createElement('div');
+          sp.className = 'w-4 h-10 flex items-center justify-center text-slate-300 font-bold';
+          sp.textContent = '•';
+          slotsEl.appendChild(sp);
+        } else {
+          const placed = state.spellSlots[ptr++];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          if (placed) {
+            btn.className = 'w-9 h-10 rounded-lg bg-indigo-600 text-white font-extrabold text-base shadow-2xs';
+            btn.textContent = placed.ch;
+            btn.addEventListener('click', () => {
+              placed.used = false;
+              state.spellSlots = state.spellSlots.filter(x => x.id !== placed.id);
+              document.getElementById('spell-feedback').classList.add('hidden');
+              renderSpellingTiles();
+            });
+          } else {
+            btn.className = 'w-9 h-10 rounded-lg bg-slate-100 border border-slate-300 text-slate-300 font-bold text-sm cursor-default';
+            btn.textContent = '_';
+          }
+          slotsEl.appendChild(btn);
+        }
+      });
+
+      state.spellPool.forEach(tile => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.disabled = tile.used;
+        b.className = tile.used
+          ? 'w-10 h-11 rounded-xl bg-slate-200 text-slate-400 font-bold text-base opacity-40 cursor-default'
+          : 'w-10 h-11 rounded-xl bg-white hover:bg-sky-50 border-2 border-slate-300 hover:border-sky-500 text-slate-900 font-extrabold text-base shadow-2xs active:scale-95 transition';
+        b.textContent = tile.ch;
+        b.addEventListener('click', () => {
+          if (tile.used) return;
+          tile.used = true;
+          state.spellSlots.push(tile);
+          renderSpellingTiles();
+
+          const targetNoSpace = item.en.replace(/\s+/g, '');
+          if (state.spellSlots.length === targetNoSpace.length) {
+            const built = state.spellSlots.map(x => x.ch).join('').toLowerCase();
+            const fb = document.getElementById('spell-feedback');
+            fb.classList.remove('hidden');
+            if (built === targetNoSpace.toLowerCase()) {
+              fb.className = 'mt-4 p-3 rounded-xl text-center text-sm font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+              fb.textContent = `✅ Отлично! «${item.en}» собрано правильно!`;
+              state.spellMasteredIds.add(item.id);
+              updateProgress();
+              document.getElementById('spell-done-count').textContent = state.spellMasteredIds.size;
+              speakStandalone(item.en);
+            } else {
+              fb.className = 'mt-4 p-3 rounded-xl text-center text-sm font-bold bg-rose-100 text-rose-800 border border-rose-300';
+              fb.textContent = '❌ Почти! Нажми на буквы сверху, чтобы поменять их местами.';
+            }
+          }
+        });
+        poolEl.appendChild(b);
+      });
+    }
+
+    document.getElementById('spell-sub-tiles').addEventListener('click', () => {
+      state.spellMode = 'tiles';
+      document.getElementById('spell-sub-tiles').className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-2xs transition';
+      document.getElementById('spell-sub-type').className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      document.getElementById('spell-tiles-box').classList.remove('hidden');
+      document.getElementById('spell-type-box').classList.add('hidden');
+      loadSpellWord();
+    });
+
+    document.getElementById('spell-sub-type').addEventListener('click', () => {
+      state.spellMode = 'type';
+      document.getElementById('spell-sub-type').className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-2xs transition';
+      document.getElementById('spell-sub-tiles').className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      document.getElementById('spell-type-box').classList.remove('hidden');
+      document.getElementById('spell-tiles-box').classList.add('hidden');
+      loadSpellWord();
+    });
+
+    document.getElementById('spell-speak-btn').addEventListener('click', () => {
+      stopAllAudio();
+      speakStandalone(state.spellShuffled[state.spellIdx].en);
+    });
+
+    document.getElementById('spell-clear-tiles').addEventListener('click', loadSpellWord);
+
+    function checkTypedSpell() {
+      const item = state.spellShuffled[state.spellIdx];
+      const inp = document.getElementById('spell-input');
+      const fb = document.getElementById('spell-feedback');
+      const val = inp.value.trim().toLowerCase().replace(/\s+/g, ' ');
+      fb.classList.remove('hidden');
+
+      if (!val) {
+        fb.className = 'mt-4 p-3 rounded-xl text-center text-sm font-bold bg-amber-100 text-amber-800';
+        fb.textContent = 'Введи слово или фразу в поле выше!';
+        return;
+      }
+
+      if (val === item.en.toLowerCase()) {
+        inp.classList.remove('border-rose-500', 'bg-rose-50');
+        inp.classList.add('border-emerald-500', 'bg-emerald-50');
+        fb.className = 'mt-4 p-3 rounded-xl text-center text-sm font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+        fb.textContent = `✅ Супер! «${item.en}» написано правильно!`;
+        state.spellMasteredIds.add(item.id);
+        updateProgress();
+        document.getElementById('spell-done-count').textContent = state.spellMasteredIds.size;
+        speakStandalone(item.en);
+      } else {
+        inp.classList.remove('border-emerald-500', 'bg-emerald-50');
+        inp.classList.add('border-rose-500', 'bg-rose-50');
+        fb.className = 'mt-4 p-3 rounded-xl text-center text-sm font-bold bg-rose-100 text-rose-800 border border-rose-300';
+        fb.textContent = '❌ Есть ошибка в написании. Послушай слово или возьми подсказку.';
+      }
+    }
+
+    document.getElementById('spell-check-input-btn').addEventListener('click', checkTypedSpell);
+    document.getElementById('spell-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkTypedSpell();
+    });
+
+    document.getElementById('spell-hint-btn').addEventListener('click', () => {
+      const inp = document.getElementById('spell-input');
+      inp.value = state.spellShuffled[state.spellIdx].en.slice(0, 2);
+      inp.focus();
+    });
+
+    document.getElementById('spell-reveal-btn').addEventListener('click', () => {
+      const item = state.spellShuffled[state.spellIdx];
+      const fb = document.getElementById('spell-feedback');
+      fb.classList.remove('hidden');
+      fb.className = 'mt-4 p-3 rounded-xl text-center text-sm font-bold bg-sky-50 text-sky-900 border border-sky-200';
+      fb.textContent = `Правильный ответ: ${item.en} ${item.ipa}`;
+      speakStandalone(item.en);
+    });
+
+    document.getElementById('spell-prev-btn').addEventListener('click', () => {
+      state.spellIdx = (state.spellIdx - 1 + state.spellShuffled.length) % state.spellShuffled.length;
+      loadSpellWord();
+    });
+
+    document.getElementById('spell-next-btn').addEventListener('click', () => {
+      state.spellIdx = (state.spellIdx + 1) % state.spellShuffled.length;
+      loadSpellWord();
+    });
+
+    document.getElementById('vocab-reshuffle-all-btn').addEventListener('click', () => {
+      initShuffledFlashcards();
+      initMatchRounds();
+      initSpellingOrder();
+      showToast('Карточки, колонки и слова перемешаны!', '🔀');
+    });
+
+    // =========================================================================
+    // 10. EXERCISE 6: SHUFFLED PREPOSITIONS & OPTIONS QUIZ
+    // =========================================================================
+    function initPrepQuiz() {
+      // Shuffle BOTH the order of questions AND the 4 options inside each question
+      state.prepShuffledQuestions = shuffleArray(PREP_BASE_QUESTIONS).map(q => ({
+        ...q,
+        shuffledOptions: shuffleArray(q.options)
+      }));
+      state.prepUserChoices = {};
+      state.prepScore = 0;
+      document.getElementById('prep-score-msg').textContent = '';
+      renderPrepQuiz();
+    }
+
+    function renderPrepQuiz() {
+      const list = document.getElementById('prep-quiz-list');
+      list.innerHTML = '';
+
+      state.prepShuffledQuestions.forEach((q, idx) => {
+        const chosen = state.prepUserChoices[q.id];
+        const row = document.createElement('div');
+        row.className = 'py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="flex-1">
+            <p class="text-sm sm:text-[15px] font-semibold text-slate-800">${idx + 1}. ${q.sentence}</p>
+            <p id="prep-exp-${q.id}" class="hidden text-xs mt-1 font-bold"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            ${q.shuffledOptions.map(opt => `
+              <button type="button" data-qid="${q.id}" data-opt="${opt}"
+                class="prep-opt-btn px-3.5 py-2 rounded-xl border text-xs font-extrabold transition ${
+                  chosen === opt
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
+                    : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300'
+                }">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll('.prep-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.prepUserChoices[btn.dataset.qid] = btn.dataset.opt;
+          renderPrepQuiz();
+        });
+      });
+    }
+
+    document.getElementById('preps-reshuffle-btn').addEventListener('click', () => {
+      initPrepQuiz();
+      updateProgress();
+      showToast('Вопросы и варианты ответов перемешаны!', '🔀');
+    });
+
+    document.getElementById('check-prep-btn').addEventListener('click', () => {
+      let score = 0;
+      state.prepShuffledQuestions.forEach(q => {
+        const exp = document.getElementById(`prep-exp-${q.id}`);
+        exp.classList.remove('hidden');
+        if (state.prepUserChoices[q.id] === q.answer) {
+          score++;
+          exp.className = 'text-xs mt-1 font-bold text-emerald-700';
+          exp.textContent = `✅ Верно! ${q.explain}`;
+        } else {
+          exp.className = 'text-xs mt-1 font-bold text-rose-700';
+          exp.textContent = `❌ Ошибка. ${q.explain}`;
+        }
+      });
+
+      state.prepScore = score;
+      updateProgress();
+      document.getElementById('prep-score-msg').textContent = `Результат: ${score} из ${state.prepShuffledQuestions.length} баллов`;
+      showToast(`Предлоги проверены: ${score} / ${state.prepShuffledQuestions.length}`, score === 6 ? '🏆' : '📝');
+    });
+
+    // =========================================================================
+    // 11. GLOBAL SHUFFLE, RESET & INITIALIZATION
+    // =========================================================================
+    function shuffleAllSections() {
+      initEx2();
+      initEx3();
+      initMapExercise();
+      initShuffledFlashcards();
+      initMatchRounds();
+      initSpellingOrder();
+      initPrepQuiz();
+      updateProgress();
+      showToast('Все задания, колонки и варианты перемешаны!', '🔀');
+    }
+
+    document.getElementById('shuffle-everything-btn').addEventListener('click', shuffleAllSections);
+
+    document.getElementById('reset-all-btn').addEventListener('click', () => {
+      stopAllAudio();
+      setTranscriptOpen(false);
+      document.getElementById('ex2-reset-btn').click();
+      state.mapSolvedIds.clear();
+      state.matchedVocabIds.clear();
+      state.spellMasteredIds.clear();
+      shuffleAllSections();
+      showToast('Всё сброшено и перемешано заново!', '🔄');
+    });
+
+    function initApp() {
+      setTranscriptOpen(false);
+      renderDialoguesTranscript();
+      initEx2();
+      initEx3();
+      initMapExercise();
+      initShuffledFlashcards();
+      initMatchRounds();
+      initSpellingOrder();
+      initPrepQuiz();
+      updateProgress();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
