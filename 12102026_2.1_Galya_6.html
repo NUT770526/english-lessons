@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beyond Meat: Grammar & Vocabulary Practice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Calm pastel design tokens: soft cream, sage green, warm butter & beige */
+        :root {
+            --bg-cream: #F7F5F0;
+            --bg-butter: #FAF3DD;
+            --bg-beige: #F4EBD0;
+            --bg-card: #FFFFFF;
+            --bg-sage-soft: #EBF2EE;
+            --bg-word-pill: #E8EFE6;
+            --bg-popover: #2D3B42;
+            --sage-primary: #52796F;
+            --sage-dark: #354F52;
+            --sage-mid: #6B9080;
+            --text-main: #28303D;
+            --text-muted: #5A6577;
+            --border-pastel: #DCE5DF;
+            --border-butter: #E6D8B5;
+            --ok-bg: #D8F3DC;
+            --ok-border: #40916C;
+            --err-bg: #FFE5EC;
+            --err-border: #D90429;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--bg-cream);
+            color: var(--text-main);
+            line-height: 1.65;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .page-shell {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .pastel-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-pastel);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 24px rgba(53, 79, 82, 0.04);
+        }
+
+        .btn-pastel-primary {
+            background-color: var(--sage-primary);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-pastel-primary:hover {
+            background-color: var(--sage-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-pastel-secondary {
+            background-color: var(--bg-sage-soft);
+            color: var(--sage-dark);
+            border: 1px solid var(--border-pastel);
+            border-radius: 12px;
+            padding: 9px 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-pastel-secondary:hover {
+            background-color: var(--sage-mid);
+            color: #FFFFFF;
+        }
+
+        .audio-mini-btn {
+            background-color: var(--bg-butter);
+            color: var(--sage-dark);
+            border: 1px solid var(--border-butter);
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .audio-mini-btn:hover {
+            background-color: var(--bg-beige);
+        }
+
+        /* Vocabulary word with hover/tap Ukrainian translation, IPA, and audio */
+        .vocab-token {
+            background-color: var(--bg-word-pill);
+            color: var(--sage-dark);
+            font-weight: 600;
+            padding: 1px 6px;
+            border-radius: 7px;
+            border-bottom: 2px dashed var(--sage-primary);
+            position: relative;
+            cursor: pointer;
+            display: inline-block;
+            transition: background-color 0.2s ease;
+        }
+
+        .vocab-token:hover,
+        .vocab-token.is-active {
+            background-color: #D5E3D2;
+        }
+
+        .vocab-tooltip {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            bottom: 138%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--bg-popover);
+            color: #FFFFFF;
+            padding: 10px 14px;
+            border-radius: 12px;
+            min-width: 195px;
+            max-width: 265px;
+            z-index: 60;
+            text-align: center;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+            pointer-events: none;
+            font-weight: 400;
+            line-height: 1.4;
+        }
+
+        .vocab-tooltip::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -6px;
+            border-width: 6px;
+            border-style: solid;
+            border-color: var(--bg-popover) transparent transparent transparent;
+        }
+
+        .vocab-token:hover .vocab-tooltip,
+        .vocab-token.is-active .vocab-tooltip {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .tooltip-ipa {
+            display: block;
+            color: #B7D1C4;
+            font-size: 0.84rem;
+            margin-bottom: 2px;
+        }
+
+        .tooltip-ua {
+            display: block;
+            font-size: 0.92rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .tooltip-listen {
+            background-color: rgba(255, 255, 255, 0.16);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 8px;
+            padding: 3px 10px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tooltip-listen:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Comparative & Superlative Table */
+        .adj-table-wrap {
+            overflow-x: auto;
+            border-radius: 14px;
+            border: 1px solid var(--border-butter);
+        }
+
+        .adj-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #FFFFFF;
+        }
+
+        .adj-table th {
+            background-color: var(--bg-butter);
+            color: var(--sage-dark);
+            font-weight: 700;
+            text-align: left;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-butter);
+            font-size: 0.95rem;
+        }
+
+        .adj-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border-pastel);
+            vertical-align: middle;
+        }
+
+        .adj-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .adj-idx-cell {
+            background-color: var(--bg-butter);
+            color: #9C6615;
+            font-weight: 700;
+            text-align: center;
+            width: 44px;
+        }
+
+        .form-input {
+            width: 100%;
+            min-width: 135px;
+            padding: 7px 11px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-pastel);
+            background-color: #FCFBF8;
+            color: var(--text-main);
+            font-size: 0.92rem;
+            font-weight: 500;
+            outline: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .form-input:focus {
+            border-color: var(--sage-primary);
+            background-color: #FFFFFF;
+        }
+
+        .form-input.is-correct,
+        .pastel-select.is-correct {
+            background-color: var(--ok-bg);
+            border-color: var(--ok-border);
+            color: #1B4332;
+        }
+
+        .form-input.is-wrong,
+        .pastel-select.is-wrong {
+            background-color: var(--err-bg);
+            border-color: var(--err-border);
+            color: #800F2F;
+        }
+
+        .pastel-select {
+            padding: 6px 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--sage-mid);
+            background-color: #FFFFFF;
+            color: var(--text-main);
+            font-size: 0.92rem;
+            font-weight: 500;
+            cursor: pointer;
+            outline: none;
+            max-width: 100%;
+        }
+
+        /* Word Bank Chips for Sentence Builder */
+        .tile-btn {
+            background-color: var(--bg-butter);
+            color: var(--sage-dark);
+            border: 1px solid var(--border-butter);
+            border-radius: 10px;
+            padding: 6px 12px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.12s ease, background-color 0.15s ease;
+        }
+
+        .tile-btn:hover:not(:disabled) {
+            background-color: var(--bg-beige);
+            transform: translateY(-1px);
+        }
+
+        .tile-btn:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        .builder-slot {
+            min-height: 50px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1.5px dashed var(--sage-mid);
+            background-color: var(--bg-sage-soft);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .builder-slot.is-correct {
+            background-color: var(--ok-bg);
+            border-style: solid;
+            border-color: var(--ok-border);
+        }
+
+        .builder-slot.is-wrong {
+            background-color: var(--err-bg);
+            border-style: solid;
+            border-color: var(--err-border);
+        }
+
+        .placed-chip {
+            background-color: #FFFFFF;
+            color: var(--sage-dark);
+            border: 1px solid var(--sage-mid);
+            border-radius: 9px;
+            padding: 4px 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .placed-chip:hover {
+            background-color: var(--err-bg);
+            border-color: var(--err-border);
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--bg-popover);
+            color: #FFFFFF;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+            z-index: 100;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            .pastel-card {
+                padding: 16px;
+                border-radius: 16px;
+            }
+            .vocab-tooltip {
+                left: 0;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <!-- Lesson Header -->
+        <header class="pastel-card text-center" style="background-color: var(--bg-butter); border-color: var(--border-butter);">
+            <h1 class="text-2xl sm:text-3xl font-bold mb-2" style="color: var(--sage-dark);">
+                🌿 Beyond Meat: Grammar & Vocabulary Practice
+            </h1>
+            <p class="text-sm sm:text-base mb-1" style="color: var(--text-main);">
+                Practice comparative &amp; superlative adjectives and key vocabulary from the Beyond Meat topic.
+            </p>
+            <p class="text-xs sm:text-sm" style="color: var(--text-muted);">
+                Наведіть курсор (або натисніть на телефоні) на виділені слова, щоб побачити транскрипцію, переклад українською та прослухати вимову.
+            </p>
+        </header>
+
+        <!-- EXERCISE 1: Write the comparative and superlative forms -->
+        <section class="pastel-card" aria-labelledby="ex1-heading">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h2 id="ex1-heading" class="text-xl font-bold flex items-center gap-2" style="color: var(--sage-dark);">
+                    <span>✏️</span> 1. Write the comparative and superlative forms
+                </h2>
+            </div>
+            <p class="text-xs sm:text-sm mb-4" style="color: var(--text-muted);">
+                Напишіть вищий (Comparative) та найвищий (Superlative) ступені порівняння прикметників. Частку <em>the</em> перед найвищим ступенем можна писати або опускати; для <em>far</em> приймаються обидва варіанти (<em>farther/farthest</em> та <em>further/furthest</em>).
+            </p>
+
+            <div class="adj-table-wrap" id="ex1AdjTable">
+                <table class="adj-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 44px;"></th>
+                            <th>Adjective</th>
+                            <th>Comparative (вищий ступінь)</th>
+                            <th>Superlative (найвищий ступінь)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 1. good -->
+                        <tr data-row="good" data-comp="better" data-sup="best">
+                            <td class="adj-idx-cell">1</td>
+                            <td>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="vocab-token" data-word="good" data-ipa="/ɡʊd/" data-ua="хороший, добрий">good</span>
+                                    <button type="button" class="audio-mini-btn" onclick="speakEnglish('good, better, the best')" title="Listen">🔊</button>
+                                </div>
+                            </td>
+                            <td><input type="text" class="form-input comp-input" placeholder="e.g. better" aria-label="Comparative of good"></td>
+                            <td><input type="text" class="form-input sup-input" placeholder="e.g. (the) best" aria-label="Superlative of good"></td>
+                        </tr>
+
+                        <!-- 2. bad -->
+                        <tr data-row="bad" data-comp="worse" data-sup="worst">
+                            <td class="adj-idx-cell">2</td>
+                            <td>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="vocab-token" data-word="bad" data-ipa="/bæd/" data-ua="поганий">bad</span>
+                                    <button type="button" class="audio-mini-btn" onclick="speakEnglish('bad, worse, the worst')" title="Listen">🔊</button>
+                                </div>
+                            </td>
+                            <td><input type="text" class="form-input comp-input" placeholder="comparative form" aria-label="Comparative of bad"></td>
+                            <td><input type="text" class="form-input sup-input" placeholder="superlative form" aria-label="Superlative of bad"></td>
+                        </tr>
+
+                        <!-- 3. far -->
+                        <tr data-row="far" data-comp="farther|further" data-sup="farthest|furthest">
+                            <td class="adj-idx-cell">3</td>
+                            <td>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="vocab-token" data-word="far" data-ipa="/fɑːr/" data-ua="далекий, далеко">far</span>
+                                    <button type="button" class="audio-mini-btn" onclick="speakEnglish('far, further, the furthest')" title="Listen">🔊</button>
+                                </div>
+                            </td>
+                            <td><input type="text" class="form-input comp-input" placeholder="farther / further" aria-label="Comparative of far"></td>
+                            <td><input type="text" class="form-input sup-input" placeholder="farthest / furthest" aria-label="Superlative of far"></td>
+                        </tr>
+
+                        <!-- 4. nice -->
+                        <tr data-row="nice" data-comp="nicer" data-sup="nicest">
+                            <td class="adj-idx-cell">4</td>
+                            <td>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="vocab-token" data-word="nice" data-ipa="/naɪs/" data-ua="приємний, гарний">nice</span>
+                                    <button type="button" class="audio-mini-btn" onclick="speakEnglish('nice, nicer, the nicest')" title="Listen">🔊</button>
+                                </div>
+                            </td>
+                            <td><input type="text" class="form-input comp-input" placeholder="comparative form" aria-label="Comparative of nice"></td>
+                            <td><input type="text" class="form-input sup-input" placeholder="superlative form" aria-label="Superlative of nice"></td>
+                        </tr>
+
+                        <!-- 5. popular -->
+                        <tr data-row="popular" data-comp="more popular" data-sup="most popular">
+                            <td class="adj-idx-cell">5</td>
+                            <td>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="vocab-token" data-word="popular" data-ipa="/ˈpɒp.jə.lər/" data-ua="популярний">popular</span>
+                                    <button type="button" class="audio-mini-btn" onclick="speakEnglish('popular, more popular, the most popular')" title="Listen">🔊</button>
+                                </div>
+                            </td>
+                            <td><input type="text" class="form-input comp-input" placeholder="more ..." aria-label="Comparative of popular"></td>
+                            <td><input type="text" class="form-input sup-input" placeholder="(the) most ..." aria-label="Superlative of popular"></td>
+                        </tr>
+
+                        <!-- 6. cheap -->
+                        <tr data-row="cheap" data-comp="cheaper" data-sup="cheapest">
+                            <td class="adj-idx-cell">6</td>
+                            <td>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="vocab-token" data-word="cheap" data-ipa="/tʃiːp/" data-ua="дешевий">cheap</span>
+                                    <button type="button" class="audio-mini-btn" onclick="speakEnglish('cheap, cheaper, the cheapest')" title="Listen">🔊</button>
+                                </div>
+                            </td>
+                            <td><input type="text" class="form-input comp-input" placeholder="comparative form" aria-label="Comparative of cheap"></td>
+                            <td><input type="text" class="form-input sup-input" placeholder="superlative form" aria-label="Superlative of cheap"></td>
+                        </tr>
+
+                        <!-- 7. big -->
+                        <tr data-row="big" data-comp="bigger" data-sup="biggest">
+                            <td class="adj-idx-cell">7</td>
+                            <td>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="vocab-token" data-word="big" data-ipa="/bɪɡ/" data-ua="великий">big</span>
+                                    <button type="button" class="audio-mini-btn" onclick="speakEnglish('big, bigger, the biggest')" title="Listen">🔊</button>
+                                </div>
+                            </td>
+                            <td><input type="text" class="form-input comp-input" placeholder="comparative form" aria-label="Comparative of big"></td>
+                            <td><input type="text" class="form-input sup-input" placeholder="superlative form" aria-label="Superlative of big"></td>
+                        </tr>
+
+                        <!-- 8. beautiful -->
+                        <tr data-row="beautiful" data-comp="more beautiful" data-sup="most beautiful">
+                            <td class="adj-idx-cell">8</td>
+                            <td>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="vocab-token" data-word="beautiful" data-ipa="/ˈbjuː.tɪ.fəl/" data-ua="красивий, прекрасний">beautiful</span>
+                                    <button type="button" class="audio-mini-btn" onclick="speakEnglish('beautiful, more beautiful, the most beautiful')" title="Listen">🔊</button>
+                                </div>
+                            </td>
+                            <td><input type="text" class="form-input comp-input" placeholder="more ..." aria-label="Comparative of beautiful"></td>
+                            <td><input type="text" class="form-input sup-input" placeholder="(the) most ..." aria-label="Superlative of beautiful"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center gap-3">
+                <button type="button" class="btn-pastel-primary" onclick="checkAdjectivesTable()">Check Answers</button>
+                <button type="button" class="btn-pastel-secondary" onclick="showAdjectivesAnswers()">Show Answers</button>
+                <span id="ex1Score" class="font-semibold text-sm"></span>
+            </div>
+        </section>
+
+        <!-- EXERCISE 2: Grammar in Context (Comparatives & Superlatives with Lesson Vocabulary) -->
+        <section class="pastel-card" aria-labelledby="ex2-heading">
+            <h2 id="ex2-heading" class="text-xl font-bold mb-2 flex items-center gap-2" style="color: var(--sage-dark);">
+                <span>⚖️</span> 2. Grammar in Context: Comparing Eco &amp; Plant-Based Choices
+            </h2>
+            <p class="text-xs sm:text-sm mb-4" style="color: var(--text-muted);">
+                Оберіть правильну форму прикметника в реченнях про рослинну їжу, бізнес і довкілля.
+            </p>
+
+            <ol id="ex2GrammarList" class="list-decimal list-inside space-y-3.5 text-sm sm:text-base">
+                <li class="p-3.5 rounded-xl border" style="background-color: #FCFBF8; border-color: var(--border-pastel);">
+                    <span>A burger with zero </span>
+                    <span class="vocab-token" data-word="cholesterol" data-ipa="/kəˈles.tər.ɒl/" data-ua="холестерин">cholesterol</span>
+                    <span> and high </span>
+                    <span class="vocab-token" data-word="protein" data-ipa="/ˈprəʊ.tiːn/" data-ua="білок">protein</span>
+                    <span> is </span>
+                    <select class="pastel-select" data-answer="healthier">
+                        <option value="">---</option>
+                        <option value="healthier">healthier</option>
+                        <option value="healthiest">healthiest</option>
+                        <option value="more healthy than">more healthy than</option>
+                    </select>
+                    <span> fast food full of fat.</span>
+                </li>
+
+                <li class="p-3.5 rounded-xl border" style="background-color: #FCFBF8; border-color: var(--border-pastel);">
+                    <span>A </span>
+                    <span class="vocab-token" data-word="money-hungry company" data-ipa="/ˈmʌn.i ˌhʌŋ.ɡri ˈkʌm.pə.ni/" data-ua="компанія, орієнтована лише на гроші">money-hungry company</span>
+                    <span> cares more about short-term </span>
+                    <span class="vocab-token" data-word="profit margins" data-ipa="/ˈprɒf.ɪt ˌmɑː.dʒɪnz/" data-ua="маржа прибутку">profit margins</span>
+                    <span> than about </span>
+                    <span class="vocab-token" data-word="human health" data-ipa="/ˌhjuː.mən ˈhelθ/" data-ua="здоров'я людини">human health</span>
+                    <span> — that is one of the </span>
+                    <select class="pastel-select" data-answer="worst">
+                        <option value="">---</option>
+                        <option value="badder">badder</option>
+                        <option value="worse">worse</option>
+                        <option value="worst">worst</option>
+                    </select>
+                    <span> approaches to </span>
+                    <span class="vocab-token" data-word="healthy living" data-ipa="/ˈhel.θi ˈlɪv.ɪŋ/" data-ua="здоровий спосіб життя">healthy living</span>
+                    <span>.</span>
+                </li>
+
+                <li class="p-3.5 rounded-xl border" style="background-color: #FCFBF8; border-color: var(--border-pastel);">
+                    <span>Plant-based burgers made from </span>
+                    <span class="vocab-token" data-word="brown rice" data-ipa="/ˌbraʊn ˈraɪs/" data-ua="коричневий рис">brown rice</span>
+                    <span> and </span>
+                    <span class="vocab-token" data-word="peas" data-ipa="/piːz/" data-ua="горох">peas</span>
+                    <span> are becoming </span>
+                    <select class="pastel-select" data-answer="more popular">
+                        <option value="">---</option>
+                        <option value="popularer">popularer</option>
+                        <option value="more popular">more popular</option>
+                        <option value="most popular">most popular</option>
+                    </select>
+                    <span> among shoppers who want an </span>
+                    <span class="vocab-token" data-word="animal-free" data-ipa="/ˈæn.ɪ.məl ˌfriː/" data-ua="без продуктів тваринного походження">animal-free</span>
+                    <span> diet.</span>
+                </li>
+
+                <li class="p-3.5 rounded-xl border" style="background-color: #FCFBF8; border-color: var(--border-pastel);">
+                    <span>When a new </span>
+                    <span class="vocab-token" data-word="plant-based" data-ipa="/ˈplɑːnt.beɪst/" data-ua="рослинний / на рослинній основі">plant-based</span>
+                    <span> product scales up, its production cost can become </span>
+                    <select class="pastel-select" data-answer="cheaper">
+                        <option value="">---</option>
+                        <option value="cheaper">cheaper</option>
+                        <option value="more cheap">more cheap</option>
+                        <option value="cheapest">cheapest</option>
+                    </select>
+                    <span> than at the beginning.</span>
+                </li>
+
+                <li class="p-3.5 rounded-xl border" style="background-color: #FCFBF8; border-color: var(--border-pastel);">
+                    <span>Going </span>
+                    <span class="vocab-token" data-word="beyond" data-ipa="/bɪˈjɒnd/" data-ua="за межі">beyond</span>
+                    <span> old habits helps us look </span>
+                    <span class="vocab-token" data-word="further" data-ipa="/ˈfɜː.ðər/" data-ua="далі">further</span>
+                    <span> into the future and fight </span>
+                    <span class="vocab-token" data-word="climate change" data-ipa="/ˈklaɪ.mət ˌtʃeɪndʒ/" data-ua="зміна клімату">climate change</span>
+                    <span> more effectively.</span>
+                </li>
+            </ol>
+
+            <div class="mt-4 flex flex-wrap items-center gap-3">
+                <button type="button" class="btn-pastel-primary" onclick="checkGrammarContext()">Check Grammar</button>
+                <span id="ex2Score" class="font-semibold text-sm"></span>
+            </div>
+        </section>
+
+        <!-- EXERCISE 3: Vocabulary & Collocations in Action -->
+        <section class="pastel-card" aria-labelledby="ex3-heading">
+            <h2 id="ex3-heading" class="text-xl font-bold mb-2 flex items-center gap-2" style="color: var(--sage-dark);">
+                <span>🧩</span> 3. Vocabulary &amp; Collocations: Eco &amp; Business
+            </h2>
+            <p class="text-xs sm:text-sm mb-4" style="color: var(--text-muted);">
+                Підберіть правильне слово або словосполучення з уроку до кожного контексту.
+            </p>
+
+            <div id="ex3Collocations" class="space-y-3 text-sm sm:text-base">
+                <div class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background-color: #FCFBF8; border-color: var(--border-pastel);">
+                    <div>
+                        1. A well-planned
+                        <span class="vocab-token" data-word="advertising campaign" data-ipa="/ˈæd.və.taɪ.zɪŋ kæmˌpeɪn/" data-ua="рекламна кампанія">advertising campaign</span>
+                        helps an
+                        <span class="vocab-token" data-word="eco-friendly" data-ipa="/ˌiː.kəʊ ˈfrend.li/" data-ua="екологічний, дружній до довкілля">eco-friendly</span>
+                        brand reach a
+                        <select class="pastel-select" data-answer="bigger">
+                            <option value="">---</option>
+                            <option value="bigger">bigger</option>
+                            <option value="nicer">nicer</option>
+                            <option value="cheaper">cheaper</option>
+                        </select>
+                        audience.
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background-color: #FCFBF8; border-color: var(--border-pastel);">
+                    <div>
+                        2. Choosing plant meals
+                        <span class="vocab-token" data-word="instead of" data-ipa="/ɪnˈsted əv/" data-ua="замість">instead of</span>
+                        heavy meat dishes can
+                        <select class="pastel-select" data-answer="to reduce">
+                            <option value="">---</option>
+                            <option value="to reduce">to reduce</option>
+                            <option value="to associate">to associate</option>
+                            <option value="to care about">to care about</option>
+                        </select>
+                        <span class="vocab-token" data-word="greenhouse gases" data-ipa="/ˌɡriːn.haʊs ˈɡæs.ɪz/" data-ua="парникові гази">greenhouse gases</span>
+                        and
+                        <span class="vocab-token" data-word="carbs" data-ipa="/kɑːbz/" data-ua="вуглеводи">carbs</span>
+                        overload.
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background-color: #FCFBF8; border-color: var(--border-pastel);">
+                    <div>
+                        3. A familiar grill-style logo can
+                        <select class="pastel-select" data-answer="to appeal to">
+                            <option value="">---</option>
+                            <option value="to appeal to">to appeal to</option>
+                            <option value="to relate to">to relate to</option>
+                            <option value="aided">aided</option>
+                        </select>
+                        classic burger fans and help them
+                        <select class="pastel-select" data-answer="to associate">
+                            <option value="">---</option>
+                            <option value="to associate">to associate</option>
+                            <option value="to reduce">to reduce</option>
+                            <option value="aided">aided</option>
+                        </select>
+                        the product with great taste.
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background-color: #FCFBF8; border-color: var(--border-pastel);">
+                    <div>
+                        4. Early supporters and farmers
+                        <span class="vocab-token" data-word="aided" data-ipa="/ˈeɪ.dɪd/" data-ua="допомагали, підтримували">aided</span>
+                        the team because they genuinely
+                        <select class="pastel-select" data-answer="care about">
+                            <option value="">---</option>
+                            <option value="care about">care about</option>
+                            <option value="relate to">relate to</option>
+                            <option value="reduce">reduce</option>
+                        </select>
+                        the planet and can
+                        <select class="pastel-select" data-answer="relate to">
+                            <option value="">---</option>
+                            <option value="relate to">relate to</option>
+                            <option value="appeal to">appeal to</option>
+                            <option value="associate">associate</option>
+                        </select>
+                        the mission.
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center gap-3">
+                <button type="button" class="btn-pastel-primary" onclick="checkCollocations()">Check Collocations</button>
+                <span id="ex3Score" class="font-semibold text-sm"></span>
+            </div>
+        </section>
+
+        <!-- EXERCISE 4: Interactive Sentence Builder -->
+        <section class="pastel-card" aria-labelledby="ex4-heading">
+            <h2 id="ex4-heading" class="text-xl font-bold mb-2 flex items-center gap-2" style="color: var(--sage-dark);">
+                <span>🧱</span> 4. Sentence Builder: Arrange the Words
+            </h2>
+            <p class="text-xs sm:text-sm mb-4" style="color: var(--text-muted);">
+                Натискайте на слова у блоці нижче, щоб скласти правильне речення англійською. Натисніть на слово в полі відповіді, щоб прибрати його.
+            </p>
+
+            <!-- Sentence 1 -->
+            <div class="p-4 rounded-2xl border mb-4" style="background-color: #FCFBF8; border-color: var(--border-pastel);" data-sentence-id="s1" data-target="Plant-based burgers are healthier and more popular now.">
+                <p class="font-semibold text-sm mb-2" style="color: var(--sage-dark);">
+                    Sentence 1 <span class="font-normal text-xs" style="color: var(--text-muted);">(Рослинні бургери зараз корисніші та популярніші.)</span>
+                </p>
+                <div class="builder-slot mb-2.5" id="slot-s1" aria-label="Sentence 1 answer area"></div>
+                <div class="flex flex-wrap gap-2" id="bank-s1">
+                    <button type="button" class="tile-btn" onclick="addTile('s1', this, 'Plant-based')">Plant-based</button>
+                    <button type="button" class="tile-btn" onclick="addTile('s1', this, 'burgers')">burgers</button>
+                    <button type="button" class="tile-btn" onclick="addTile('s1', this, 'are')">are</button>
+                    <button type="button" class="tile-btn" onclick="addTile('s1', this, 'healthier')">healthier</button>
+                    <button type="button" class="tile-btn" onclick="addTile('s1', this, 'and')">and</button>
+                    <button type="button" class="tile-btn" onclick="addTile('s1', this, 'more popular')">more popular</button>
+                    <button type="button" class="tile-btn" onclick="addTile('s1', this, 'now.')">now.</button>
+                </div>
+                <button type="button" class="btn-pastel-secondary text-xs py-1 px-3 mt-2.5" onclick="clearBuilder('s1')">Clear</button>
+            </div>
+
+            <!-- Sentence 2 -->
+            <div class="p-4 rounded-2xl border mb-4" style="background-color: #FCFBF8; border-color: var(--border-pastel);" data-sentence-id="s2" data-target="Eco-friendly brands help reduce greenhouse gases and climate change.">
+                <p class="font-semibold text-sm mb-2" style="color: var(--sage-dark);">
+                    Sentence 2 <span class="font-normal text-xs" style="color: var(--text-muted);">(Екологічні бренди допомагають зменшувати парникові гази та зміну клімату.)</span>
+                </p>
+                <div class="builder-slot mb-2.5" id="slot-s2" aria-label="Sentence 2 answer area"></div>
+                <div class="flex flex-wrap gap-2" id="bank-s2">
+                    <button type="button" class="tile-btn" onclick="addTile('s2', this, 'Eco-friendly')">Eco-friendly</button>
+                    <button type="button" class="tile-btn" onclick="addTile('s2', this, 'brands')">brands</button>
+                    <button type="button" class="tile-btn" onclick="addTile('s2', this, 'help')">help</button>
+                    <button type="button" class="tile-btn" onclick="addTile('s2', this, 'reduce')">reduce</button>
+                    <button type="button" class="tile-btn" onclick="addTile('s2', this, 'greenhouse gases')">greenhouse gases</button>
+                    <button type="button" class="tile-btn" onclick="addTile('s2', this, 'and')">and</button>
+                    <button type="button" class="tile-btn" onclick="addTile('s2', this, 'climate change.')">climate change.</button>
+                </div>
+                <button type="button" class="btn-pastel-secondary text-xs py-1 px-3 mt-2.5" onclick="clearBuilder('s2')">Clear</button>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center gap-3">
+                <button type="button" class="btn-pastel-primary" onclick="checkSentenceBuilders()">Check Sentences</button>
+                <span id="ex4Score" class="font-semibold text-sm"></span>
+            </div>
+        </section>
+    </div>
+
+    <div id="toastMsg" class="toast-msg" role="status" aria-live="polite"></div>
+
+    <script>
+        const builderState = {
+            s1: [],
+            s2: []
+        };
+
+        /**
+         * Displays a subtle non-blocking toast message.
+         */
+        function showToast(text) {
+            const toast = document.getElementById('toastMsg');
+            if (!toast) return;
+            toast.textContent = text;
+            toast.style.display = 'block';
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.style.display = 'none';
+            }, 2500);
+        }
+
+        /**
+         * Pronounces English words or phrases via Web Speech API.
+         */
+        function speakEnglish(text) {
+            try {
+                if (!('speechSynthesis' in window)) {
+                    showToast('Аудіо не підтримується вашим браузером.');
+                    return;
+                }
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            } catch (err) {
+                showToast('Не вдалося відтворити вимову.');
+            }
+        }
+
+        /**
+         * Attaches interactive popovers (IPA transcription, Ukrainian translation,
+         * and audio button) to every .vocab-token element.
+         */
+        function initVocabTokens() {
+            const tokens = document.querySelectorAll('.vocab-token');
+            tokens.forEach((el) => {
+                const word = el.getAttribute('data-word') || '';
+                const ipa = el.getAttribute('data-ipa') || '';
+                const ua = el.getAttribute('data-ua') || '';
+
+                const popover = document.createElement('span');
+                popover.className = 'vocab-tooltip';
+
+                const ipaSpan = document.createElement('span');
+                ipaSpan.className = 'tooltip-ipa';
+                ipaSpan.textContent = ipa;
+
+                const uaSpan = document.createElement('span');
+                uaSpan.className = 'tooltip-ua';
+                uaSpan.textContent = ua;
+
+                const listenBtn = document.createElement('button');
+                listenBtn.type = 'button';
+                listenBtn.className = 'tooltip-listen';
+                listenBtn.textContent = '🔊 Listen';
+                listenBtn.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    speakEnglish(word);
+                });
+
+                popover.appendChild(ipaSpan);
+                popover.appendChild(uaSpan);
+                popover.appendChild(listenBtn);
+                el.appendChild(popover);
+
+                el.addEventListener('click', (event) => {
+                    if (event.target.closest('.tooltip-listen')) return;
+                    event.stopPropagation();
+                    const active = el.classList.contains('is-active');
+                    document.querySelectorAll('.vocab-token.is-active').forEach((other) => {
+                        other.classList.remove('is-active');
+                    });
+                    if (!active) {
+                        el.classList.add('is-active');
+                    }
+                });
+            });
+
+            document.addEventListener('click', (event) => {
+                if (!event.target.closest('.vocab-token')) {
+                    document.querySelectorAll('.vocab-token.is-active').forEach((el) => {
+                        el.classList.remove('is-active');
+                    });
+                }
+            });
+        }
+
+        /**
+         * Normalizes typed comparative or superlative forms.
+         * Strips optional leading 'the' for superlatives and normalizes whitespace.
+         */
+        function normalizeForm(raw, isSuperlative) {
+            let cleaned = (raw || '').trim().toLowerCase().replace(/\s+/g, ' ');
+            if (isSuperlative) {
+                cleaned = cleaned.replace(/^the\s+/, '');
+            }
+            return cleaned;
+        }
+
+        function matchesAccepted(userVal, acceptedPipeList, isSuperlative) {
+            const norm = normalizeForm(userVal, isSuperlative);
+            if (!norm) return false;
+            const variants = acceptedPipeList.split('|').map((v) => normalizeForm(v, isSuperlative));
+            return variants.includes(norm);
+        }
+
+        /**
+         * Checks Exercise 1 comparative and superlative adjective inputs.
+         */
+        function checkAdjectivesTable() {
+            try {
+                const rows = document.querySelectorAll('#ex1AdjTable tbody tr');
+                let correctCells = 0;
+                const totalCells = rows.length * 2;
+
+                rows.forEach((row) => {
+                    const compAccepted = row.getAttribute('data-comp') || '';
+                    const supAccepted = row.getAttribute('data-sup') || '';
+                    const compInput = row.querySelector('.comp-input');
+                    const supInput = row.querySelector('.sup-input');
+
+                    if (compInput) {
+                        compInput.classList.remove('is-correct', 'is-wrong');
+                        if (matchesAccepted(compInput.value, compAccepted, false)) {
+                            compInput.classList.add('is-correct');
+                            correctCells += 1;
+                        } else if (compInput.value.trim() !== '') {
+                            compInput.classList.add('is-wrong');
+                        }
+                    }
+
+                    if (supInput) {
+                        supInput.classList.remove('is-correct', 'is-wrong');
+                        if (matchesAccepted(supInput.value, supAccepted, true)) {
+                            supInput.classList.add('is-correct');
+                            correctCells += 1;
+                        } else if (supInput.value.trim() !== '') {
+                            supInput.classList.add('is-wrong');
+                        }
+                    }
+                });
+
+                const scoreEl = document.getElementById('ex1Score');
+                if (scoreEl) {
+                    const perfect = correctCells === totalCells;
+                    scoreEl.textContent = `Бали: ${correctCells} / ${totalCells}${perfect ? ' — Чудово!' : ''}`;
+                    scoreEl.style.color = perfect ? '#1B4332' : 'var(--text-muted)';
+                }
+            } catch (err) {
+                showToast('Помилка під час перевірки вправи 1.');
+            }
+        }
+
+        /**
+         * Fills in model comparative and superlative forms for Exercise 1.
+         */
+        function showAdjectivesAnswers() {
+            const rows = document.querySelectorAll('#ex1AdjTable tbody tr');
+            rows.forEach((row) => {
+                const compFirst = (row.getAttribute('data-comp') || '').split('|')[0];
+                const supFirst = (row.getAttribute('data-sup') || '').split('|')[0];
+                const compInput = row.querySelector('.comp-input');
+                const supInput = row.querySelector('.sup-input');
+
+                if (compInput) {
+                    compInput.value = compFirst;
+                    compInput.classList.remove('is-wrong');
+                    compInput.classList.add('is-correct');
+                }
+                if (supInput) {
+                    supInput.value = `the ${supFirst}`;
+                    supInput.classList.remove('is-wrong');
+                    supInput.classList.add('is-correct');
+                }
+            });
+
+            const scoreEl = document.getElementById('ex1Score');
+            if (scoreEl) {
+                scoreEl.textContent = 'Відповіді показано';
+                scoreEl.style.color = '#1B4332';
+            }
+        }
+
+        /**
+         * Validates select dropdowns inside any exercise container.
+         */
+        function evaluateSelectGroup(containerSelector, feedbackId) {
+            try {
+                const selects = document.querySelectorAll(`${containerSelector} .pastel-select`);
+                let correct = 0;
+
+                selects.forEach((sel) => {
+                    sel.classList.remove('is-correct', 'is-wrong');
+                    const expected = sel.getAttribute('data-answer');
+                    if (sel.value === expected) {
+                        sel.classList.add('is-correct');
+                        correct += 1;
+                    } else if (sel.value !== '') {
+                        sel.classList.add('is-wrong');
+                    }
+                });
+
+                const scoreEl = document.getElementById(feedbackId);
+                if (scoreEl) {
+                    const perfect = correct === selects.length;
+                    scoreEl.textContent = `Бали: ${correct} / ${selects.length}${perfect ? ' — Відмінно!' : ''}`;
+                    scoreEl.style.color = perfect ? '#1B4332' : 'var(--text-muted)';
+                }
+            } catch (err) {
+                showToast('Помилка під час перевірки відповідей.');
+            }
+        }
+
+        function checkGrammarContext() {
+            evaluateSelectGroup('#ex2GrammarList', 'ex2Score');
+        }
+
+        function checkCollocations() {
+            evaluateSelectGroup('#ex3Collocations', 'ex3Score');
+        }
+
+        /**
+         * Adds a word tile to the sentence builder slot.
+         */
+        function addTile(sentenceId, btnEl, wordText) {
+            if (!builderState[sentenceId]) builderState[sentenceId] = [];
+            const itemId = `tile-${sentenceId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+            btnEl.setAttribute('data-tile-id', itemId);
+            btnEl.disabled = true;
+
+            builderState[sentenceId].push({ id: itemId, text: wordText, sourceBtn: btnEl });
+            renderBuilderSlot(sentenceId);
+        }
+
+        /**
+         * Removes a placed word tile from the builder slot and re-enables its source button.
+         */
+        function removeTile(sentenceId, itemId) {
+            const list = builderState[sentenceId] || [];
+            const idx = list.findIndex((item) => item.id === itemId);
+            if (idx === -1) return;
+            const [removed] = list.splice(idx, 1);
+            if (removed && removed.sourceBtn) {
+                removed.sourceBtn.disabled = false;
+                removed.sourceBtn.removeAttribute('data-tile-id');
+            }
+            renderBuilderSlot(sentenceId);
+        }
+
+        function clearBuilder(sentenceId) {
+            const list = builderState[sentenceId] || [];
+            list.forEach((item) => {
+                if (item.sourceBtn) {
+                    item.sourceBtn.disabled = false;
+                    item.sourceBtn.removeAttribute('data-tile-id');
+                }
+            });
+            builderState[sentenceId] = [];
+            const slot = document.getElementById(`slot-${sentenceId}`);
+            if (slot) slot.classList.remove('is-correct', 'is-wrong');
+            renderBuilderSlot(sentenceId);
+        }
+
+        function renderBuilderSlot(sentenceId) {
+            const slot = document.getElementById(`slot-${sentenceId}`);
+            if (!slot) return;
+            slot.innerHTML = '';
+            const items = builderState[sentenceId] || [];
+            items.forEach((item) => {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'placed-chip';
+                chip.textContent = `${item.text} ×`;
+                chip.title = 'Натисніть, щоб прибрати';
+                chip.addEventListener('click', () => removeTile(sentenceId, item.id));
+                slot.appendChild(chip);
+            });
+        }
+
+        /**
+         * Checks Exercise 4 built sentences against target sentences.
+         */
+        function checkSentenceBuilders() {
+            try {
+                const blocks = document.querySelectorAll('[data-sentence-id]');
+                let correctCount = 0;
+
+                blocks.forEach((block) => {
+                    const id = block.getAttribute('data-sentence-id');
+                    const target = (block.getAttribute('data-target') || '').trim();
+                    const slot = document.getElementById(`slot-${id}`);
+                    if (!slot) return;
+
+                    slot.classList.remove('is-correct', 'is-wrong');
+                    const built = (builderState[id] || []).map((x) => x.text).join(' ').trim();
+
+                    if (built.length > 0) {
+                        if (built === target) {
+                            slot.classList.add('is-correct');
+                            correctCount += 1;
+                        } else {
+                            slot.classList.add('is-wrong');
+                        }
+                    }
+                });
+
+                const scoreEl = document.getElementById('ex4Score');
+                if (scoreEl) {
+                    const perfect = correctCount === blocks.length;
+                    scoreEl.textContent = `Бали: ${correctCount} / ${blocks.length}${perfect ? ' — Чудові речення!' : ''}`;
+                    scoreEl.style.color = perfect ? '#1B4332' : 'var(--text-muted)';
+                }
+            } catch (err) {
+                showToast('Помилка під час перевірки речень.');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initVocabTokens();
+        });
+    </script>
+</body>
+</html>
