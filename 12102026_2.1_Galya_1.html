@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive English Lesson: Beyond Meat</title>
+    <style>
+        :root {
+            --bg-main: #F7F5F0;
+            --bg-card: #FFFFFF;
+            --bg-accent: #EBF2EE;
+            --bg-tooltip: #2F3E46;
+            --primary: #52796F;
+            --primary-hover: #354F52;
+            --secondary: #84A98C;
+            --text-main: #2B2D42;
+            --text-muted: #5C677D;
+            --border-color: #D8E2DC;
+            --correct-bg: #D8F3DC;
+            --correct-border: #40916C;
+            --wrong-bg: #FFE5EC;
+            --wrong-border: #D90429;
+            --highlight-word: #E9EDC9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding: 20px;
+            background: var(--bg-card);
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border-color);
+        }
+
+        header h1 {
+            color: var(--primary-hover);
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            color: var(--primary-hover);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Video Container */
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 12px;
+            background: #EAE6DF;
+            border: 1px solid var(--border-color);
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .video-fallback {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: right;
+        }
+
+        .video-fallback a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .video-fallback a:hover {
+            text-decoration: underline;
+        }
+
+        /* Transcript Section */
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background-color: var(--bg-accent);
+            color: var(--primary-hover);
+            border: 1px solid var(--secondary);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .transcript-box {
+            display: none;
+            margin-top: 18px;
+            padding: 20px;
+            background-color: var(--bg-accent);
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+            font-size: 1.05rem;
+        }
+
+        .transcript-box.open {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .transcript-hint {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            font-style: italic;
+        }
+
+        .transcript-box p {
+            margin-bottom: 12px;
+        }
+
+        .transcript-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Interactive Vocabulary Words */
+        .vocab-word {
+            background-color: var(--highlight-word);
+            padding: 2px 6px;
+            border-radius: 6px;
+            border-bottom: 2px dashed var(--primary);
+            cursor: pointer;
+            position: relative;
+            font-weight: 500;
+            transition: background-color 0.2s;
+            display: inline-block;
+        }
+
+        .vocab-word:hover {
+            background-color: #DCE4B8;
+        }
+
+        .vocab-tooltip {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            bottom: 130%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--bg-tooltip);
+            color: #FFFFFF;
+            padding: 10px 14px;
+            border-radius: 10px;
+            width: max-content;
+            max-width: 240px;
+            z-index: 100;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+            transition: opacity 0.2s, visibility 0.2s;
+            text-align: center;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .vocab-tooltip::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -6px;
+            border-width: 6px;
+            border-style: solid;
+            border-color: var(--bg-tooltip) transparent transparent transparent;
+        }
+
+        .vocab-word:hover .vocab-tooltip,
+        .vocab-word.active .vocab-tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .tooltip-ipa {
+            color: #A3B18A;
+            font-family: 'Lucida Sans Unicode', 'Arial Unicode MS', sans-serif;
+            font-size: 0.85rem;
+            display: block;
+        }
+
+        .tooltip-ua {
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: block;
+            margin: 3px 0;
+        }
+
+        .tooltip-audio-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-top: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tooltip-audio-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Exercises Styles */
+        .question-block {
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .question-block:last-of-type {
+            border-bottom: none;
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #FAFAFA;
+        }
+
+        .option-label:hover {
+            background: var(--bg-accent);
+        }
+
+        .option-label.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+        }
+
+        .option-label.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+        }
+
+        /* Exercise 2: Fill in the gaps */
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: var(--bg-accent);
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        .word-chip {
+            background: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary-hover);
+        }
+
+        .gap-list {
+            list-style-position: inside;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .gap-select {
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--secondary);
+            background-color: #FAFAFA;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            cursor: pointer;
+            outline: none;
+        }
+
+        .gap-select.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+        }
+
+        .gap-select.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+        }
+
+        /* Exercise 3: Matching */
+        .match-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .match-row {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 12px;
+            align-items: center;
+            background: #FAFAFA;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .match-term {
+            font-weight: 600;
+            color: var(--primary-hover);
+        }
+
+        .feedback-msg {
+            margin-top: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .match-row {
+                grid-template-columns: 1fr;
+            }
+            .vocab-tooltip {
+                left: 0;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🌱 Video Lesson: Beyond Meat</h1>
+        <p>Watch the video, explore the interactive transcript, and complete the exercises below.</p>
+    </header>
+
+    <!-- VIDEO SECTION -->
+    <section class="card">
+        <h2 class="card-title">🎬 Step 1: Watch the Video</h2>
+        <div class="video-wrapper">
+            <iframe 
+                src="https://drive.google.com/file/d/1P5urVzBDWC4dL8aery2pR5jVXmsgFLrq/preview" 
+                allow="autoplay; fullscreen" 
+                allowfullscreen>
+            </iframe>
+        </div>
+        <div class="video-fallback">
+            If the video doesn't load, <a href="https://drive.google.com/file/d/1P5urVzBDWC4dL8aery2pR5jVXmsgFLrq/view?usp=sharing" target="_blank">open it directly on Google Drive ↗</a>
+        </div>
+    </section>
+
+    <!-- TRANSCRIPT SECTION -->
+    <section class="card">
+        <h2 class="card-title">📖 Step 2: Interactive Transcript</h2>
+        <button class="btn btn-outline" id="toggleTranscriptBtn" onclick="toggleTranscript()">
+            👁️ Show Transcript
+        </button>
+
+        <div class="transcript-box" id="transcriptBox">
+            <div class="transcript-hint">
+                💡 Hover over (or tap) the highlighted words to see the Ukrainian translation, phonetic transcription, and listen to the pronunciation.
+            </div>
+            
+            <p>
+                What if we took this cow off the table and just made friends with her?
+            </p>
+            <p>
+                What if this guy grew more plants and we got 
+                <span class="vocab-word" data-word="protein" data-ipa="/ˈprəʊ.tiːn/" data-ua="білок, протеїн">protein</span> 
+                from his beans, 
+                <span class="vocab-word" data-word="brown rice" data-ipa="/ˌbraʊn ˈraɪs/" data-ua="коричневий (необроблений) рис">brown rice</span>, 
+                and 
+                <span class="vocab-word" data-word="peas" data-ipa="/piːz/" data-ua="горох">peas</span> 
+                <span class="vocab-word" data-word="instead of" data-ipa="/ɪnˈsted əv/" data-ua="замість">instead of</span> 
+                meat and made a great burger?
+            </p>
+            <p>
+                What if burgers got 
+                <span class="vocab-word" data-word="healthier" data-ipa="/ˈhel.θi.ər/" data-ua="кориснішими для здоров'я">healthier</span> 
+                and the food we love had no 
+                <span class="vocab-word" data-word="cholesterol" data-ipa="/kəˈles.tər.ɒl/" data-ua="холестерин">cholesterol</span>?
+            </p>
+            <p>
+                What if we put it in our 
+                <span class="vocab-word" data-word="carbs" data-ipa="/kɑːbz/" data-ua="вуглеводи (хліб, булочки)">carbs</span>, 
+                on our menus, on our grills?
+            </p>
+            <p>
+                What if your grandpa 
+                <span class="vocab-word" data-word="aided" data-ipa="/ˈeɪ.dɪd/" data-ua="допомагав, підтримував">aided</span> 
+                and your whole team and his whole team?
+            </p>
+            <p>
+                What if it didn't even stop there and we use less land and energy, put less 
+                <span class="vocab-word" data-word="greenhouse gases" data-ipa="/ˌɡriːn.haʊs ˈɡæs.ɪz/" data-ua="парникові гази">greenhouse gases</span> 
+                into the air?
+            </p>
+            <p>
+                What if it was already happening?
+            </p>
+            <p>
+                What if just taking the animal out of the meat made us and our planet healthier?
+            </p>
+            <p>
+                What if we all go 
+                <span class="vocab-word" data-word="beyond" data-ipa="/bɪˈjɒnd/" data-ua="за межі (чогось), далі">beyond</span> 
+                you?
+            </p>
+        </div>
+    </section>
+
+    <!-- EXERCISE 1: YOUR ORIGINAL EXERCISE -->
+    <section class="card">
+        <h2 class="card-title">✏️ Exercise 1: According to the video</h2>
+        <form id="ex1Form">
+            <!-- Q1 -->
+            <div class="question-block" data-q="q1">
+                <div class="question-text">1. 'Beyond meat' is a company-producer of meat</div>
+                <label class="option-label">
+                    <input type="radio" name="q1" value="true"> True
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q1" value="false"> False
+                </label>
+            </div>
+
+            <!-- Q2 -->
+            <div class="question-block" data-q="q2">
+                <div class="question-text">2. 'Beyond meat' is an eco-friendly company</div>
+                <label class="option-label">
+                    <input type="radio" name="q2" value="true"> True
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q2" value="false"> False
+                </label>
+            </div>
+
+            <!-- Q3 -->
+            <div class="question-block" data-q="q3">
+                <div class="question-text">3. The company makes meat of beans, brown rice, peas and other plants</div>
+                <label class="option-label">
+                    <input type="radio" name="q3" value="true"> True
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q3" value="false"> False
+                </label>
+            </div>
+
+            <!-- Q4 (Multiple Choice Checkboxes) -->
+            <div class="question-block" data-q="q4">
+                <div class="question-text">4. What are the reasons to replace meat with plants? <em>(Choose all that apply)</em></div>
+                <label class="option-label">
+                    <input type="checkbox" name="q4" value="healthy"> It's healthy
+                </label>
+                <label class="option-label">
+                    <input type="checkbox" name="q4" value="cheap"> It's cheap
+                </label>
+                <label class="option-label">
+                    <input type="checkbox" name="q4" value="eco"> It's eco-friendly
+                </label>
+            </div>
+
+            <button type="button" class="btn" onclick="checkEx1()">Check Answers</button>
+            <div class="feedback-msg" id="ex1Feedback"></div>
+        </form>
+    </section>
+
+    <!-- EXERCISE 2: FILL IN THE GAPS -->
+    <section class="card">
+        <h2 class="card-title">🧩 Exercise 2: Complete the Sentences</h2>
+        <p style="margin-bottom: 12px; color: var(--text-muted); font-size: 0.95rem;">
+            Choose the right words from the video to complete the sentences:
+        </p>
+        <div class="word-bank">
+            <span class="word-chip">cholesterol</span>
+            <span class="word-chip">greenhouse gases</span>
+            <span class="word-chip">protein</span>
+            <span class="word-chip">instead of</span>
+            <span class="word-chip">planet</span>
+        </div>
+
+        <ol class="gap-list" id="ex2List">
+            <li>
+                We can get enough 
+                <select class="gap-select" data-answer="protein">
+                    <option value="">---</option>
+                    <option value="cholesterol">cholesterol</option>
+                    <option value="greenhouse gases">greenhouse gases</option>
+                    <option value="protein">protein</option>
+                    <option value="instead of">instead of</option>
+                    <option value="planet">planet</option>
+                </select> 
+                from beans, brown rice, and peas.
+            </li>
+            <li>
+                People can eat plant-based burgers 
+                <select class="gap-select" data-answer="instead of">
+                    <option value="">---</option>
+                    <option value="cholesterol">cholesterol</option>
+                    <option value="greenhouse gases">greenhouse gases</option>
+                    <option value="protein">protein</option>
+                    <option value="instead of">instead of</option>
+                    <option value="planet">planet</option>
+                </select> 
+                traditional meat.
+            </li>
+            <li>
+                The food we love becomes healthier when it has no 
+                <select class="gap-select" data-answer="cholesterol">
+                    <option value="">---</option>
+                    <option value="cholesterol">cholesterol</option>
+                    <option value="greenhouse gases">greenhouse gases</option>
+                    <option value="protein">protein</option>
+                    <option value="instead of">instead of</option>
+                    <option value="planet">planet</option>
+                </select>.
+            </li>
+            <li>
+                Producing plant-based food puts fewer 
+                <select class="gap-select" data-answer="greenhouse gases">
+                    <option value="">---</option>
+                    <option value="cholesterol">cholesterol</option>
+                    <option value="greenhouse gases">greenhouse gases</option>
+                    <option value="protein">protein</option>
+                    <option value="instead of">instead of</option>
+                    <option value="planet">planet</option>
+                </select> 
+                into the air.
+            </li>
+            <li>
+                Taking the animal out of the meat makes us and our 
+                <select class="gap-select" data-answer="planet">
+                    <option value="">---</option>
+                    <option value="cholesterol">cholesterol</option>
+                    <option value="greenhouse gases">greenhouse gases</option>
+                    <option value="protein">protein</option>
+                    <option value="instead of">instead of</option>
+                    <option value="planet">planet</option>
+                </select> 
+                healthier.
+            </li>
+        </ol>
+
+        <div style="margin-top: 18px;">
+            <button type="button" class="btn" onclick="checkEx2()">Check Answers</button>
+            <div class="feedback-msg" id="ex2Feedback"></div>
+        </div>
+    </section>
+
+    <!-- EXERCISE 3: VOCABULARY MATCHING -->
+    <section class="card">
+        <h2 class="card-title">🔗 Exercise 3: Match Words with Their Meanings</h2>
+        <div class="match-grid" id="ex3Grid">
+            <div class="match-row">
+                <div class="match-term">1. Carbs</div>
+                <select class="gap-select" data-answer="b">
+                    <option value="">Select definition...</option>
+                    <option value="a">Further than; going past a limit</option>
+                    <option value="b">Foods like bread, pasta, or burger buns that give energy</option>
+                    <option value="c">Gases in the atmosphere that trap heat</option>
+                    <option value="d">Helped or supported someone</option>
+                </select>
+            </div>
+            <div class="match-row">
+                <div class="match-term">2. Aided</div>
+                <select class="gap-select" data-answer="d">
+                    <option value="">Select definition...</option>
+                    <option value="a">Further than; going past a limit</option>
+                    <option value="b">Foods like bread, pasta, or burger buns that give energy</option>
+                    <option value="c">Gases in the atmosphere that trap heat</option>
+                    <option value="d">Helped or supported someone</option>
+                </select>
+            </div>
+            <div class="match-row">
+                <div class="match-term">3. Beyond</div>
+                <select class="gap-select" data-answer="a">
+                    <option value="">Select definition...</option>
+                    <option value="a">Further than; going past a limit</option>
+                    <option value="b">Foods like bread, pasta, or burger buns that give energy</option>
+                    <option value="c">Gases in the atmosphere that trap heat</option>
+                    <option value="d">Helped or supported someone</option>
+                </select>
+            </div>
+            <div class="match-row">
+                <div class="match-term">4. Greenhouse gases</div>
+                <select class="gap-select" data-answer="c">
+                    <option value="">Select definition...</option>
+                    <option value="a">Further than; going past a limit</option>
+                    <option value="b">Foods like bread, pasta, or burger buns that give energy</option>
+                    <option value="c">Gases in the atmosphere that trap heat</option>
+                    <option value="d">Helped or supported someone</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="margin-top: 18px;">
+            <button type="button" class="btn" onclick="checkEx3()">Check Answers</button>
+            <div class="feedback-msg" id="ex3Feedback"></div>
+        </div>
+    </section>
+</div>
+
+<script>
+    // Toggle Transcript Visibility
+    function toggleTranscript() {
+        const box = document.getElementById('transcriptBox');
+        const btn = document.getElementById('toggleTranscriptBtn');
+        box.classList.toggle('open');
+        if (box.classList.contains('open')) {
+            btn.innerHTML = '🙈 Hide Transcript';
+        } else {
+            btn.innerHTML = '👁️ Show Transcript';
+        }
+    }
+
+    // Build Interactive Tooltips for Vocabulary Words
+    document.querySelectorAll('.vocab-word').forEach(wordEl => {
+        const word = wordEl.getAttribute('data-word');
+        const ipa = wordEl.getAttribute('data-ipa');
+        const ua = wordEl.getAttribute('data-ua');
+
+        const tooltip = document.createElement('span');
+        tooltip.className = 'vocab-tooltip';
+        tooltip.innerHTML = `
+            <span class="tooltip-ipa">${ipa}</span>
+            <span class="tooltip-ua">${ua}</span>
+            <button type="button" class="tooltip-audio-btn" onclick="speakWord(event, '${word}')">
+                🔊 Listen
+            </button>
+        `;
+        wordEl.appendChild(tooltip);
+
+        // Support mobile tap to toggle tooltip
+        wordEl.addEventListener('click', (e) => {
+            if (e.target.classList.contains('tooltip-audio-btn')) return;
+            document.querySelectorAll('.vocab-word').forEach(el => {
+                if (el !== wordEl) el.classList.remove('active');
+            });
+            wordEl.classList.toggle('active');
+        });
+    });
+
+    // Close tooltips when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.vocab-word')) {
+            document.querySelectorAll('.vocab-word').forEach(el => el.classList.remove('active'));
+        }
+    });
+
+    // Text-to-Speech Pronunciation
+    function speakWord(event, text) {
+        event.stopPropagation();
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        } else {
+            alert('Sorry, your browser does not support text-to-speech.');
+        }
+    }
+
+    // Exercise 1 Verification
+    function checkEx1() {
+        const answers = {
+            q1: 'false',
+            q2: 'true',
+            q3: 'true'
+        };
+        let score = 0;
+        const total = 4;
+
+        // Check radio questions (1-3)
+        ['q1', 'q2', 'q3'].forEach(qName => {
+            const block = document.querySelector(`.question-block[data-q="${qName}"]`);
+            const labels = block.querySelectorAll('.option-label');
+            labels.forEach(l => l.classList.remove('correct', 'wrong'));
+
+            const selected = block.querySelector(`input[name="${qName}"]:checked`);
+            if (selected) {
+                const parentLabel = selected.closest('.option-label');
+                if (selected.value === answers[qName]) {
+                    parentLabel.classList.add('correct');
+                    score++;
+                } else {
+                    parentLabel.classList.add('wrong');
+                }
+            }
+        });
+
+        // Check checkbox question (4)
+        const q4Block = document.querySelector('.question-block[data-q="q4"]');
+        const q4Labels = q4Block.querySelectorAll('.option-label');
+        q4Labels.forEach(l => l.classList.remove('correct', 'wrong'));
+
+        const checkedBoxes = Array.from(q4Block.querySelectorAll('input[name="q4"]:checked')).map(cb => cb.value);
+        const isQ4Correct = checkedBoxes.length === 2 && checkedBoxes.includes('healthy') && checkedBoxes.includes('eco');
+
+        q4Block.querySelectorAll('input[name="q4"]').forEach(cb => {
+            if (cb.checked) {
+                const lbl = cb.closest('.option-label');
+                if (cb.value === 'healthy' || cb.value === 'eco') {
+                    lbl.classList.add('correct');
+                } else {
+                    lbl.classList.add('wrong');
+                }
+            }
+        });
+
+        if (isQ4Correct) score++;
+
+        const feedback = document.getElementById('ex1Feedback');
+        feedback.textContent = `Score: ${score} / ${total} ${score === total ? '🎉 Great job!' : '— Check the highlighted answers and try again.'}`;
+        feedback.style.color = score === total ? '#2D6A4F' : '#5C677D';
+    }
+
+    // Exercise 2 Verification
+    function checkEx2() {
+        const selects = document.querySelectorAll('#ex2List .gap-select');
+        let score = 0;
+
+        selects.forEach(sel => {
+            sel.classList.remove('correct', 'wrong');
+            if (sel.value === sel.getAttribute('data-answer')) {
+                sel.classList.add('correct');
+                score++;
+            } else if (sel.value !== '') {
+                sel.classList.add('wrong');
+            }
+        });
+
+        const feedback = document.getElementById('ex2Feedback');
+        feedback.textContent = `Score: ${score} / ${selects.length} ${score === selects.length ? '🎉 Well done!' : ''}`;
+        feedback.style.color = score === selects.length ? '#2D6A4F' : '#5C677D';
+    }
+
+    // Exercise 3 Verification
+    function checkEx3() {
+        const selects = document.querySelectorAll('#ex3Grid .gap-select');
+        let score = 0;
+
+        selects.forEach(sel => {
+            sel.classList.remove('correct', 'wrong');
+            if (sel.value === sel.getAttribute('data-answer')) {
+                sel.classList.add('correct');
+                score++;
+            } else if (sel.value !== '') {
+                sel.classList.add('wrong');
+            }
+        });
+
+        const feedback = document.getElementById('ex3Feedback');
+        feedback.textContent = `Score: ${score} / ${selects.length} ${score === selects.length ? '🎉 Excellent!' : ''}`;
+        feedback.style.color = score === selects.length ? '#2D6A4F' : '#5C677D';
+    }
+</script>
+
+</body>
+</html>
