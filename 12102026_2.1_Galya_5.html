@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beyond Meat: Listening & Vocabulary Lesson</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Calm pastel theme design tokens: cream/ivory, sage green, soft lavender & blush */
+        :root {
+            --bg-ivory: #FAF8F3;
+            --bg-cream: #F3EFE6;
+            --bg-card: #FFFFFF;
+            --bg-sage: #EAF2EC;
+            --bg-lavender: #F1EEF8;
+            --bg-blush: #FBE9EE;
+            --bg-word: #E6EFE4;
+            --bg-popover: #2B3A42;
+            --sage-deep: #3E6057;
+            --sage-mid: #5C8378;
+            --sage-soft: #96B8A8;
+            --lavender-deep: #5A4E7C;
+            --text-primary: #272B38;
+            --text-secondary: #5A6375;
+            --border-calm: #DCE5DF;
+            --ok-bg: #DCF2E2;
+            --ok-border: #48956B;
+            --err-bg: #FCE3EA;
+            --err-border: #D6456B;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--bg-ivory);
+            color: var(--text-primary);
+            line-height: 1.65;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .lesson-shell {
+            max-width: 880px;
+            margin: 0 auto;
+        }
+
+        .calm-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-calm);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 24px rgba(62, 96, 87, 0.04);
+        }
+
+        .badge-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
+            background-color: var(--bg-lavender);
+            color: var(--lavender-deep);
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: 1px solid #DCD5EE;
+            flex-shrink: 0;
+        }
+
+        .btn-primary-calm {
+            background-color: var(--sage-mid);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary-calm:hover {
+            background-color: var(--sage-deep);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary-calm {
+            background-color: var(--bg-sage);
+            color: var(--sage-deep);
+            border: 1px solid var(--sage-soft);
+            border-radius: 12px;
+            padding: 9px 16px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-secondary-calm:hover {
+            background-color: var(--sage-soft);
+            color: #FFFFFF;
+        }
+
+        .speed-pill {
+            padding: 5px 11px;
+            border-radius: 999px;
+            border: 1px solid var(--border-calm);
+            background-color: var(--bg-cream);
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .speed-pill.is-selected {
+            background-color: var(--bg-lavender);
+            color: var(--lavender-deep);
+            border-color: #C4B9E3;
+        }
+
+        /* Progress track for Web Speech listening player */
+        .audio-progress-track {
+            width: 100%;
+            height: 8px;
+            background-color: #E2E8E4;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .audio-progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--sage-mid), #8776B5);
+            transition: width 0.25s linear;
+        }
+
+        /* Collapsible Transcript */
+        .transcript-drawer {
+            display: none;
+            margin-top: 16px;
+            padding: 20px;
+            background-color: var(--bg-sage);
+            border-left: 4px solid var(--sage-mid);
+            border-radius: 16px;
+        }
+
+        .transcript-drawer.is-open {
+            display: block;
+            animation: softAppear 0.25s ease;
+        }
+
+        /* Interactive Vocabulary Words & Popovers */
+        .vocab-term {
+            background-color: var(--bg-word);
+            color: var(--sage-deep);
+            font-weight: 600;
+            padding: 1px 6px;
+            border-radius: 8px;
+            border-bottom: 2px dashed var(--sage-mid);
+            position: relative;
+            cursor: pointer;
+            display: inline-block;
+            transition: background-color 0.2s ease;
+        }
+
+        .vocab-term:hover,
+        .vocab-term.is-open {
+            background-color: #D4E4D0;
+        }
+
+        .term-popover {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            bottom: 138%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--bg-popover);
+            color: #FFFFFF;
+            padding: 10px 14px;
+            border-radius: 12px;
+            min-width: 190px;
+            max-width: 260px;
+            z-index: 60;
+            text-align: center;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+            pointer-events: none;
+            font-weight: 400;
+            line-height: 1.4;
+        }
+
+        .term-popover::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -6px;
+            border-width: 6px;
+            border-style: solid;
+            border-color: var(--bg-popover) transparent transparent transparent;
+        }
+
+        .vocab-term:hover .term-popover,
+        .vocab-term.is-open .term-popover {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .popover-ipa {
+            display: block;
+            color: #B9D4C8;
+            font-size: 0.84rem;
+            margin-bottom: 3px;
+        }
+
+        .popover-ua {
+            display: block;
+            font-size: 0.93rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .popover-speak-btn {
+            background-color: rgba(255, 255, 255, 0.16);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 8px;
+            padding: 3px 10px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .popover-speak-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Gap-fill inputs & selects */
+        .gap-box {
+            background-color: #FCFBF8;
+            border: 1.5px solid var(--ok-border);
+            border-radius: 16px;
+            padding: 20px;
+            font-size: 1.02rem;
+        }
+
+        .gap-input {
+            display: inline-block;
+            width: 145px;
+            max-width: 100%;
+            padding: 4px 10px;
+            margin: 0 3px;
+            border: 1.5px solid var(--sage-soft);
+            border-radius: 9px;
+            background-color: #FFFFFF;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .gap-input:focus {
+            border-color: var(--sage-deep);
+        }
+
+        .gap-input.is-correct {
+            background-color: var(--ok-bg);
+            border-color: var(--ok-border);
+            color: #1E4D36;
+        }
+
+        .gap-input.is-wrong {
+            background-color: var(--err-bg);
+            border-color: var(--err-border);
+            color: #841838;
+        }
+
+        .calm-select {
+            background-color: #FFFFFF;
+            border: 1.5px solid var(--sage-soft);
+            border-radius: 10px;
+            padding: 7px 12px;
+            font-size: 0.93rem;
+            color: var(--text-primary);
+            font-weight: 500;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .calm-select.is-correct {
+            background-color: var(--ok-bg);
+            border-color: var(--ok-border);
+            color: #1E4D36;
+        }
+
+        .calm-select.is-wrong {
+            background-color: var(--err-bg);
+            border-color: var(--err-border);
+            color: #841838;
+        }
+
+        .phrase-chip {
+            background-color: var(--bg-lavender);
+            color: var(--lavender-deep);
+            border: 1px solid #D9D1EE;
+            border-radius: 999px;
+            padding: 5px 13px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .hint-drawer {
+            display: none;
+            margin-top: 12px;
+            padding: 12px 16px;
+            background-color: var(--bg-lavender);
+            border-radius: 12px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .hint-drawer.is-open {
+            display: block;
+            animation: softAppear 0.2s ease;
+        }
+
+        .toast-banner {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--bg-popover);
+            color: #FFFFFF;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+            z-index: 100;
+            display: none;
+        }
+
+        @keyframes softAppear {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            .calm-card {
+                padding: 16px;
+                border-radius: 16px;
+            }
+            .term-popover {
+                left: 0;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="lesson-shell">
+        <!-- Lesson Header -->
+        <header class="calm-card text-center">
+            <h1 class="text-2xl sm:text-3xl font-bold mb-2" style="color: var(--sage-deep);">
+                🎧 Beyond Meat: Listening & Vocabulary
+            </h1>
+            <p class="text-sm sm:text-base" style="color: var(--text-secondary);">
+                Listen to the audio, open the transcript to explore unfamiliar words with Ukrainian translations and pronunciation, and complete the exercises below.
+            </p>
+        </header>
+
+        <!-- SECTION 1: Listening & Collapsible Transcript -->
+        <section class="calm-card" aria-labelledby="listening-heading">
+            <h2 id="listening-heading" class="text-xl font-bold mb-4 flex items-center gap-2.5" style="color: var(--sage-deep);">
+                <span class="badge-num">1</span>
+                <span>Beyond Meat' advertising campaign. Let's listen!</span>
+            </h2>
+
+            <!-- Built-in Web Speech Audio Player -->
+            <div class="p-4 rounded-2xl border mb-4" style="background-color: var(--bg-cream); border-color: var(--border-calm);">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="playAudioBtn" class="btn-primary-calm" onclick="toggleAudioPlayback()">
+                            ▶ Play
+                        </button>
+                        <button type="button" id="stopAudioBtn" class="btn-secondary-calm" onclick="stopAudioPlayback()">
+                            ⏹ Stop
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5" role="group" aria-label="Playback speed">
+                        <span class="text-xs font-semibold mr-1" style="color: var(--text-secondary);">Speed:</span>
+                        <button type="button" class="speed-pill" data-rate="0.85" onclick="setPlaybackSpeed(0.85, this)">0.85x</button>
+                        <button type="button" class="speed-pill is-selected" data-rate="1" onclick="setPlaybackSpeed(1, this)">1x</button>
+                        <button type="button" class="speed-pill" data-rate="1.15" onclick="setPlaybackSpeed(1.15, this)">1.15x</button>
+                    </div>
+                </div>
+
+                <div class="audio-progress-track mb-2" aria-hidden="true">
+                    <div id="audioProgressFill" class="audio-progress-fill"></div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between text-xs gap-2" style="color: var(--text-secondary);">
+                    <span id="audioStatusText">Ready to listen (English speech synthesis)</span>
+                    <button type="button" class="underline font-semibold" style="color: var(--lavender-deep);" onclick="toggleExternalAudioNote()">
+                        Optional external audio link note
+                    </button>
+                </div>
+
+                <!-- Optional teacher slot note for an external audio URL -->
+                <div id="externalAudioNote" class="hint-drawer">
+                    <strong>Teacher note:</strong> If you have a custom MP3/Google Drive audio link, you can replace <code>speakFullTranscript()</code> in the script with an <code>&lt;audio controls src="YOUR_LINK"&gt;&lt;/audio&gt;</code> element.
+                </div>
+            </div>
+
+            <!-- Collapsible Transcript Toggle -->
+            <button
+                type="button"
+                id="transcriptToggleBtn"
+                class="btn-secondary-calm"
+                aria-expanded="false"
+                aria-controls="transcriptDrawer"
+                onclick="toggleTranscriptDrawer()">
+                👁️ Transcript
+            </button>
+
+            <!-- Exact Transcript with Highlighted Vocabulary -->
+            <div id="transcriptDrawer" class="transcript-drawer">
+                <p class="text-xs sm:text-sm mb-4 italic" style="color: var(--text-secondary);">
+                    Hover over (desktop) or tap (mobile) any highlighted word or phrase to see its IPA transcription, Ukrainian translation (переклад українською), and listen to its pronunciation.
+                </p>
+
+                <p class="mb-3">
+                    Beyond Meat's advertising campaign and the message behind its products is one that every person can
+                    <span class="vocab-term" data-word="relate to" data-ipa="/rɪˈleɪt tuː/" data-ua="відгукуватися, знаходити спільне">relate to</span>
+                    and
+                    <span class="vocab-term" data-word="care about" data-ipa="/keər əˈbaʊt/" data-ua="піклуватися про, переживати за">care about</span>.
+                    They want to help
+                    <span class="vocab-term" data-word="reduce" data-ipa="/rɪˈdjuːs/" data-ua="зменшувати, скорочувати">reduce</span>
+                    <span class="vocab-term" data-word="climate change" data-ipa="/ˈklaɪ.mət ˌtʃeɪndʒ/" data-ua="зміна клімату">climate change</span>,
+                    provide
+                    <span class="vocab-term" data-word="healthy living" data-ipa="/ˈhel.θi ˈlɪv.ɪŋ/" data-ua="здоровий спосіб життя">healthy living</span>
+                    and eating for customers, and not use animals while in the process of doing this. Beyond Meat's message sounds like an
+                    <span class="vocab-term" data-word="honest" data-ipa="/ˈɒn.ɪst/" data-ua="чесний, щирий">honest</span>
+                    one, where the goal is to help not only the
+                    <span class="vocab-term" data-word="community" data-ipa="/kəˈmjuː.nə.ti/" data-ua="спільнота, громада">community</span>
+                    but the Earth.
+                </p>
+
+                <p class="mb-0">
+                    This message
+                    <span class="vocab-term" data-word="instils" data-ipa="/ɪnˈstɪlz/" data-ua="вселяє, прищеплює">instils</span>
+                    in the mind of
+                    <span class="vocab-term" data-word="consumers" data-ipa="/kənˈsjuː.məz/" data-ua="споживачі">consumers</span>
+                    that they are not a
+                    <span class="vocab-term" data-word="money-hungry" data-ipa="/ˈmʌn.i ˌhʌŋ.ɡri/" data-ua="жадібний до грошей">money-hungry</span>
+                    company that cares only about the
+                    <span class="vocab-term" data-word="profit margins" data-ipa="/ˈprɒf.ɪt ˌmɑː.dʒɪnz/" data-ua="маржа прибутку, норма прибутку">profit margins</span>,
+                    even if it means making costs lower by adding
+                    <span class="vocab-term" data-word="chemicals" data-ipa="/ˈkem.ɪ.kəlz/" data-ua="хімікати, хімічні речовини">chemicals</span>
+                    to food or using more
+                    <span class="vocab-term" data-word="harmful" data-ipa="/ˈhɑːm.fəl/" data-ua="шкідливий">harmful</span>
+                    <span class="vocab-term" data-word="means of production" data-ipa="/miːnz əv prəˈdʌk.ʃən/" data-ua="засоби виробництва">means of production</span>
+                    that
+                    <span class="vocab-term" data-word="potentially" data-ipa="/pəˈten.ʃəl.i/" data-ua="потенційно, ймовірно">potentially</span>
+                    could
+                    <span class="vocab-term" data-word="spread" data-ipa="/spred/" data-ua="поширювати, розповсюджувати">spread</span>
+                    <span class="vocab-term" data-word="toxic waste" data-ipa="/ˈtɒk.sɪk weɪst/" data-ua="токсичні відходи">toxic waste</span>
+                    into the air. Beyond Meat sends out a friendlier message to consumers—they care about you, your health, the
+                    <span class="vocab-term" data-word="environment" data-ipa="/ɪnˈvaɪ.rən.mənt/" data-ua="довкілля, навколишнє середовище">environment</span>,
+                    and the animals that live in it.
+                </p>
+            </div>
+        </section>
+
+        <!-- EXERCISE 2: Put in the correct words to complete the text -->
+        <section class="calm-card" aria-labelledby="ex2-heading">
+            <h2 id="ex2-heading" class="text-xl font-bold mb-3 flex items-center gap-2.5" style="color: var(--sage-deep);">
+                <span class="badge-num">2</span>
+                <span>Put in the correct words to complete the text</span>
+            </h2>
+
+            <div class="mb-3 flex flex-wrap items-center gap-2">
+                <button type="button" class="btn-secondary-calm" onclick="toggleWordBankHint()">
+                    💡 Word Bank Hint
+                </button>
+            </div>
+
+            <div id="wordBankHint" class="hint-drawer mb-4">
+                <strong>Word bank:</strong> <code>reduce</code>, <code>honest</code>, <code>money</code> (before <em>-hungry</em>), <code>harmful</code>, <code>care</code>
+            </div>
+
+            <div id="ex2GapContainer" class="gap-box space-y-4">
+                <p class="m-0">
+                    Beyond Meat's advertising campaign and the message behind its products is one that every person can relate to and care about. They want to help
+                    <input type="text" class="gap-input" data-answer="reduce" aria-label="Blank 1" placeholder="word">
+                    climate change, provide healthy living and eating for customers, and not use animals while in the process of doing this. Beyond Meat's message sounds like an
+                    <input type="text" class="gap-input" data-answer="honest" aria-label="Blank 2" placeholder="word">
+                    one, where the goal is to help not only the community but the Earth.
+                </p>
+
+                <p class="m-0">
+                    This message instils in the mind of consumers that they are not a
+                    <input type="text" class="gap-input" data-answer="money" aria-label="Blank 3" placeholder="word">-hungry
+                    company that cares only about the profit margins, even if it means making costs lower by adding chemicals to food or using more
+                    <input type="text" class="gap-input" data-answer="harmful" aria-label="Blank 4" placeholder="word">
+                    means of production that potentially could spread toxic waste into the air. Beyond Meat sends out a friendlier message to consumers—they
+                    <input type="text" class="gap-input" data-answer="care" aria-label="Blank 5" placeholder="word">
+                    about you, your health, the environment, and the animals that live in it.
+                </p>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center gap-3">
+                <button type="button" class="btn-primary-calm" onclick="checkGapExercise()">Check Answers</button>
+                <button type="button" class="btn-secondary-calm" onclick="revealGapAnswers()">Show Answers</button>
+                <span id="ex2Score" class="font-semibold text-sm"></span>
+            </div>
+        </section>
+
+        <!-- EXERCISE 3: Match these phrases with the correct definitions -->
+        <section class="calm-card" aria-labelledby="ex3-heading">
+            <h2 id="ex3-heading" class="text-xl font-bold mb-3 flex items-center gap-2.5" style="color: var(--sage-deep);">
+                <span class="badge-num">3</span>
+                <span>Match these phrases with the correct definitions</span>
+            </h2>
+
+            <div class="flex flex-wrap gap-2 p-3.5 rounded-2xl mb-4 border" style="background-color: var(--bg-cream); border-color: var(--border-calm);">
+                <span class="phrase-chip">advertising campaign</span>
+                <span class="phrase-chip">profit margins</span>
+                <span class="phrase-chip">climate change</span>
+                <span class="phrase-chip">money-hungry company</span>
+                <span class="phrase-chip">healthy living</span>
+            </div>
+
+            <div id="ex3MatchList" class="space-y-3">
+                <div class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background-color: #FCFBF8; border-color: var(--ok-border);">
+                    <div class="flex items-start gap-2.5 text-sm sm:text-base">
+                        <span class="badge-num">1</span>
+                        <span>= changes in the world's weather, particularly an increase in temperature</span>
+                    </div>
+                    <select class="calm-select sm:w-60" data-answer="climate change" aria-label="Definition 1 match">
+                        <option value="">Select phrase...</option>
+                        <option value="advertising campaign">advertising campaign</option>
+                        <option value="profit margins">profit margins</option>
+                        <option value="climate change">climate change</option>
+                        <option value="money-hungry company">money-hungry company</option>
+                        <option value="healthy living">healthy living</option>
+                    </select>
+                </div>
+
+                <div class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background-color: #FCFBF8; border-color: var(--ok-border);">
+                    <div class="flex items-start gap-2.5 text-sm sm:text-base">
+                        <span class="badge-num">2</span>
+                        <span>= a way of living when you physically and mentally healthy, you eat well, do sports, don't have any harmful habits</span>
+                    </div>
+                    <select class="calm-select sm:w-60" data-answer="healthy living" aria-label="Definition 2 match">
+                        <option value="">Select phrase...</option>
+                        <option value="advertising campaign">advertising campaign</option>
+                        <option value="profit margins">profit margins</option>
+                        <option value="climate change">climate change</option>
+                        <option value="money-hungry company">money-hungry company</option>
+                        <option value="healthy living">healthy living</option>
+                    </select>
+                </div>
+
+                <div class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background-color: #FCFBF8; border-color: var(--ok-border);">
+                    <div class="flex items-start gap-2.5 text-sm sm:text-base">
+                        <span class="badge-num">3</span>
+                        <span>= a company wanting money, trying to get money, strongly desiring money</span>
+                    </div>
+                    <select class="calm-select sm:w-60" data-answer="money-hungry company" aria-label="Definition 3 match">
+                        <option value="">Select phrase...</option>
+                        <option value="advertising campaign">advertising campaign</option>
+                        <option value="profit margins">profit margins</option>
+                        <option value="climate change">climate change</option>
+                        <option value="money-hungry company">money-hungry company</option>
+                        <option value="healthy living">healthy living</option>
+                    </select>
+                </div>
+
+                <div class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background-color: #FCFBF8; border-color: var(--ok-border);">
+                    <div class="flex items-start gap-2.5 text-sm sm:text-base">
+                        <span class="badge-num">4</span>
+                        <span>= a series of advertisements that will be used in particular places at particular times in order to advertise a product or service</span>
+                    </div>
+                    <select class="calm-select sm:w-60" data-answer="advertising campaign" aria-label="Definition 4 match">
+                        <option value="">Select phrase...</option>
+                        <option value="advertising campaign">advertising campaign</option>
+                        <option value="profit margins">profit margins</option>
+                        <option value="climate change">climate change</option>
+                        <option value="money-hungry company">money-hungry company</option>
+                        <option value="healthy living">healthy living</option>
+                    </select>
+                </div>
+
+                <div class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background-color: #FCFBF8; border-color: var(--ok-border);">
+                    <div class="flex items-start gap-2.5 text-sm sm:text-base">
+                        <span class="badge-num">5</span>
+                        <span>= the amount that is made in a business after the costs have been subtracted</span>
+                    </div>
+                    <select class="calm-select sm:w-60" data-answer="profit margins" aria-label="Definition 5 match">
+                        <option value="">Select phrase...</option>
+                        <option value="advertising campaign">advertising campaign</option>
+                        <option value="profit margins">profit margins</option>
+                        <option value="climate change">climate change</option>
+                        <option value="money-hungry company">money-hungry company</option>
+                        <option value="healthy living">healthy living</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center gap-3">
+                <button type="button" class="btn-primary-calm" onclick="checkMatchingExercise()">Check Matches</button>
+                <span id="ex3Score" class="font-semibold text-sm"></span>
+            </div>
+        </section>
+
+        <!-- EXERCISE 4: Write down your answers. What can you: -->
+        <section class="calm-card" aria-labelledby="ex4-heading">
+            <h2 id="ex4-heading" class="text-xl font-bold mb-2 flex items-center gap-2.5" style="color: var(--sage-deep);">
+                <span class="badge-num">4</span>
+                <span>Write down your answers. What can you:</span>
+            </h2>
+            <p class="text-xs sm:text-sm mb-4" style="color: var(--text-secondary);">
+                Write your answers in English. Use the starter prompts (in English and Ukrainian) if you need help, then save your answers as a <code>.txt</code> file.
+            </p>
+
+            <div class="space-y-4">
+                <!-- 1. ...advertise? -->
+                <div class="p-4 rounded-2xl border" style="background-color: #FCFBF8; border-color: var(--ok-border);">
+                    <div class="flex items-center gap-2.5 font-semibold mb-2" style="color: var(--sage-deep);">
+                        <span class="badge-num">1</span>
+                        <span>...advertise?</span>
+                    </div>
+                    <p class="text-xs mb-2" style="color: var(--text-secondary);">
+                        <em>Підказка:</em> What products, services, or ideas can you advertise? (e.g., <em>I can advertise a new app, eco-friendly coffee, or online courses.</em>)
+                    </p>
+                    <textarea id="ansAdvertise" rows="2" class="w-full p-3 rounded-xl border text-sm bg-white outline-none" style="border-color: var(--border-calm);" placeholder="I can advertise..."></textarea>
+                </div>
+
+                <!-- 2. ...care about? -->
+                <div class="p-4 rounded-2xl border" style="background-color: #FCFBF8; border-color: var(--ok-border);">
+                    <div class="flex items-center gap-2.5 font-semibold mb-2" style="color: var(--sage-deep);">
+                        <span class="badge-num">2</span>
+                        <span>...care about?</span>
+                    </div>
+                    <p class="text-xs mb-2" style="color: var(--text-secondary);">
+                        <em>Підказка:</em> What do you care about? (e.g., <em>I care about my health, my family, and the environment.</em>)
+                    </p>
+                    <textarea id="ansCareAbout" rows="2" class="w-full p-3 rounded-xl border text-sm bg-white outline-none" style="border-color: var(--border-calm);" placeholder="I care about..."></textarea>
+                </div>
+
+                <!-- 3. ...relate to? -->
+                <div class="p-4 rounded-2xl border" style="background-color: #FCFBF8; border-color: var(--ok-border);">
+                    <div class="flex items-center gap-2.5 font-semibold mb-2" style="color: var(--sage-deep);">
+                        <span class="badge-num">3</span>
+                        <span>...relate to?</span>
+                    </div>
+                    <p class="text-xs mb-2" style="color: var(--text-secondary);">
+                        <em>Підказка:</em> What ideas, stories, or situations can you relate to? (e.g., <em>I can relate to people who want healthy food and less stress.</em>)
+                    </p>
+                    <textarea id="ansRelateTo" rows="2" class="w-full p-3 rounded-xl border text-sm bg-white outline-none" style="border-color: var(--border-calm);" placeholder="I can relate to..."></textarea>
+                </div>
+
+                <!-- 4. ...use? -->
+                <div class="p-4 rounded-2xl border" style="background-color: #FCFBF8; border-color: var(--ok-border);">
+                    <div class="flex items-center gap-2.5 font-semibold mb-2" style="color: var(--sage-deep);">
+                        <span class="badge-num">4</span>
+                        <span>...use?</span>
+                    </div>
+                    <p class="text-xs mb-2" style="color: var(--text-secondary);">
+                        <em>Підказка:</em> What tools, apps, or eco-friendly habits can you use? (e.g., <em>I can use a reusable cup and plant-based recipes.</em>)
+                    </p>
+                    <textarea id="ansUse" rows="2" class="w-full p-3 rounded-xl border text-sm bg-white outline-none" style="border-color: var(--border-calm);" placeholder="I can use..."></textarea>
+                </div>
+            </div>
+
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+                <button type="button" class="btn-primary-calm" onclick="saveAnswersTxt()">
+                    💾 Save Answers (.txt)
+                </button>
+                <span id="saveStatus" class="text-xs font-semibold" style="color: var(--sage-deep);"></span>
+            </div>
+        </section>
+    </div>
+
+    <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+    <script>
+        const FULL_TRANSCRIPT_TEXT =
+            "Beyond Meat's advertising campaign and the message behind its products is one that every person can relate to and care about. " +
+            "They want to help reduce climate change, provide healthy living and eating for customers, and not use animals while in the process of doing this. " +
+            "Beyond Meat's message sounds like an honest one, where the goal is to help not only the community but the Earth. " +
+            "This message instils in the mind of consumers that they are not a money-hungry company that cares only about the profit margins, " +
+            "even if it means making costs lower by adding chemicals to food or using more harmful means of production that potentially could spread toxic waste into the air. " +
+            "Beyond Meat sends out a friendlier message to consumers—they care about you, your health, the environment, and the animals that live in it.";
+
+        let playbackRate = 1;
+        let isPlaying = false;
+        let progressInterval = null;
+        let progressPct = 0;
+
+        /**
+         * Shows a non-blocking notification toast at the bottom right.
+         */
+        function notifyUser(msg) {
+            const toast = document.getElementById('toastBanner');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.style.display = 'block';
+            clearTimeout(window.__toastTimeout);
+            window.__toastTimeout = setTimeout(() => {
+                toast.style.display = 'none';
+            }, 2600);
+        }
+
+        /**
+         * Pronounces a single word or short phrase using Web Speech API.
+         */
+        function speakTerm(term) {
+            try {
+                if (!('speechSynthesis' in window)) {
+                    notifyUser('Pronunciation audio is not supported in this browser.');
+                    return;
+                }
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(term);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            } catch (err) {
+                notifyUser('Unable to pronounce word.');
+            }
+        }
+
+        /**
+         * Updates the simulated progress bar while speech synthesis reads the text.
+         */
+        function startProgressTimer() {
+            clearInterval(progressInterval);
+            const fill = document.getElementById('audioProgressFill');
+            const estimatedSeconds = Math.max(18, Math.round(42 / playbackRate));
+            const stepPct = 100 / (estimatedSeconds * 4);
+
+            progressInterval = setInterval(() => {
+                progressPct = Math.min(98, progressPct + stepPct);
+                if (fill) fill.style.width = `${progressPct}%`;
+            }, 250);
+        }
+
+        function resetProgressTimer(completed = false) {
+            clearInterval(progressInterval);
+            progressPct = completed ? 100 : 0;
+            const fill = document.getElementById('audioProgressFill');
+            if (fill) fill.style.width = `${progressPct}%`;
+        }
+
+        /**
+         * Starts or stops reading the full Beyond Meat advertising campaign transcript.
+         */
+        function toggleAudioPlayback() {
+            try {
+                if (!('speechSynthesis' in window)) {
+                    notifyUser('Speech playback is not supported in this browser.');
+                    return;
+                }
+
+                const playBtn = document.getElementById('playAudioBtn');
+                const statusEl = document.getElementById('audioStatusText');
+
+                if (isPlaying) {
+                    window.speechSynthesis.cancel();
+                    isPlaying = false;
+                    resetProgressTimer(false);
+                    if (playBtn) playBtn.textContent = '▶ Play';
+                    if (statusEl) statusEl.textContent = 'Paused / Stopped';
+                    return;
+                }
+
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(FULL_TRANSCRIPT_TEXT);
+                utterance.lang = 'en-US';
+                utterance.rate = playbackRate;
+
+                utterance.onstart = () => {
+                    isPlaying = true;
+                    progressPct = 2;
+                    startProgressTimer();
+                    if (playBtn) playBtn.textContent = '⏸ Pause';
+                    if (statusEl) statusEl.textContent = `Playing at ${playbackRate}x speed...`;
+                };
+
+                utterance.onend = () => {
+                    isPlaying = false;
+                    resetProgressTimer(true);
+                    if (playBtn) playBtn.textContent = '▶ Play';
+                    if (statusEl) statusEl.textContent = 'Finished listening';
+                };
+
+                utterance.onerror = () => {
+                    isPlaying = false;
+                    resetProgressTimer(false);
+                    if (playBtn) playBtn.textContent = '▶ Play';
+                    if (statusEl) statusEl.textContent = 'Ready to listen';
+                };
+
+                window.speechSynthesis.speak(utterance);
+            } catch (err) {
+                notifyUser('Could not start audio playback.');
+            }
+        }
+
+        function stopAudioPlayback() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            isPlaying = false;
+            resetProgressTimer(false);
+            const playBtn = document.getElementById('playAudioBtn');
+            const statusEl = document.getElementById('audioStatusText');
+            if (playBtn) playBtn.textContent = '▶ Play';
+            if (statusEl) statusEl.textContent = 'Stopped';
+        }
+
+        function setPlaybackSpeed(rate, btnEl) {
+            playbackRate = rate;
+            document.querySelectorAll('.speed-pill').forEach((pill) => pill.classList.remove('is-selected'));
+            if (btnEl) btnEl.classList.add('is-selected');
+            if (isPlaying) {
+                stopAudioPlayback();
+                toggleAudioPlayback();
+            }
+        }
+
+        function toggleExternalAudioNote() {
+            const note = document.getElementById('externalAudioNote');
+            if (note) note.classList.toggle('is-open');
+        }
+
+        /**
+         * Opens or closes the collapsible transcript drawer.
+         */
+        function toggleTranscriptDrawer() {
+            const drawer = document.getElementById('transcriptDrawer');
+            const btn = document.getElementById('transcriptToggleBtn');
+            if (!drawer || !btn) return;
+            const opened = drawer.classList.toggle('is-open');
+            btn.setAttribute('aria-expanded', String(opened));
+            btn.textContent = opened ? '🙈 Hide Transcript' : '👁️ Transcript';
+        }
+
+        /**
+         * Initializes interactive popovers (IPA, Ukrainian translation, and Listen button)
+         * for every highlighted word/phrase in the transcript.
+         */
+        function initTermPopovers() {
+            const terms = document.querySelectorAll('.vocab-term');
+            terms.forEach((termEl) => {
+                const word = termEl.getAttribute('data-word') || '';
+                const ipa = termEl.getAttribute('data-ipa') || '';
+                const ua = termEl.getAttribute('data-ua') || '';
+
+                const popover = document.createElement('span');
+                popover.className = 'term-popover';
+
+                const ipaLine = document.createElement('span');
+                ipaLine.className = 'popover-ipa';
+                ipaLine.textContent = ipa;
+
+                const uaLine = document.createElement('span');
+                uaLine.className = 'popover-ua';
+                uaLine.textContent = ua;
+
+                const listenBtn = document.createElement('button');
+                listenBtn.type = 'button';
+                listenBtn.className = 'popover-speak-btn';
+                listenBtn.textContent = '🔊 Listen';
+                listenBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    speakTerm(word);
+                });
+
+                popover.appendChild(ipaLine);
+                popover.appendChild(uaLine);
+                popover.appendChild(listenBtn);
+                termEl.appendChild(popover);
+
+                // Mobile tap toggle
+                termEl.addEventListener('click', (e) => {
+                    if (e.target.closest('.popover-speak-btn')) return;
+                    e.stopPropagation();
+                    const alreadyOpen = termEl.classList.contains('is-open');
+                    document.querySelectorAll('.vocab-term.is-open').forEach((el) => el.classList.remove('is-open'));
+                    if (!alreadyOpen) {
+                        termEl.classList.add('is-open');
+                    }
+                });
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.vocab-term')) {
+                    document.querySelectorAll('.vocab-term.is-open').forEach((el) => el.classList.remove('is-open'));
+                }
+            });
+        }
+
+        function toggleWordBankHint() {
+            const hint = document.getElementById('wordBankHint');
+            if (hint) hint.classList.toggle('is-open');
+        }
+
+        /**
+         * Validates Exercise 2 gap-fill text inputs.
+         */
+        function checkGapExercise() {
+            try {
+                const inputs = document.querySelectorAll('#ex2GapContainer .gap-input');
+                let correct = 0;
+
+                inputs.forEach((inp) => {
+                    inp.classList.remove('is-correct', 'is-wrong');
+                    const userVal = inp.value.trim().toLowerCase();
+                    const expected = (inp.getAttribute('data-answer') || '').toLowerCase();
+
+                    if (userVal === expected) {
+                        inp.classList.add('is-correct');
+                        correct += 1;
+                    } else if (userVal !== '') {
+                        inp.classList.add('is-wrong');
+                    }
+                });
+
+                const scoreEl = document.getElementById('ex2Score');
+                if (scoreEl) {
+                    const allRight = correct === inputs.length;
+                    scoreEl.textContent = `Score: ${correct} / ${inputs.length}${allRight ? ' — Great job!' : ''}`;
+                    scoreEl.style.color = allRight ? '#2B6CB0' : 'var(--text-secondary)';
+                    if (allRight) scoreEl.style.color = '#1E4D36';
+                }
+            } catch (err) {
+                notifyUser('Error checking gap-fill answers.');
+            }
+        }
+
+        function revealGapAnswers() {
+            const inputs = document.querySelectorAll('#ex2GapContainer .gap-input');
+            inputs.forEach((inp) => {
+                inp.value = inp.getAttribute('data-answer') || '';
+                inp.classList.remove('is-wrong');
+                inp.classList.add('is-correct');
+            });
+            const scoreEl = document.getElementById('ex2Score');
+            if (scoreEl) {
+                scoreEl.textContent = `Answers shown (${inputs.length} / ${inputs.length})`;
+                scoreEl.style.color = '#1E4D36';
+            }
+        }
+
+        /**
+         * Validates Exercise 3 matching dropdowns.
+         */
+        function checkMatchingExercise() {
+            try {
+                const selects = document.querySelectorAll('#ex3MatchList .calm-select');
+                let correct = 0;
+
+                selects.forEach((sel) => {
+                    sel.classList.remove('is-correct', 'is-wrong');
+                    const expected = sel.getAttribute('data-answer');
+                    if (sel.value === expected) {
+                        sel.classList.add('is-correct');
+                        correct += 1;
+                    } else if (sel.value !== '') {
+                        sel.classList.add('is-wrong');
+                    }
+                });
+
+                const scoreEl = document.getElementById('ex3Score');
+                if (scoreEl) {
+                    const allRight = correct === selects.length;
+                    scoreEl.textContent = `Score: ${correct} / ${selects.length}${allRight ? ' — Well done!' : ''}`;
+                    scoreEl.style.color = allRight ? '#1E4D36' : 'var(--text-secondary)';
+                }
+            } catch (err) {
+                notifyUser('Error checking matches.');
+            }
+        }
+
+        /**
+         * Exports Exercise 4 answers into a downloadable .txt file.
+         */
+        function saveAnswersTxt() {
+            try {
+                const q1 = (document.getElementById('ansAdvertise')?.value || '').trim() || '(No answer)';
+                const q2 = (document.getElementById('ansCareAbout')?.value || '').trim() || '(No answer)';
+                const q3 = (document.getElementById('ansRelateTo')?.value || '').trim() || '(No answer)';
+                const q4 = (document.getElementById('ansUse')?.value || '').trim() || '(No answer)';
+
+                const text = [
+                    'BEYOND MEAT LISTENING & VOCABULARY — STUDENT ANSWERS',
+                    '====================================================',
+                    '',
+                    '1. What can you advertise?',
+                    q1,
+                    '',
+                    '2. What can you care about?',
+                    q2,
+                    '',
+                    '3. What can you relate to?',
+                    q3,
+                    '',
+                    '4. What can you use?',
+                    q4,
+                    ''
+                ].join('\n');
+
+                const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'Beyond_Meat_Answers.txt';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                const statusEl = document.getElementById('saveStatus');
+                if (statusEl) statusEl.textContent = 'Saved as Beyond_Meat_Answers.txt';
+                notifyUser('Answers saved to Beyond_Meat_Answers.txt');
+            } catch (err) {
+                notifyUser('Could not save answers.');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initTermPopovers();
+        });
+    </script>
+</body>
+</html>
