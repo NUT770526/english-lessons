@@ -1,0 +1,218 @@
+<title>Fame &amp; Celebrities: Listen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Layout: one calm column of word "keys" grouped by exercise; sticky control strip on top */
+:root{--bg:#F7F5F0;--card:#FFFFFF;--ink:#1E2A3A;--soft:#55606E;--line:#E3DED3;--accent:#2F6690;--key:#FFF4CF;--keyline:#F0D98A;--on:#F6C343;
+--ok:#1F6B4A;--okbg:#E3F4EA;--bad:#A3404B;--badbg:#FBE7E9;
+--display:'Rubik','Nunito',Arial,sans-serif;--body:'Nunito',Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151B24;--card:#1E2631;--ink:#E8EDF3;--soft:#A7B1BE;--line:#2E3946;--accent:#8DB8E0;--key:#2A2F38;--keyline:#4A5260;--on:#C89A1E;--ok:#8FD6B2;--okbg:#1D3A2E;--bad:#F0A3AB;--badbg:#42232A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151B24;--card:#1E2631;--ink:#E8EDF3;--soft:#A7B1BE;--line:#2E3946;--accent:#8DB8E0;--key:#2A2F38;--keyline:#4A5260;--on:#C89A1E;--ok:#8FD6B2;--okbg:#1D3A2E;--bad:#F0A3AB;--badbg:#42232A;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 60px;display:flex;flex-direction:column;gap:28px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header h1{font-family:var(--display);font-size:clamp(30px,6vw,44px);margin:0;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--soft)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--ink);font:700 15px var(--body);padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{color:var(--accent);font-weight:800;font-size:15px;text-decoration:none;padding:6px 10px;border-radius:8px}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:80px}
+.eyebrow{font:800 13px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0}
+h2{font-family:var(--display);font-size:26px;margin:0}
+.hint{margin:0;color:var(--soft)}
+.keys{display:flex;flex-wrap:wrap;gap:10px}
+.k{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--keyline);background:var(--key);color:var(--ink);font:700 18px var(--body);padding:9px 14px;border-radius:12px;cursor:pointer}
+.k svg{width:18px;height:18px;flex:none;fill:var(--accent)}
+.k.playing{background:var(--on);border-color:var(--on)}
+.group{display:flex;flex-direction:column;gap:8px}
+.group h3{margin:0;font:800 15px var(--body);color:var(--soft)}
+.all{align-self:flex-start;border:0;background:var(--accent);color:var(--bg);font:700 15px var(--display);padding:9px 18px;border-radius:999px;cursor:pointer}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.rows .k{justify-content:flex-start;font-size:20px;padding:12px 16px}
+.k .tr{font:400 15px var(--body);color:var(--soft);margin-left:auto}
+.quiz{display:flex;flex-direction:column;gap:10px}
+.q{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.q .v1{font:700 20px var(--body)}
+.q input{min-width:0;font:700 18px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--keyline);border-radius:10px;padding:8px 12px}
+.q button{border:0;background:var(--accent);color:var(--bg);font:700 15px var(--display);padding:9px 14px;border-radius:10px;cursor:pointer}
+.q .fb{grid-column:1/-1;margin:0;font-weight:700;font-size:16px}
+.q.right{background:var(--okbg);border-color:var(--ok)}.q.right .fb{color:var(--ok)}
+.q.wrong{background:var(--badbg);border-color:var(--bad)}.q.wrong .fb{color:var(--bad)}
+.score{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.score p{margin:0;font:700 18px var(--display)}
+.ghost{border:1px solid var(--accent);background:transparent;color:var(--accent);font:700 15px var(--display);padding:8px 16px;border-radius:999px;cursor:pointer}
+.rows .k{flex-wrap:wrap;text-align:left;row-gap:2px}
+.k .ipa{font:400 16px var(--body);color:var(--accent);flex-basis:100%;padding-left:26px}
+.k .bad{flex-basis:100%;padding-left:26px;font:400 15px var(--body);color:var(--soft)}
+.warn{background:var(--key);border:1px solid var(--keyline);border-radius:12px;padding:12px 16px;margin:0}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+<header>
+<h1>Fame &amp; Celebrities: Listen</h1>
+<p>Нажми на слово или фразу — послушай и повтори вслух 2–3 раза. Синим — транскрипция.</p>
+</header>
+<p class="warn" id="nosound" hidden>Этот браузер не умеет озвучивать текст. Открой страницу в Chrome, Safari или Edge.</p>
+<div class="bar">
+<div class="seg" role="group" aria-label="Скорость"><button type="button" id="sp-n" aria-pressed="true">Обычно</button><button type="button" id="sp-s" aria-pressed="false">Медленно</button></div>
+<div class="seg" role="group" aria-label="Акцент"><button type="button" id="ac-gb" aria-pressed="true">UK</button><button type="button" id="ac-us" aria-pressed="false">US</button></div>
+<nav aria-label="Разделы"><a href="#expr">Фразы</a><a href="#words1">Слова 1</a><a href="#words2">Слова 2</a><a href="#traps">Ловушки</a><a href="#passive">be + V3</a><a href="#inf">to be</a><a href="#perf">should have been</a><a href="#pp">has been</a><a href="#check_tr">Перевод</a></nav>
+</div>
+<section id="expr">
+<p class="eyebrow">Speaking expressions</p>
+<h2>Фразы для разговора</h2><p class="hint">Нажми, послушай и повтори.</p>
+<div class="keys rows" data-words="In my opinion,|As far as I know,|One of the main advantages is|One of the biggest downsides is|On the one hand,|On the other hand,|It depends on|I wouldn’t like to be criticized." data-ipa="|||||||" data-tr="По моему мнению, …|Насколько я знаю, …|Одно из главных преимуществ — …|Один из самых больших недостатков — …|С одной стороны, …|С другой стороны, …|Это зависит от …|Я бы не хотел, чтобы меня критиковали."></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="words1">
+<p class="eyebrow">Vocabulary 1</p>
+<h2>Слова: слава</h2><p class="hint">Нажми на слово, послушай и повтори 2–3 раза.</p>
+<div class="keys rows" data-words="celebrity|fame|paparazzi|glossy magazine|advantage|downside|privacy|be obsessed with|mass hysteria|ordinary people" data-ipa="/səˈlebrəti/|/feɪm/|/ˌpæpəˈrætsi/|/ˈɡlɒsi ˌmæɡəˈziːn/|/ədˈvɑːntɪdʒ/|/ˈdaʊnsaɪd/|/ˈprɪvəsi/|/əbˈsest wɪð/|/ˌmæs hɪˈstɪəriə/|/ˈɔːdnri ˈpiːpl/" data-tr="знаменитость|слава|папарацци|глянцевый журнал|преимущество|недостаток, минус|личная жизнь|быть одержимым|массовая истерия|обычные люди"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="words2">
+<p class="eyebrow">Vocabulary 2</p>
+<h2>Слова: действия</h2><p class="hint">Нажми на слово, послушай и повтори 2–3 раза.</p>
+<div class="keys rows" data-words="make a fortune|faint|suffer from|figure out|delay|advice|criticize|deserve|anxiety|enormous|publish|cancel" data-ipa="/ˈfɔːtʃuːn/|/feɪnt/|/ˈsʌfə frəm/|/ˌfɪɡər ˈaʊt/|/dɪˈleɪ/|/ədˈvaɪs/|/ˈkrɪtɪsaɪz/|/dɪˈzɜːv/|/æŋˈzaɪəti/|/ɪˈnɔːməs/|/ˈpʌblɪʃ/|/ˈkænsl/" data-tr="заработать состояние|упасть в обморок|страдать от|понять, разобраться|задерживать; задержка|совет, советы|критиковать|заслуживать|тревога|огромный|публиковать|отменять"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="traps">
+<p class="eyebrow">Vocabulary traps</p>
+<h2>Слова-ловушки</h2><p class="hint">Послушай правильные варианты и повтори.</p>
+<div class="keys rows" data-words="The news is exciting.|She gave me some advice.|a piece of advice|I am obsessed with him.|I was surprised by the news.|an enormous number of fans|an enormous amount of money" data-ipa="||||||" data-tr="||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="passive">
+<p class="eyebrow">Passive Voice</p>
+<h2>be + V3</h2><p class="hint">Послушай и повтори.</p>
+<div class="keys rows" data-words="The singer is loved by fans.|I am asked.::I am asked.|I was asked.::I was asked.|He is called a star.::He is called a star.|She was sent a letter.::She was sent a letter.|Where was the song recorded?" data-ipa="|||||" data-tr="Певца любят фанаты.|Меня спрашивают.|Меня спросили.|Его называют звездой.|Ей отправили письмо.|Где записали песню?"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="inf">
+<p class="eyebrow">to be + V3</p>
+<h2>Passive Infinitive</h2><p class="hint">Послушай и повтори.</p>
+<div class="keys rows" data-words="The room needs to be cleaned.|She wants to be loved.|He hopes to be chosen for the team.|They expect to be paid soon.|Phones should be switched off.|The rules must be followed.|This song can be downloaded for free.|The results will be sent tomorrow." data-ipa="|||||||" data-tr="Комнату нужно убрать.|Она хочет, чтобы её любили.|Он надеется, что его выберут в команду.|Они ждут, что им скоро заплатят.|Телефоны следует выключить.|Правила нужно соблюдать.|Эту песню можно скачать бесплатно.|Результаты пришлют завтра."></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="perf">
+<p class="eyebrow">should have been + V3</p>
+<h2>Как надо было сделать</h2><p class="hint">Послушай и повтори.</p>
+<div class="keys rows" data-words="The room should be cleaned.|The room should have been cleaned.|He should not have been punished.|The video shouldn’t have been posted.|He seems to have been misinformed." data-ipa="||||" data-tr="Комнату следует убрать.|Комнату следовало убрать.|Его не следовало наказывать.|Видео не следовало выкладывать.|Похоже, его неверно проинформировали."></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="pp">
+<p class="eyebrow">has / have been + V3</p>
+<h2>Present Perfect Passive</h2><p class="hint">Послушай и повтори.</p>
+<div class="keys rows" data-words="A new stadium has been built.|The stage has been repaired.|The invitations have been sent.|The date has been changed.|The lost bag has been found.|The winners have been chosen.|Has the video been posted? Yes, it has.|The video hasn’t been posted yet.|The match has just been postponed." data-ipa="||||||||" data-tr="||||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="check_tr">
+<p class="eyebrow">Self-check · Translation</p>
+<h2>Проверь перевод</h2><p class="hint">Сначала переведи в PDF. Потом нажми на русское предложение — услышишь английский вариант.</p>
+<div class="keys rows" data-words="Фильм уже показали по телевизору.::The film has already been shown on TV.|Знаменитости хотят, чтобы их уважали.::Celebrities want to be respected.|Эту песню не следовало удалять.::This song shouldn’t have been deleted.|Её интервью опубликовали в глянцевом журнале.::Her interview was published in a glossy magazine.|Победителя ещё не объявили.::The winner hasn’t been announced yet.|Этот фильм можно посмотреть онлайн.::This film can be watched online." data-ipa="|||||" data-tr="|||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var synth = window.speechSynthesis;
+  var rate = 0.9, lang = 'en-GB', queueId = 0;
+  var icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+
+  document.querySelectorAll('.keys').forEach(function(box){
+    var trs = (box.dataset.tr || '').split('|'); var ipas = (box.dataset.ipa || '').split('|'); var bads = (box.dataset.bad || '').split('|');
+    box.dataset.words.split('|').forEach(function(w, idx){
+      var parts = w.split('::'), label = parts[0], say = parts[1] || parts[0];
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'k'; b.dataset.say = say;
+      b.setAttribute('aria-label', 'Послушать: ' + label);
+      b.innerHTML = icon + '<span></span>';
+      b.querySelector('span').textContent = label;
+      if (trs[idx]) { var t = document.createElement('span'); t.className = 'tr'; t.textContent = trs[idx]; b.appendChild(t); }
+      if (ipas[idx]) { var ip = document.createElement('span'); ip.className = 'ipa'; ip.textContent = ipas[idx]; b.appendChild(ip); }
+      if (bads[idx]) { var bd = document.createElement('span'); bd.className = 'bad'; bd.textContent = bads[idx]; b.appendChild(bd); }
+      b.addEventListener('click', function(){ queueId++; speak([b]); });
+      box.appendChild(b);
+    });
+  });
+
+  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+    document.getElementById('nosound').hidden = false;
+    return;
+  }
+
+  function pickVoice(){
+    var vs = synth.getVoices() || [];
+    var exact = vs.filter(function(v){ return v.lang && v.lang.replace('_','-').toLowerCase() === lang.toLowerCase(); });
+    var any = vs.filter(function(v){ return v.lang && v.lang.toLowerCase().indexOf('en') === 0; });
+    var pool = exact.length ? exact : any;
+    var good = pool.filter(function(v){ return /google|natural|enhanced|premium|daniel|samantha|serena|libby|sonia/i.test(v.name); });
+    return good[0] || pool[0] || null;
+  }
+
+  function speak(buttons, pause){
+    var id = queueId; pause = pause || 450;
+    synth.cancel();
+    var i = 0;
+    (function next(){
+      if (id !== queueId || i >= buttons.length) return;
+      var b = buttons[i++];
+      var u = new SpeechSynthesisUtterance(b.dataset.say);
+      u.lang = lang; u.rate = rate;
+      var v = pickVoice(); if (v) u.voice = v;
+      b.classList.add('playing');
+      var done = function(){ b.classList.remove('playing'); setTimeout(next, pause); };
+      u.onend = done; u.onerror = done;
+      synth.speak(u);
+    })();
+  }
+
+  window.__say = function(text){
+    queueId++; synth.cancel();
+    var u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate;
+    var v = pickVoice(); if (v) u.voice = v; synth.speak(u);
+  };
+
+  document.querySelectorAll('.all').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      queueId++;
+      speak(Array.prototype.slice.call(btn.closest('section').querySelectorAll('.k')), +btn.dataset.pause || 450);
+    });
+  });
+
+  function toggle(onId, offId, fn){
+    document.getElementById(onId).addEventListener('click', function(){
+      document.getElementById(onId).setAttribute('aria-pressed','true');
+      document.getElementById(offId).setAttribute('aria-pressed','false');
+      fn();
+    });
+  }
+  toggle('sp-n','sp-s',function(){ rate = 0.9; });
+  toggle('sp-s','sp-n',function(){ rate = 0.6; });
+  toggle('ac-gb','ac-us',function(){ lang = 'en-GB'; });
+  toggle('ac-us','ac-gb',function(){ lang = 'en-US'; });
+
+  try { var s = localStorage.getItem('lr-rate'); if (s === 'slow') document.getElementById('sp-s').click(); } catch(e){}
+  ['sp-n','sp-s'].forEach(function(id){ document.getElementById(id).addEventListener('click', function(){ try{ localStorage.setItem('lr-rate', id === 'sp-s' ? 'slow' : 'normal'); }catch(e){} }); });
+
+  if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = function(){};
+
+  function goHash(){ var h = location.hash.slice(1); var el = h && document.getElementById(h); if (el) el.scrollIntoView(); }
+  window.addEventListener('hashchange', goHash); goHash();
+})();
+</script>
