@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Учим песню Snowman — Интерактивный тренажёр</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f7ff 0%, #fef9f3 55%, #f2fbf7 100%);
+            min-height: 100vh;
+            color: #2c3e50;
+        }
+
+        /* Мягкие пастельные карточки и плавные переходы */
+        .pastel-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(8px);
+            border: 1px solid #e2ecf5;
+            box-shadow: 0 8px 24px -6px rgba(100, 130, 160, 0.12);
+        }
+
+        .word-token {
+            display: inline-block;
+            padding: 2px 5px;
+            margin: 1px 1px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            border-bottom: 1.5px dashed #9ec5e8;
+        }
+
+        .word-token:hover, .word-token.active-word {
+            background-color: #e0f0ff;
+            color: #1a4b7c;
+            border-bottom-color: #3b82f6;
+            transform: translateY(-1px);
+        }
+
+        /* Всплывающая подсказка словаря */
+        #word-tooltip {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: auto;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+            box-shadow: 0 12px 28px -4px rgba(30, 58, 95, 0.18);
+        }
+
+        /* Анимация лёгкого покачивания при неверном выборе */
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        .shake-gentle {
+            animation: gentleShake 0.3s ease-in-out;
+        }
+
+        /* Декоративные снежинки на фоне */
+        .snowflake-bg {
+            position: fixed;
+            color: #cce3f6;
+            user-select: none;
+            pointer-events: none;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-sky-100 selection:text-sky-900 pb-16">
+
+    <!-- Фоновый декор -->
+    <div class="snowflake-bg text-4xl top-6 left-8 opacity-60">❄</div>
+    <div class="snowflake-bg text-2xl top-24 right-12 opacity-50">❅</div>
+    <div class="snowflake-bg text-3xl bottom-16 left-12 opacity-50">❆</div>
+    <div class="snowflake-bg text-5xl bottom-10 right-10 opacity-40">❄</div>
+
+    <!-- Плавающий тултип словаря -->
+    <div id="word-tooltip" class="hidden bg-white border border-sky-200 rounded-2xl p-3.5 max-w-xs text-sm">
+        <div class="flex items-center justify-between gap-3 mb-1">
+            <span id="tt-word" class="font-bold text-slate-800 text-base">word</span>
+            <button id="tt-speak-btn" type="button" title="Прослушать слово"
+                class="flex items-center justify-center w-8 h-8 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-700 transition active:scale-95">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+            </button>
+        </div>
+        <div id="tt-ipa" class="text-xs font-mono text-sky-600 bg-sky-50 inline-block px-2 py-0.5 rounded-md mb-1.5">[wɜːd]</div>
+        <div id="tt-ru" class="text-slate-700 font-medium leading-snug">перевод</div>
+    </div>
+
+    <!-- Основной контейнер -->
+    <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10">
+        
+        <!-- Шапка -->
+        <header class="pastel-card rounded-3xl p-6 sm:p-8 mb-6 text-center relative overflow-hidden">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-100/80 text-sky-800 text-xs font-semibold tracking-wide mb-3">
+                <span>❄️ ИНТЕРАКТИВНЫЙ ТРЕНАЖЁР ПО ПЕСНЕ</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-800 tracking-tight mb-2">
+                Учим ключевые строчки «Snowman»
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto">
+                Наводите курсор или нажимайте на <span class="font-semibold text-sky-700 underline decoration-dashed">любое английское слово</span>, чтобы увидеть перевод, транскрипцию и услышать произношение. Пройдите все 5 этапов, чтобы легко запомнить припев!
+            </p>
+
+            <!-- Настройки голоса и общий прогресс -->
+            <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm">
+                <div class="flex items-center gap-2">
+                    <span class="text-slate-500">Произношение:</span>
+                    <button id="accent-us" type="button" class="px-3 py-1 rounded-xl font-medium bg-sky-600 text-white shadow-sm transition">US (Амер.)</button>
+                    <button id="accent-gb" type="button" class="px-3 py-1 rounded-xl font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">UK (Брит.)</button>
+                </div>
+                <div class="flex items-center gap-3 flex-1 sm:flex-initial justify-end">
+                    <span class="text-slate-600 font-medium">Прогресс: <span id="progress-label" class="text-sky-700 font-bold">0 / 5</span></span>
+                    <div class="w-28 sm:w-36 h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Навигация по 5 этапам -->
+        <nav aria-label="Этапы обучения" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-6">
+            <button type="button" data-stage="1" class="stage-tab pastel-card rounded-2xl p-3 text-left transition border-2 border-sky-400 bg-sky-50/70">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Этап 1</span>
+                    <span id="badge-stage-1" class="text-xs text-slate-400">●</span>
+                </div>
+                <div class="text-xs sm:text-sm font-semibold text-slate-800 leading-tight">Слова и фразы</div>
+            </button>
+
+            <button type="button" data-stage="2" class="stage-tab pastel-card rounded-2xl p-3 text-left transition border-2 border-transparent hover:border-sky-200">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Этап 2</span>
+                    <span id="badge-stage-2" class="text-xs text-slate-400">●</span>
+                </div>
+                <div class="text-xs sm:text-sm font-semibold text-slate-800 leading-tight">Соедини строки</div>
+            </button>
+
+            <button type="button" data-stage="3" class="stage-tab pastel-card rounded-2xl p-3 text-left transition border-2 border-transparent hover:border-sky-200">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Этап 3</span>
+                    <span id="badge-stage-3" class="text-xs text-slate-400">●</span>
+                </div>
+                <div class="text-xs sm:text-sm font-semibold text-slate-800 leading-tight">Собери из слов</div>
+            </button>
+
+            <button type="button" data-stage="4" class="stage-tab pastel-card rounded-2xl p-3 text-left transition border-2 border-transparent hover:border-sky-200">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Этап 4</span>
+                    <span id="badge-stage-4" class="text-xs text-slate-400">●</span>
+                </div>
+                <div class="text-xs sm:text-sm font-semibold text-slate-800 leading-tight">Заполни пропуски</div>
+            </button>
+
+            <button type="button" data-stage="5" class="stage-tab col-span-2 sm:col-span-1 pastel-card rounded-2xl p-3 text-left transition border-2 border-transparent hover:border-sky-200">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Этап 5</span>
+                    <span id="badge-stage-5" class="text-xs text-slate-400">●</span>
+                </div>
+                <div class="text-xs sm:text-sm font-semibold text-slate-800 leading-tight">Спой по памяти!</div>
+            </button>
+        </nav>
+
+        <!-- Область уведомлений (без alert) -->
+        <div id="status-banner" class="hidden mb-5 rounded-2xl px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 transition-all">
+            <span id="status-text"></span>
+            <button type="button" onclick="hideBanner()" class="text-xs opacity-70 hover:opacity-100 px-2 py-1">✕</button>
+        </div>
+
+        <!-- ЭТАП 1: Интерактивный словарь и аудирование -->
+        <section id="stage-1" class="stage-section space-y-6">
+            <div class="pastel-card rounded-3xl p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-semibold mb-1">Этап 1 из 5</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Изучаем ключевые строчки и слова</h2>
+                    </div>
+                    <button type="button" id="play-all-chorus-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-medium shadow-sm transition active:scale-95">
+                        <span>🔊 Прослушать главный припев</span>
+                    </button>
+                </div>
+                <p class="text-slate-600 text-sm mb-6">
+                    Наведите курсор на любое слово (или нажмите на него на телефоне), чтобы увидеть транскрипцию, перевод и послушать звучание. Нажмите кнопку динамика слева от строки, чтобы прослушать всю фразу целиком.
+                </p>
+
+                <!-- Блок 1: Главный припев -->
+                <div class="mb-6">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-sky-700 mb-3 flex items-center gap-2">
+                        <span>⭐ Главный припев (основная цель)</span>
+                    </h3>
+                    <div id="stage1-chorus-list" class="space-y-3"></div>
+                </div>
+
+                <!-- Блок 2: Ключевые строчки из куплетов -->
+                <div>
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-amber-700 mb-3 flex items-center gap-2">
+                        <span>⛄ Важные фразы из 1-го и 2-го куплетов</span>
+                    </h3>
+                    <div id="stage1-verse-list" class="space-y-3"></div>
+                </div>
+
+                <div class="mt-8 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                    <p class="text-xs sm:text-sm text-slate-500">Прослушайте и разберите незнакомые слова, затем переходите к тренировке.</p>
+                    <button type="button" onclick="completeStage(1, 2)" class="px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm shadow-sm transition active:scale-95">
+                        Я разобрал(а) слова → Перейти к Этапу 2
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЭТАП 2: Соедини половинки строк -->
+        <section id="stage-2" class="stage-section hidden space-y-6">
+            <div class="pastel-card rounded-3xl p-6 sm:p-8">
+                <div class="mb-5">
+                    <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold mb-1">Этап 2 из 5</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Соедини начало и конец каждой строчки</h2>
+                    <p class="text-slate-600 text-sm mt-1">
+                        Нажмите сначала на начало фразы слева (голубые карточки), а затем на её продолжение справа (кремовые карточки). Подсказки при наведении на слова по-прежнему работают!
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6" id="matching-board">
+                    <div class="space-y-2.5">
+                        <div class="text-xs font-bold uppercase tracking-wider text-sky-700 px-1">1. Начало строчки</div>
+                        <div id="match-left-col" class="space-y-2.5"></div>
+                    </div>
+                    <div class="space-y-2.5">
+                        <div class="text-xs font-bold uppercase tracking-wider text-amber-700 px-1">2. Продолжение строчки</div>
+                        <div id="match-right-col" class="space-y-2.5"></div>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <button type="button" onclick="initStage2()" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+                        ↻ Перемешать заново
+                    </button>
+                    <div class="text-sm font-medium text-slate-600">
+                        Соединено: <span id="match-counter" class="font-bold text-emerald-600">0</span> из <span id="match-total">7</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЭТАП 3: Собери строку из слов -->
+        <section id="stage-3" class="stage-section hidden space-y-6">
+            <div class="pastel-card rounded-3xl p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold mb-1">Этап 3 из 5</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Собери строчку из перемешанных слов</h2>
+                    </div>
+                    <span id="builder-progress-badge" class="px-3.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
+                        Строка 1 из 6
+                    </span>
+                </div>
+                <p class="text-slate-600 text-sm mb-5">
+                    Нажимайте на плитки со словами в правильном порядке, чтобы составить строчку из песни. Чтобы убрать слово из ответа, просто нажмите на него в верхнем поле.
+                </p>
+
+                <!-- Перевод-подсказка текущей строки -->
+                <div class="rounded-2xl bg-amber-50/80 border border-amber-200/80 p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-semibold text-amber-800 uppercase tracking-wider mb-0.5">Смысл строчки:</div>
+                        <div id="builder-ru-hint" class="text-slate-800 font-medium text-sm sm:text-base"></div>
+                    </div>
+                    <button type="button" id="builder-listen-btn" class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold shadow-sm transition">
+                        🔊 Послушать образец
+                    </button>
+                </div>
+
+                <!-- Поле сборки -->
+                <div class="mb-4">
+                    <div class="text-xs font-semibold text-slate-500 mb-1.5">Ваш вариант строчки:</div>
+                    <div id="builder-answer-zone" class="min-h-[64px] p-3 rounded-2xl bg-sky-50/70 border-2 border-dashed border-sky-300 flex flex-wrap items-center gap-2 transition">
+                        <span class="text-slate-400 text-sm italic select-none">Нажимайте на слова ниже...</span>
+                    </div>
+                </div>
+
+                <!-- Банк перемешанных слов -->
+                <div class="mb-6">
+                    <div class="text-xs font-semibold text-slate-500 mb-1.5">Доступные слова:</div>
+                    <div id="builder-pool-zone" class="min-h-[64px] p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center gap-2"></div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="builder-clear-btn" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+                            Очистить строку
+                        </button>
+                    </div>
+                    <button type="button" id="builder-check-btn" class="px-6 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-sm transition active:scale-95">
+                        Проверить строчку
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЭТАП 4: Заполни пропуски -->
+        <section id="stage-4" class="stage-section hidden space-y-6">
+            <div class="pastel-card rounded-3xl p-6 sm:p-8">
+                <div class="mb-5">
+                    <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-semibold mb-1">Этап 4 из 5</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Заполни пропущенные слова</h2>
+                    <p class="text-slate-600 text-sm mt-1">
+                        Выберите подходящее слово из выпадающего списка в каждой строчке, чтобы восстановить припев и ключевые фразы куплетов.
+                    </p>
+                </div>
+
+                <div id="fill-blanks-container" class="space-y-4"></div>
+
+                <div class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <button type="button" onclick="initStage4()" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+                        Сбросить выбор
+                    </button>
+                    <button type="button" id="check-blanks-btn" class="px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm shadow-sm transition active:scale-95">
+                        Проверить все пропуски
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЭТАП 5: Финальный вызов — Спой по памяти! -->
+        <section id="stage-5" class="stage-section hidden space-y-6">
+            <div class="pastel-card rounded-3xl p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-semibold mb-1">Этап 5 из 5 — Финал</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Спой припев по памяти!</h2>
+                    </div>
+                </div>
+                <p class="text-slate-600 text-sm mb-5">
+                    Постепенно усложняйте задачу: сначала вспомните 30% слов, затем 60%, а на 3-м уровне восстановите припев по первым буквам! Вписывайте пропущенные слова в поля.
+                </p>
+
+                <!-- Переключатель сложности запоминания -->
+                <div class="flex flex-wrap gap-2 mb-6">
+                    <button type="button" data-mem-level="1" class="mem-level-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition">
+                        Уровень 1: Скрыто 30%
+                    </button>
+                    <button type="button" data-mem-level="2" class="mem-level-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        Уровень 2: Скрыто 60%
+                    </button>
+                    <button type="button" data-mem-level="3" class="mem-level-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        Уровень 3: Только первые буквы
+                    </button>
+                </div>
+
+                <!-- Карточка припева для воспроизведения по памяти -->
+                <div class="rounded-3xl bg-gradient-to-br from-sky-50/90 via-white to-rose-50/60 border border-sky-200/80 p-5 sm:p-7 space-y-4" id="memory-recall-lines"></div>
+
+                <div class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <button type="button" id="memory-reset-btn" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+                        Очистить поля
+                    </button>
+                    <button type="button" id="memory-check-btn" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition active:scale-95">
+                        Проверить себя!
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        /**
+         * Полный словарь всех английских слов, встречающихся в ключевых строках,
+         * с IPA-транскрипцией и точным контекстным переводом на русский язык.
+         */
+        const WORD_DICT = {
+            "i": { ipa: "[aɪ]", ru: "я" },
+            "want": { ipa: "[wɒnt]", ru: "хочу" },
+            "you": { ipa: "[juː]", ru: "ты / тебе / тебя" },
+            "to": { ipa: "[tuː]", ru: "частица инфинитива (чтобы)" },
+            "know": { ipa: "[nəʊ]", ru: "знать" },
+            "that": { ipa: "[ðæt]", ru: "что" },
+            "i'm": { ipa: "[aɪm]", ru: "я (есть)" },
+            "never": { ipa: "[ˈnev.ər]", ru: "никогда" },
+            "leaving": { ipa: "[ˈliː.vɪŋ]", ru: "не ухожу / не покидаю" },
+            "'cause": { ipa: "[kɒz]", ru: "потому что (сокращ. от because)" },
+            "cause": { ipa: "[kɒz]", ru: "потому что" },
+            "mrs.": { ipa: "[ˈmɪs.ɪz]", ru: "миссис / госпожа" },
+            "mrs": { ipa: "[ˈmɪs.ɪz]", ru: "миссис / госпожа" },
+            "snow": { ipa: "[snəʊ]", ru: "Снег (фамилия Снеговика)" },
+            "'til": { ipa: "[tɪl]", ru: "до (сокращ. от until)" },
+            "til": { ipa: "[tɪl]", ru: "до" },
+            "death": { ipa: "[deθ]", ru: "смерть ('til death — до самой смерти)" },
+            "we'll": { ipa: "[wiːl]", ru: "мы будем" },
+            "be": { ipa: "[biː]", ru: "быть / находиться" },
+            "freezing": { ipa: "[ˈfriː.zɪŋ]", ru: "замерзать / мёрзнуть" },
+            "let's": { ipa: "[lets]", ru: "давай (пойдём / сделаем)" },
+            "go": { ipa: "[ɡəʊ]", ru: "идти / отправимся" },
+            "below": { ipa: "[bɪˈləʊ]", ru: "ниже" },
+            "zero": { ipa: "[ˈzɪə.rəʊ]", ru: "ноль (below zero — ниже нуля)" },
+            "and": { ipa: "[ænd]", ru: "и" },
+            "hide": { ipa: "[haɪd]", ru: "спрячемся / скрываться" },
+            "from": { ipa: "[frɒm]", ru: "от" },
+            "the": { ipa: "[ðə]", ru: "определённый артикль" },
+            "sun": { ipa: "[sʌn]", ru: "солнце" },
+            "please": { ipa: "[pliːz]", ru: "пожалуйста" },
+            "don't": { ipa: "[dəʊnt]", ru: "не (делай)" },
+            "cry": { ipa: "[kraɪ]", ru: "плакать / лей" },
+            "no": { ipa: "[nəʊ]", ru: "никаких (усиление отрицания)" },
+            "tears": { ipa: "[tɪəz]", ru: "слёзы" },
+            "now": { ipa: "[naʊ]", ru: "сейчас" },
+            "it's": { ipa: "[ɪts]", ru: "это (сейчас)" },
+            "christmas": { ipa: "[ˈkrɪs.məs]", ru: "Рождество" },
+            "baby": { ipa: "[ˈbeɪ.bi]", ru: "малыш / милый" },
+            "snowman": { ipa: "[ˈsnəʊ.mæn]", ru: "снеговик" },
+            "not": { ipa: "[nɒt]", ru: "не" },
+            "in": { ipa: "[ɪn]", ru: "в / перед" },
+            "front": { ipa: "[frʌnt]", ru: "передняя часть (in front of — передо мной)" },
+            "of": { ipa: "[ɒv]", ru: "предлог родительного падежа" },
+            "me": { ipa: "[miː]", ru: "мне / меня / мной" },
+            "fear": { ipa: "[fɪər]", ru: "бояться / страшиться" },
+            "who'll": { ipa: "[huːl]", ru: "кто будет (сокращ. от who will)" },
+            "hear": { ipa: "[hɪər]", ru: "слышать / услышит" },
+            "my": { ipa: "[maɪ]", ru: "мои" },
+            "secrets": { ipa: "[ˈsiː.krəts]", ru: "секреты / тайны" },
+            "if": { ipa: "[ɪf]", ru: "если" },
+            "have": { ipa: "[hæv]", ru: "иметь (don't have — нет)" },
+            "ears": { ipa: "[ɪəz]", ru: "уши / ушей" }
+        };
+
+        /**
+         * Целевые строки песни (выделенные пользователем фрагменты припева и куплетов)
+         */
+        const CORE_CHORUS_LINES = [
+            {
+                id: "c1",
+                en: "I want you to know that I'm never leaving",
+                ru: "Я хочу, чтобы ты знал, что я никогда не уйду",
+                left: "I want you to know",
+                right: "that I'm never leaving"
+            },
+            {
+                id: "c2",
+                en: "'Cause I'm Mrs. Snow, 'til death we'll be freezing",
+                ru: "Ведь я миссис Снег, до самой смерти мы будем мёрзнуть вместе",
+                left: "'Cause I'm Mrs. Snow,",
+                right: "'til death we'll be freezing"
+            },
+            {
+                id: "c3",
+                en: "Let's go below zero and hide from the sun",
+                ru: "Давай уйдём туда, где ниже нуля, и спрячемся от солнца",
+                left: "Let's go below zero",
+                right: "and hide from the sun"
+            },
+            {
+                id: "c4",
+                en: "Please don't cry no tears now, it's Christmas, baby",
+                ru: "Пожалуйста, не лей слёз сейчас, ведь сейчас Рождество, малыш",
+                left: "Please don't cry no tears now,",
+                right: "it's Christmas, baby"
+            }
+        ];
+
+        const VERSE_KEY_LINES = [
+            {
+                id: "v1",
+                en: "Don't cry, snowman, not in front of me",
+                ru: "Не плачь, снеговик, только не при мне",
+                left: "Don't cry, snowman,",
+                right: "not in front of me"
+            },
+            {
+                id: "v2",
+                en: "Don't cry, snowman, don't you fear the sun",
+                ru: "Не плачь, снеговик, не бойся солнца",
+                left: "Don't cry, snowman, don't",
+                right: "you fear the sun"
+            },
+            {
+                id: "v3",
+                en: "Who'll hear my secrets if you don't have ears, baby?",
+                ru: "Кто услышит мои секреты, если у тебя не будет ушей, малыш?",
+                left: "Who'll hear my secrets",
+                right: "if you don't have ears, baby?"
+            }
+        ];
+
+        const ALL_LINES = [...CORE_CHORUS_LINES, ...VERSE_KEY_LINES];
+
+        // Глобальное состояние приложения
+        let currentAccent = "en-US";
+        let completedStages = new Set();
+        let activeWordEl = null;
+
+        /**
+         * Озвучивание текста через Web Speech API
+         */
+        function speakText(text, rate = 0.92) {
+            if (!("speechSynthesis" in window)) {
+                showBanner("Ваш браузер не поддерживает голосовое озвучивание.", "amber");
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = currentAccent;
+            utterance.rate = rate;
+            utterance.pitch = 1.02;
+
+            // Подбираем наиболее естественный голос выбранного акцента, если доступен
+            const voices = window.speechSynthesis.getVoices();
+            const preferred = voices.find(v => v.lang.includes(currentAccent) && (v.name.includes("Natural") || v.name.includes("Google") || v.name.includes("Samantha") || v.name.includes("Daniel")))
+                || voices.find(v => v.lang.includes(currentAccent));
+            if (preferred) {
+                utterance.voice = preferred;
+            }
+            window.speechSynthesis.speak(utterance);
+        }
+
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        /**
+         * Нормализация слова для поиска в словаре
+         */
+        function normalizeWord(raw) {
+            return raw.toLowerCase().replace(/^[.,!?;:"()]+|[.,!?;:"()]+$/g, "");
+        }
+
+        /**
+         * Разбивает строку на интерактивные спаны слов с поддержкой тултипа
+         */
+        function renderInteractiveText(sentence) {
+            const tokens = sentence.split(/(\s+)/);
+            return tokens.map(token => {
+                if (/^\s+$/.test(token)) return token;
+                const clean = normalizeWord(token);
+                if (!clean || !WORD_DICT[clean]) {
+                    return `<span>${token}</span>`;
+                }
+                return `<span class="word-token" data-word="${clean}" data-raw="${token.replace(/"/g, '&quot;')}">${token}</span>`;
+            }).join("");
+        }
+
+        /**
+         * Управление всплывающим словарём
+         */
+        const tooltip = document.getElementById("word-tooltip");
+        const ttWord = document.getElementById("tt-word");
+        const ttIpa = document.getElementById("tt-ipa");
+        const ttRu = document.getElementById("tt-ru");
+        const ttSpeakBtn = document.getElementById("tt-speak-btn");
+        let currentTooltipWord = "";
+
+        function showWordTooltip(targetEl) {
+            const key = targetEl.getAttribute("data-word");
+            const entry = WORD_DICT[key];
+            if (!entry) return;
+
+            if (activeWordEl) activeWordEl.classList.remove("active-word");
+            activeWordEl = targetEl;
+            activeWordEl.classList.add("active-word");
+
+            currentTooltipWord = targetEl.getAttribute("data-raw").replace(/[,!?;:]/g, "");
+            ttWord.textContent = currentTooltipWord;
+            ttIpa.textContent = entry.ipa;
+            ttRu.textContent = entry.ru;
+
+            tooltip.classList.remove("hidden");
+
+            const rect = targetEl.getBoundingClientRect();
+            const ttRect = tooltip.getBoundingClientRect();
+
+            let top = rect.top - ttRect.height - 10;
+            if (top < 10) {
+                top = rect.bottom + 10;
+            }
+            let left = rect.left + (rect.width / 2) - (ttRect.width / 2);
+            left = Math.max(12, Math.min(left, window.innerWidth - ttRect.width - 12));
+
+            tooltip.style.top = `${top}px`;
+            tooltip.style.left = `${left}px`;
+        }
+
+        function hideWordTooltip() {
+            tooltip.classList.add("hidden");
+            if (activeWordEl) {
+                activeWordEl.classList.remove("active-word");
+                activeWordEl = null;
+            }
+        }
+
+        // Делегирование событий наведения и клика для всех интерактивных слов
+        document.addEventListener("mouseover", (e) => {
+            const wordEl = e.target.closest(".word-token");
+            if (wordEl) {
+                showWordTooltip(wordEl);
+            }
+        });
+
+        document.addEventListener("click", (e) => {
+            const wordEl = e.target.closest(".word-token");
+            if (wordEl) {
+                showWordTooltip(wordEl);
+                const cleanSpeak = wordEl.getAttribute("data-raw").replace(/[,!?;:]/g, "");
+                speakText(cleanSpeak, 0.88);
+                return;
+            }
+            if (!e.target.closest("#word-tooltip")) {
+                hideWordTooltip();
+            }
+        });
+
+        ttSpeakBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (currentTooltipWord) {
+                speakText(currentTooltipWord, 0.85);
+            }
+        });
+
+        /**
+         * Переключение акцента (US / UK)
+         */
+        const accentUsBtn = document.getElementById("accent-us");
+        const accentGbBtn = document.getElementById("accent-gb");
+
+        accentUsBtn.addEventListener("click", () => {
+            currentAccent = "en-US";
+            accentUsBtn.className = "px-3 py-1 rounded-xl font-medium bg-sky-600 text-white shadow-sm transition";
+            accentGbBtn.className = "px-3 py-1 rounded-xl font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+            speakText("Let's go below zero", 0.92);
+        });
+
+        accentGbBtn.addEventListener("click", () => {
+            currentAccent = "en-GB";
+            accentGbBtn.className = "px-3 py-1 rounded-xl font-medium bg-sky-600 text-white shadow-sm transition";
+            accentUsBtn.className = "px-3 py-1 rounded-xl font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+            speakText("Let's go below zero", 0.92);
+        });
+
+        /**
+         * Уведомления (вместо alert)
+         */
+        function showBanner(msg, tone = "emerald") {
+            const banner = document.getElementById("status-banner");
+            const text = document.getElementById("status-text");
+            const styles = {
+                emerald: "bg-emerald-50 border border-emerald-200 text-emerald-800",
+                amber: "bg-amber-50 border border-amber-200 text-amber-800",
+                rose: "bg-rose-50 border border-rose-200 text-rose-800",
+                sky: "bg-sky-50 border border-sky-200 text-sky-800"
+            };
+            banner.className = `mb-5 rounded-2xl px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 transition-all ${styles[tone] || styles.sky}`;
+            text.textContent = msg;
+            banner.classList.remove("hidden");
+        }
+
+        function hideBanner() {
+            document.getElementById("status-banner").classList.add("hidden");
+        }
+
+        /**
+         * Переключение вкладок этапов и обновление прогресса
+         */
+        function switchStage(stageNum) {
+            hideBanner();
+            hideWordTooltip();
+            document.querySelectorAll(".stage-section").forEach(sec => sec.classList.add("hidden"));
+            document.getElementById(`stage-${stageNum}`).classList.remove("hidden");
+
+            document.querySelectorAll(".stage-tab").forEach(tab => {
+                const s = Number(tab.getAttribute("data-stage"));
+                if (s === stageNum) {
+                    tab.classList.add("border-sky-400", "bg-sky-50/80");
+                    tab.classList.remove("border-transparent");
+                } else {
+                    tab.classList.remove("border-sky-400", "bg-sky-50/80");
+                    tab.classList.add("border-transparent");
+                }
+            });
+        }
+
+        document.querySelectorAll(".stage-tab").forEach(tab => {
+            tab.addEventListener("click", () => {
+                switchStage(Number(tab.getAttribute("data-stage")));
+            });
+        });
+
+        function markStageCompleted(stageNum) {
+            completedStages.add(stageNum);
+            const badge = document.getElementById(`badge-stage-${stageNum}`);
+            if (badge) {
+                badge.textContent = "✓";
+                badge.className = "text-xs font-bold text-emerald-600 bg-emerald-100 px-1.5 py-0.5 rounded-full";
+            }
+            const count = completedStages.size;
+            document.getElementById("progress-label").textContent = `${count} / 5`;
+            document.getElementById("progress-bar").style.width = `${(count / 5) * 100}%`;
+        }
+
+        function completeStage(current, next) {
+            markStageCompleted(current);
+            if (next) {
+                switchStage(next);
+                showBanner(`Отлично! Этап ${current} выполнен. Переходим к Этапу ${next}.`, "emerald");
+            }
+        }
+
+        /* =========================================================================
+           ЭТАП 1: Инициализация интерактивного глоссария и озвучки строк
+           ========================================================================= */
+        function initStage1() {
+            const chorusContainer = document.getElementById("stage1-chorus-list");
+            const verseContainer = document.getElementById("stage1-verse-list");
+
+            const buildCard = (line, accentClass) => `
+                <div class="rounded-2xl ${accentClass} p-4 flex items-start sm:items-center justify-between gap-3 transition hover:shadow-sm">
+                    <div class="flex items-start gap-3">
+                        <button type="button" onclick="speakText('${line.en.replace(/'/g, "\\'")}', 0.9)" title="Прослушать всю строчку"
+                            class="mt-0.5 shrink-0 w-9 h-9 rounded-xl bg-white hover:bg-sky-100 text-sky-700 border border-sky-200 flex items-center justify-center shadow-xs transition active:scale-95">
+                            🔊
+                        </button>
+                        <div>
+                            <div class="text-base sm:text-lg font-semibold text-slate-800 leading-relaxed">
+                                ${renderInteractiveText(line.en)}
+                            </div>
+                            <div class="text-xs sm:text-sm text-slate-500 mt-0.5">${line.ru}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            chorusContainer.innerHTML = CORE_CHORUS_LINES.map(l => buildCard(l, "bg-sky-50/75 border border-sky-200/70")).join("");
+            verseContainer.innerHTML = VERSE_KEY_LINES.map(l => buildCard(l, "bg-amber-50/60 border border-amber-200/70")).join("");
+
+            document.getElementById("play-all-chorus-btn").addEventListener("click", () => {
+                const fullText = CORE_CHORUS_LINES.map(l => l.en).join(". ");
+                speakText(fullText, 0.88);
+            });
+        }
+
+        /* =========================================================================
+           ЭТАП 2: Соедини половинки строк (Match the Halves)
+           ========================================================================= */
+        let selectedLeftId = null;
+        let selectedRightId = null;
+        let matchedIds = new Set();
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function initStage2() {
+            selectedLeftId = null;
+            selectedRightId = null;
+            matchedIds.clear();
+            document.getElementById("match-counter").textContent = "0";
+            document.getElementById("match-total").textContent = ALL_LINES.length;
+
+            const leftItems = shuffleArray(ALL_LINES);
+            const rightItems = shuffleArray(ALL_LINES);
+
+            const leftCol = document.getElementById("match-left-col");
+            const rightCol = document.getElementById("match-right-col");
+
+            leftCol.innerHTML = leftItems.map(item => `
+                <div data-side="left" data-id="${item.id}" class="match-card cursor-pointer rounded-2xl p-3.5 bg-sky-50/80 border-2 border-sky-200/80 hover:border-sky-400 text-sm sm:text-base font-medium text-slate-800 transition select-none">
+                    ${renderInteractiveText(item.left)}
+                </div>
+            `).join("");
+
+            rightCol.innerHTML = rightItems.map(item => `
+                <div data-side="right" data-id="${item.id}" class="match-card cursor-pointer rounded-2xl p-3.5 bg-amber-50/80 border-2 border-amber-200/80 hover:border-amber-400 text-sm sm:text-base font-medium text-slate-800 transition select-none">
+                    ${renderInteractiveText(item.right)}
+                </div>
+            `).join("");
+
+            document.querySelectorAll(".match-card").forEach(card => {
+                card.addEventListener("click", (e) => {
+                    // Если кликнули по слову, показываем словарь, но также позволяем выбрать карточку
+                    const side = card.getAttribute("data-side");
+                    const id = card.getAttribute("data-id");
+                    if (matchedIds.has(id)) return;
+
+                    if (side === "left") {
+                        selectedLeftId = id;
+                    } else {
+                        selectedRightId = id;
+                    }
+                    updateMatchSelectionUI();
+                    checkMatchPair();
+                });
+            });
+        }
+
+        function updateMatchSelectionUI() {
+            document.querySelectorAll(".match-card").forEach(card => {
+                const side = card.getAttribute("data-side");
+                const id = card.getAttribute("data-id");
+                if (matchedIds.has(id)) return;
+
+                const isSelected = (side === "left" && selectedLeftId === id) || (side === "right" && selectedRightId === id);
+                if (isSelected) {
+                    card.classList.add("ring-2", "ring-indigo-400", "bg-indigo-50", "border-indigo-400");
+                } else {
+                    card.classList.remove("ring-2", "ring-indigo-400", "bg-indigo-50", "border-indigo-400");
+                }
+            });
+        }
+
+        function checkMatchPair() {
+            if (!selectedLeftId || !selectedRightId) return;
+
+            const leftCard = document.querySelector(`.match-card[data-side="left"][data-id="${selectedLeftId}"]`);
+            const rightCard = document.querySelector(`.match-card[data-side="right"][data-id="${selectedRightId}"]`);
+
+            if (selectedLeftId === selectedRightId) {
+                matchedIds.add(selectedLeftId);
+                [leftCard, rightCard].forEach(c => {
+                    c.className = "match-card rounded-2xl p-3.5 bg-emerald-50 border-2 border-emerald-400 text-emerald-900 text-sm sm:text-base font-semibold transition opacity-90";
+                });
+                const lineObj = ALL_LINES.find(l => l.id === selectedLeftId);
+                if (lineObj) speakText(lineObj.en, 0.92);
+
+                selectedLeftId = null;
+                selectedRightId = null;
+                document.getElementById("match-counter").textContent = matchedIds.size;
+
+                if (matchedIds.size === ALL_LINES.length) {
+                    markStageCompleted(2);
+                    showBanner("Превосходно! Вы верно соединили все 7 строчек! Переходим к сборке из слов.", "emerald");
+                    setTimeout(() => switchStage(3), 1600);
+                }
+            } else {
+                [leftCard, rightCard].forEach(c => {
+                    c.classList.add("shake-gentle", "border-rose-400", "bg-rose-50");
+                    setTimeout(() => {
+                        c.classList.remove("shake-gentle", "border-rose-400", "bg-rose-50", "ring-2", "ring-indigo-400", "bg-indigo-50", "border-indigo-400");
+                    }, 450);
+                });
+                selectedLeftId = null;
+                selectedRightId = null;
+            }
+        }
+
+        /* =========================================================================
+           ЭТАП 3: Собери строку из слов (Word Order Builder)
+           ========================================================================= */
+        const BUILDER_LINES = [
+            ...CORE_CHORUS_LINES,
+            VERSE_KEY_LINES[0],
+            VERSE_KEY_LINES[1]
+        ];
+        let builderIndex = 0;
+        let builderPool = [];
+        let builderChosen = [];
+
+        function initStage3(idx = 0) {
+            builderIndex = idx;
+            const currentLine = BUILDER_LINES[builderIndex];
+            document.getElementById("builder-progress-badge").textContent = `Строка ${builderIndex + 1} из ${BUILDER_LINES.length}`;
+            document.getElementById("builder-ru-hint").textContent = currentLine.ru;
+
+            const words = currentLine.en.split(/\s+/);
+            builderPool = shuffleArray(words.map((w, i) => ({ id: i, text: w })));
+            builderChosen = [];
+            renderBuilderZones();
+        }
+
+        function renderBuilderZones() {
+            const answerZone = document.getElementById("builder-answer-zone");
+            const poolZone = document.getElementById("builder-pool-zone");
+
+            if (builderChosen.length === 0) {
+                answerZone.innerHTML = `<span class="text-slate-400 text-sm italic select-none">Нажимайте на слова ниже...</span>`;
+            } else {
+                answerZone.innerHTML = builderChosen.map((item, idx) => `
+                    <button type="button" data-chosen-idx="${idx}" class="chosen-tile px-3 py-1.5 rounded-xl bg-white border border-sky-300 text-slate-800 font-semibold text-sm sm:text-base shadow-xs hover:bg-rose-50 hover:border-rose-300 transition">
+                        ${renderInteractiveText(item.text)}
+                    </button>
+                `).join("");
+            }
+
+            poolZone.innerHTML = builderPool.map((item, idx) => `
+                <button type="button" data-pool-idx="${idx}" class="pool-tile px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 font-medium text-sm sm:text-base shadow-xs hover:border-sky-400 hover:bg-sky-50 transition">
+                    ${renderInteractiveText(item.text)}
+                </button>
+            `).join("");
+
+            document.querySelectorAll(".pool-tile").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const idx = Number(btn.getAttribute("data-pool-idx"));
+                    const [moved] = builderPool.splice(idx, 1);
+                    builderChosen.push(moved);
+                    renderBuilderZones();
+                });
+            });
+
+            document.querySelectorAll(".chosen-tile").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const idx = Number(btn.getAttribute("data-chosen-idx"));
+                    const [moved] = builderChosen.splice(idx, 1);
+                    builderPool.push(moved);
+                    renderBuilderZones();
+                });
+            });
+        }
+
+        document.getElementById("builder-listen-btn").addEventListener("click", () => {
+            speakText(BUILDER_LINES[builderIndex].en, 0.9);
+        });
+
+        document.getElementById("builder-clear-btn").addEventListener("click", () => {
+            initStage3(builderIndex);
+        });
+
+        document.getElementById("builder-check-btn").addEventListener("click", () => {
+            const currentLine = BUILDER_LINES[builderIndex];
+            const attempt = builderChosen.map(i => i.text).join(" ");
+
+            if (attempt === currentLine.en) {
+                speakText(currentLine.en, 0.92);
+                if (builderIndex + 1 < BUILDER_LINES.length) {
+                    showBanner("Верно! Отличная работа, переходим к следующей строчке.", "emerald");
+                    setTimeout(() => {
+                        hideBanner();
+                        initStage3(builderIndex + 1);
+                    }, 1100);
+                } else {
+                    markStageCompleted(3);
+                    showBanner("Браво! Вы собрали все строчки из слов! Переходим к Этапу 4.", "emerald");
+                    setTimeout(() => switchStage(4), 1500);
+                }
+            } else {
+                const az = document.getElementById("builder-answer-zone");
+                az.classList.add("shake-gentle", "border-rose-400", "bg-rose-50/70");
+                showBanner("Порядок слов пока не совсем совпадает. Попробуйте переставить плитки или прослушайте образец.", "rose");
+                setTimeout(() => {
+                    az.classList.remove("shake-gentle", "border-rose-400", "bg-rose-50/70");
+                }, 500);
+            }
+        });
+
+        /* =========================================================================
+           ЭТАП 4: Заполни пропуски (Fill in the Blanks)
+           ========================================================================= */
+        const BLANKS_DATA = [
+            {
+                id: "b1",
+                prefix: "I want you to ",
+                answer: "know",
+                options: ["know", "snow", "now"],
+                suffix: " that I'm never leaving",
+                full: "I want you to know that I'm never leaving"
+            },
+            {
+                id: "b2",
+                prefix: "'Cause I'm Mrs. Snow, 'til death we'll be ",
+                answer: "freezing",
+                options: ["leaving", "freezing", "crying"],
+                suffix: "",
+                full: "'Cause I'm Mrs. Snow, 'til death we'll be freezing"
+            },
+            {
+                id: "b3",
+                prefix: "Let's go ",
+                answer: "below",
+                options: ["above", "below", "front"],
+                suffix: " zero and hide from the sun",
+                full: "Let's go below zero and hide from the sun"
+            },
+            {
+                id: "b4",
+                prefix: "Please don't cry no ",
+                answer: "tears",
+                options: ["ears", "tears", "secrets"],
+                suffix: " now, it's Christmas, baby",
+                full: "Please don't cry no tears now, it's Christmas, baby"
+            },
+            {
+                id: "b5",
+                prefix: "Don't cry, snowman, don't you ",
+                answer: "fear",
+                options: ["hear", "fear", "hide"],
+                suffix: " the sun",
+                full: "Don't cry, snowman, don't you fear the sun"
+            },
+            {
+                id: "b6",
+                prefix: "Who'll hear my ",
+                answer: "secrets",
+                options: ["secrets", "seasons", "snowman"],
+                suffix: " if you don't have ears, baby?",
+                full: "Who'll hear my secrets if you don't have ears, baby?"
+            }
+        ];
+
+        function initStage4() {
+            const container = document.getElementById("fill-blanks-container");
+            container.innerHTML = BLANKS_DATA.map((item, idx) => `
+                <div class="blank-row rounded-2xl bg-slate-50/90 border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed flex flex-wrap items-center gap-1.5">
+                        <span class="text-xs font-bold text-slate-400 mr-1">${idx + 1}.</span>
+                        <span>${renderInteractiveText(item.prefix)}</span>
+                        <select data-blank-id="${item.id}" class="blank-select px-3 py-1 rounded-xl bg-white border-2 border-sky-300 text-sky-900 font-semibold focus:outline-none focus:border-sky-500 transition">
+                            <option value="">— выбрать —</option>
+                            ${item.options.map(opt => `<option value="${opt}">${opt}</option>`).join("")}
+                        </select>
+                        <span>${renderInteractiveText(item.suffix)}</span>
+                    </div>
+                    <button type="button" onclick="speakText('${item.full.replace(/'/g, "\\'")}', 0.9)" title="Прослушать строку"
+                        class="w-8 h-8 rounded-xl bg-white hover:bg-sky-100 text-sky-700 border border-slate-200 flex items-center justify-center text-xs shrink-0">
+                        🔊
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        document.getElementById("check-blanks-btn").addEventListener("click", () => {
+            let correctCount = 0;
+            BLANKS_DATA.forEach(item => {
+                const selectEl = document.querySelector(`.blank-select[data-blank-id="${item.id}"]`);
+                const val = selectEl.value;
+                if (val === item.answer) {
+                    correctCount++;
+                    selectEl.className = "blank-select px-3 py-1 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-emerald-900 font-semibold transition";
+                } else {
+                    selectEl.className = "blank-select px-3 py-1 rounded-xl bg-rose-50 border-2 border-rose-400 text-rose-900 font-semibold shake-gentle transition";
+                }
+            });
+
+            if (correctCount === BLANKS_DATA.length) {
+                markStageCompleted(4);
+                showBanner("Идеально! Все пропуски заполнены верно! Переходим к финальному этапу.", "emerald");
+                setTimeout(() => switchStage(5), 1500);
+            } else {
+                showBanner(`Правильно заполнено ${correctCount} из ${BLANKS_DATA.length}. Исправьте выделенные розовым слова и проверьте снова.`, "amber");
+            }
+        });
+
+        /* =========================================================================
+           ЭТАП 5: Финальный вызов — Спой по памяти! (3 уровня сложности)
+           ========================================================================= */
+        let currentMemLevel = 1;
+
+        // Индексы скрываемых слов для каждого уровня в 4 главных строчках припева
+        const MEMORY_CONFIG = {
+            1: [
+                [1, 4, 8],       // I [want] you to [know] that I'm never [leaving]
+                [2, 5, 7],       // 'Cause I'm [Mrs.] Snow, 'til [death] we'll be [freezing]
+                [2, 3, 8],       // Let's go [below] [zero] and hide from the [sun]
+                [2, 4, 7]        // Please don't [cry] no [tears] now, it's [Christmas], baby
+            ],
+            2: [
+                [1, 4, 7, 8],    // I [want] you to [know] that I'm [never] [leaving]
+                [1, 2, 3, 5, 7], // 'Cause [I'm] [Mrs.] [Snow], 'til [death] we'll be [freezing]
+                [1, 2, 3, 5, 8], // Let's [go] [below] [zero] and [hide] from the [sun]
+                [1, 2, 4, 7, 8]  // Please [don't] [cry] no [tears] now, it's [Christmas], [baby]
+            ],
+            3: [
+                [1, 2, 4, 6, 7, 8], // Почти все значимые слова с подсказкой первой буквы
+                [1, 2, 3, 4, 5, 7],
+                [0, 1, 2, 3, 5, 8],
+                [0, 1, 2, 4, 5, 7, 8]
+            ]
+        };
+
+        function initStage5(level = 1) {
+            currentMemLevel = level;
+            document.querySelectorAll(".mem-level-btn").forEach(btn => {
+                const lvl = Number(btn.getAttribute("data-mem-level"));
+                if (lvl === level) {
+                    btn.className = "mem-level-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition";
+                } else {
+                    btn.className = "mem-level-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+                }
+            });
+
+            const container = document.getElementById("memory-recall-lines");
+            const hiddenMap = MEMORY_CONFIG[level];
+
+            container.innerHTML = CORE_CHORUS_LINES.map((line, lineIdx) => {
+                const words = line.en.split(/\s+/);
+                const hiddenIndices = hiddenMap[lineIdx] || [];
+
+                const lineHtml = words.map((rawWord, wIdx) => {
+                    if (!hiddenIndices.includes(wIdx)) {
+                        return renderInteractiveText(rawWord);
+                    }
+                    // Отделяем пунктуацию в конце слова (например, запятую)
+                    const match = rawWord.match(/^([A-Za-z']+)([.,!?;:]*)$/);
+                    const coreWord = match ? match[1] : rawWord;
+                    const punct = match ? match[2] : "";
+                    const placeholder = level === 3 ? `${coreWord[0]}...` : `${"_".repeat(Math.min(coreWord.length, 6))}`;
+                    const widthCh = Math.max(coreWord.length + 2, 6);
+
+                    return `<span class="inline-flex items-center"><input type="text" autocomplete="off" autocorrect="off" spellcheck="false"
+                        data-expected="${coreWord.toLowerCase()}"
+                        placeholder="${placeholder}"
+                        style="width: ${widthCh}ch"
+                        class="mem-input mx-0.5 px-2 py-0.5 text-center rounded-lg bg-white border-2 border-indigo-300 text-indigo-950 font-semibold text-sm sm:text-base focus:outline-none focus:border-indigo-600 transition" />${punct}</span>`;
+                }).join(" ");
+
+                return `
+                    <div class="rounded-2xl bg-white/90 border border-slate-200/80 p-4 shadow-2xs">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="text-base sm:text-lg font-medium text-slate-800 leading-loose flex flex-wrap items-center gap-y-1">
+                                ${lineHtml}
+                            </div>
+                            <button type="button" onclick="speakText('${line.en.replace(/'/g, "\\'")}', 0.9)" title="Прослушать строку"
+                                class="shrink-0 w-8 h-8 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs">
+                                🔊
+                            </button>
+                        </div>
+                        <div class="text-xs text-slate-500 mt-1">${line.ru}</div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        document.querySelectorAll(".mem-level-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                hideBanner();
+                initStage5(Number(btn.getAttribute("data-mem-level")));
+            });
+        });
+
+        document.getElementById("memory-reset-btn").addEventListener("click", () => {
+            initStage5(currentMemLevel);
+        });
+
+        document.getElementById("memory-check-btn").addEventListener("click", () => {
+            const inputs = document.querySelectorAll(".mem-input");
+            let allRight = true;
+            let rightCount = 0;
+
+            inputs.forEach(inp => {
+                const expected = inp.getAttribute("data-expected");
+                const actual = inp.value.trim().toLowerCase().replace(/[.,!?;:]/g, "");
+                if (actual === expected) {
+                    rightCount++;
+                    inp.classList.remove("border-indigo-300", "border-rose-400", "bg-rose-50");
+                    inp.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-900");
+                } else {
+                    allRight = false;
+                    inp.classList.remove("border-indigo-300", "border-emerald-500", "bg-emerald-50");
+                    inp.classList.add("border-rose-400", "bg-rose-50", "shake-gentle");
+                    setTimeout(() => inp.classList.remove("shake-gentle"), 400);
+                }
+            });
+
+            if (allRight) {
+                markStageCompleted(5);
+                const fullChorus = CORE_CHORUS_LINES.map(l => l.en).join(". ");
+                speakText(fullChorus, 0.92);
+                if (currentMemLevel < 3) {
+                    showBanner(`Потрясающе! Уровень ${currentMemLevel} пройден без единой ошибки! Попробуйте Уровень ${currentMemLevel + 1} для закрепления.`, "emerald");
+                } else {
+                    showBanner("🎉 Поздравляем! Вы полностью выучили главный припев песни «Snowman» наизусть!", "emerald");
+                }
+            } else {
+                showBanner(`Верно вписано ${rightCount} из ${inputs.length} слов. Проверьте розовые поля и попробуйте снова!`, "amber");
+            }
+        });
+
+        // Запуск всех этапов при загрузке страницы
+        window.addEventListener("DOMContentLoaded", () => {
+            initStage1();
+            initStage2();
+            initStage3(0);
+            initStage4();
+            initStage5(1);
+        });
+    </script>
+</body>
+</html>
