@@ -1,0 +1,225 @@
+<title>Home, Sweet Home: Listen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Layout: one calm column of word "keys" grouped by exercise; sticky control strip on top */
+:root{--bg:#F7F5F0;--card:#FFFFFF;--ink:#1E2A3A;--soft:#55606E;--line:#E3DED3;--accent:#2F6690;--key:#FFF4CF;--keyline:#F0D98A;--on:#F6C343;
+--ok:#1F6B4A;--okbg:#E3F4EA;--bad:#A3404B;--badbg:#FBE7E9;
+--display:'Rubik','Nunito',Arial,sans-serif;--body:'Nunito',Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151B24;--card:#1E2631;--ink:#E8EDF3;--soft:#A7B1BE;--line:#2E3946;--accent:#8DB8E0;--key:#2A2F38;--keyline:#4A5260;--on:#C89A1E;--ok:#8FD6B2;--okbg:#1D3A2E;--bad:#F0A3AB;--badbg:#42232A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151B24;--card:#1E2631;--ink:#E8EDF3;--soft:#A7B1BE;--line:#2E3946;--accent:#8DB8E0;--key:#2A2F38;--keyline:#4A5260;--on:#C89A1E;--ok:#8FD6B2;--okbg:#1D3A2E;--bad:#F0A3AB;--badbg:#42232A;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 60px;display:flex;flex-direction:column;gap:28px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header h1{font-family:var(--display);font-size:clamp(30px,6vw,44px);margin:0;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--soft)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--ink);font:700 15px var(--body);padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{color:var(--accent);font-weight:800;font-size:15px;text-decoration:none;padding:6px 10px;border-radius:8px}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:80px}
+.eyebrow{font:800 13px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0}
+h2{font-family:var(--display);font-size:26px;margin:0}
+.hint{margin:0;color:var(--soft)}
+.keys{display:flex;flex-wrap:wrap;gap:10px}
+.k{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--keyline);background:var(--key);color:var(--ink);font:700 18px var(--body);padding:9px 14px;border-radius:12px;cursor:pointer}
+.k svg{width:18px;height:18px;flex:none;fill:var(--accent)}
+.k.playing{background:var(--on);border-color:var(--on)}
+.group{display:flex;flex-direction:column;gap:8px}
+.group h3{margin:0;font:800 15px var(--body);color:var(--soft)}
+.all{align-self:flex-start;border:0;background:var(--accent);color:var(--bg);font:700 15px var(--display);padding:9px 18px;border-radius:999px;cursor:pointer}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.rows .k{justify-content:flex-start;font-size:20px;padding:12px 16px}
+.k .tr{font:400 15px var(--body);color:var(--soft);margin-left:auto}
+.quiz{display:flex;flex-direction:column;gap:10px}
+.q{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.q .v1{font:700 20px var(--body)}
+.q input{min-width:0;font:700 18px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--keyline);border-radius:10px;padding:8px 12px}
+.q button{border:0;background:var(--accent);color:var(--bg);font:700 15px var(--display);padding:9px 14px;border-radius:10px;cursor:pointer}
+.q .fb{grid-column:1/-1;margin:0;font-weight:700;font-size:16px}
+.q.right{background:var(--okbg);border-color:var(--ok)}.q.right .fb{color:var(--ok)}
+.q.wrong{background:var(--badbg);border-color:var(--bad)}.q.wrong .fb{color:var(--bad)}
+.score{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.score p{margin:0;font:700 18px var(--display)}
+.ghost{border:1px solid var(--accent);background:transparent;color:var(--accent);font:700 15px var(--display);padding:8px 16px;border-radius:999px;cursor:pointer}
+.rows .k{flex-wrap:wrap;text-align:left;row-gap:2px}
+.k .ipa{font:400 16px var(--body);color:var(--accent);flex-basis:100%;padding-left:26px}
+.k .bad{flex-basis:100%;padding-left:26px;font:400 15px var(--body);color:var(--soft)}
+.warn{background:var(--key);border:1px solid var(--keyline);border-radius:12px;padding:12px 16px;margin:0}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+<header>
+<h1>Home, Sweet Home: Listen</h1>
+<p>Нажми на слово или фразу — послушай и повтори вслух 2–3 раза. Синим — транскрипция.</p>
+</header>
+<p class="warn" id="nosound" hidden>Этот браузер не умеет озвучивать текст. Открой страницу в Chrome, Safari или Edge.</p>
+<div class="bar">
+<div class="seg" role="group" aria-label="Скорость"><button type="button" id="sp-n" aria-pressed="true">Обычно</button><button type="button" id="sp-s" aria-pressed="false">Медленно</button></div>
+<div class="seg" role="group" aria-label="Акцент"><button type="button" id="ac-gb" aria-pressed="true">UK</button><button type="button" id="ac-us" aria-pressed="false">US</button></div>
+<nav aria-label="Разделы"><a href="#titles">Mr / Mrs</a><a href="#who">WHO</a><a href="#check_who">Проверка</a><a href="#meals">Meals</a><a href="#late">Late</a><a href="#freq">Частота</a><a href="#rooms">Комнаты</a><a href="#furniture">Мебель</a><a href="#difficult">Трудные слова</a><a href="#reading">Текст</a></nav>
+</div>
+<section id="titles">
+<p class="eyebrow">Mission 1</p>
+<h2>Mr, Miss, Mrs, Ms</h2><p class="hint">Нажми, послушай и повтори.</p>
+<div class="keys rows" data-words="Mr Brown|Miss Green|Mrs Smith|Ms Taylor" data-ipa="/ˈmɪstər/|/mɪs/|/ˈmɪsɪz/|/mɪz/" data-tr="мужчина|незамужняя|замужняя|неважно"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="who">
+<p class="eyebrow">Mission 3</p>
+<h2>Вопрос с WHO</h2><p class="hint">Послушай и повтори.</p>
+<div class="keys rows" data-words="Who cooks dinner?|Who listens to music?|Who does homework?|Who cleans the room?|Who plays tennis?|Who does sport?|Who lives here?" data-ipa="||||||" data-tr="Кто готовит ужин?|Кто слушает музыку?|Кто делает домашнее задание?|Кто убирает комнату?|Кто играет в теннис?|Кто занимается спортом?|Кто здесь живёт?"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="check_who">
+<p class="eyebrow">Self-check · Mission 3</p>
+<h2>Проверь: вопросы с WHO</h2><p class="hint">Сначала напиши ответы в PDF. Потом нажми на предложение — услышишь правильный вопрос.</p>
+<div class="keys rows" data-words="My grandma bakes cakes.::Who bakes cakes?|My brother plays the guitar.::Who plays the guitar?|Tom swims every day.::Who swims every day?|My sister washes the dishes.::Who washes the dishes?|Jack plays computer games.::Who plays computer games?|My dad makes breakfast.::Who makes breakfast?|Anna does the shopping.::Who does the shopping?|Ben goes to bed late.::Who goes to bed late?" data-ipa="|||||||" data-tr="|||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="meals">
+<p class="eyebrow">Mission 4</p>
+<h2>Приёмы пищи</h2><p class="hint">Нажми, послушай и повтори.</p>
+<div class="keys rows" data-words="have breakfast|have lunch|have dinner|make breakfast|cook dinner|before breakfast|after dinner|We have lunch at one." data-ipa="|||||||" data-tr="завтракать|обедать|ужинать|готовить завтрак|готовить ужин|перед завтраком|после ужина|Мы обедаем в час."></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="late">
+<p class="eyebrow">Mission 4</p>
+<h2>To be late for</h2><p class="hint">Послушай и повтори.</p>
+<div class="keys rows" data-words="be late for school|be late for a lesson|be late for work|be late for a meeting|My dad is never late for work.|They are often late for training.|Is your dad late for work? Yes, he is." data-ipa="||||||" data-tr="опаздывать в школу|опаздывать на урок|опаздывать на работу|опаздывать на встречу|||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="freq">
+<p class="eyebrow">Mission 4</p>
+<h2>Прислівники частоти</h2><p class="hint">Послушай и повтори.</p>
+<div class="keys rows" data-words="always|usually|often|sometimes|never|I always walk to school.|She sometimes reads comics.|She is never angry.|We are usually hungry after training." data-ipa="||||||||" data-tr="всегда|обычно|часто|иногда|никогда||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="rooms">
+<p class="eyebrow">Mission 5</p>
+<h2>Комнаты</h2><p class="hint">Нажми на слово, послушай и повтори.</p>
+<div class="keys rows" data-words="bedroom|bathroom|living room|kitchen|dining room|study|hall|garage|garden" data-ipa="||||||||" data-tr="спальня|ванная комната|гостиная|кухня|столовая|кабинет|прихожая|гараж|сад"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="furniture">
+<p class="eyebrow">Mission 5</p>
+<h2>Мебель</h2><p class="hint">Нажми на слово, послушай и повтори.</p>
+<div class="keys rows" data-words="armchair|sofa|bed|wardrobe|shelf|table|chair|radiator|cupboard|fridge|cooker|sink|bath|shower|toilet" data-ipa="||||||||||||||" data-tr="кресло|диван|кровать|шкаф для одежды|полка|стол|стул|батарея отопления|шкаф для посуды|холодильник|кухонная плита|раковина|ванна|душ|унитаз"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="difficult">
+<p class="eyebrow">Mission 5</p>
+<h2>Трудные слова</h2><p class="hint">Послушай внимательно и повтори 2–3 раза.</p>
+<div class="keys rows" data-words="furniture|cupboard|wardrobe|armchair|fridge|radiator|shelf|cooker|a piece of furniture|two shelves" data-ipa="/ˈfɜːrnɪtʃər/|/ˈkʌbərd/|/ˈwɔːrdroʊb/|/ˈɑːrmtʃer/|/frɪdʒ/|/ˈreɪdieɪtər/|/ʃelf/|/ˈkʊkər/||" data-tr="фёрничэр|кабэрд|уордроуб|армчэр|фридж|рэйдиэйтэр|шелф|кукэр||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слушать все</button>
+</section>
+
+<section id="reading">
+<p class="eyebrow">Mission 7</p>
+<h2>Ice cream in a shoe!</h2><p class="hint">Послушай текст по предложениям.</p>
+<div class="keys rows" data-words="The Haines Shoe House is in the USA.|It is a very unusual house because it looks like a big shoe.|The house has got a living room, a kitchen and bedrooms.|There is a sofa in the living room.|The kitchen has got a cooker, a fridge and a sink.|The fridge keeps food fresh, and you wash things in the sink.|There are beds and wardrobes in the bedrooms.|It looks unusual outside, but inside it has many things that we have in a normal house.|Today people can buy ice cream there!" data-ipa="||||||||" data-tr="||||||||"></div>
+<button type="button" class="all" data-pause="1200">▶ Слушать все</button>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var synth = window.speechSynthesis;
+  var rate = 0.9, lang = 'en-GB', queueId = 0;
+  var icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+
+  document.querySelectorAll('.keys').forEach(function(box){
+    var trs = (box.dataset.tr || '').split('|'); var ipas = (box.dataset.ipa || '').split('|'); var bads = (box.dataset.bad || '').split('|');
+    box.dataset.words.split('|').forEach(function(w, idx){
+      var parts = w.split('::'), label = parts[0], say = parts[1] || parts[0];
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'k'; b.dataset.say = say;
+      b.setAttribute('aria-label', 'Послушать: ' + label);
+      b.innerHTML = icon + '<span></span>';
+      b.querySelector('span').textContent = label;
+      if (trs[idx]) { var t = document.createElement('span'); t.className = 'tr'; t.textContent = trs[idx]; b.appendChild(t); }
+      if (ipas[idx]) { var ip = document.createElement('span'); ip.className = 'ipa'; ip.textContent = ipas[idx]; b.appendChild(ip); }
+      if (bads[idx]) { var bd = document.createElement('span'); bd.className = 'bad'; bd.textContent = bads[idx]; b.appendChild(bd); }
+      b.addEventListener('click', function(){ queueId++; speak([b]); });
+      box.appendChild(b);
+    });
+  });
+
+  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+    document.getElementById('nosound').hidden = false;
+    return;
+  }
+
+  function pickVoice(){
+    var vs = synth.getVoices() || [];
+    var exact = vs.filter(function(v){ return v.lang && v.lang.replace('_','-').toLowerCase() === lang.toLowerCase(); });
+    var any = vs.filter(function(v){ return v.lang && v.lang.toLowerCase().indexOf('en') === 0; });
+    var pool = exact.length ? exact : any;
+    var good = pool.filter(function(v){ return /google|natural|enhanced|premium|daniel|samantha|serena|libby|sonia/i.test(v.name); });
+    return good[0] || pool[0] || null;
+  }
+
+  function speak(buttons, pause){
+    var id = queueId; pause = pause || 450;
+    synth.cancel();
+    var i = 0;
+    (function next(){
+      if (id !== queueId || i >= buttons.length) return;
+      var b = buttons[i++];
+      var u = new SpeechSynthesisUtterance(b.dataset.say);
+      u.lang = lang; u.rate = rate;
+      var v = pickVoice(); if (v) u.voice = v;
+      b.classList.add('playing');
+      var done = function(){ b.classList.remove('playing'); setTimeout(next, pause); };
+      u.onend = done; u.onerror = done;
+      synth.speak(u);
+    })();
+  }
+
+  window.__say = function(text){
+    queueId++; synth.cancel();
+    var u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate;
+    var v = pickVoice(); if (v) u.voice = v; synth.speak(u);
+  };
+
+  document.querySelectorAll('.all').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      queueId++;
+      speak(Array.prototype.slice.call(btn.closest('section').querySelectorAll('.k')), +btn.dataset.pause || 450);
+    });
+  });
+
+  function toggle(onId, offId, fn){
+    document.getElementById(onId).addEventListener('click', function(){
+      document.getElementById(onId).setAttribute('aria-pressed','true');
+      document.getElementById(offId).setAttribute('aria-pressed','false');
+      fn();
+    });
+  }
+  toggle('sp-n','sp-s',function(){ rate = 0.9; });
+  toggle('sp-s','sp-n',function(){ rate = 0.6; });
+  toggle('ac-gb','ac-us',function(){ lang = 'en-GB'; });
+  toggle('ac-us','ac-gb',function(){ lang = 'en-US'; });
+
+  try { var s = localStorage.getItem('lr-rate'); if (s === 'slow') document.getElementById('sp-s').click(); } catch(e){}
+  ['sp-n','sp-s'].forEach(function(id){ document.getElementById(id).addEventListener('click', function(){ try{ localStorage.setItem('lr-rate', id === 'sp-s' ? 'slow' : 'normal'); }catch(e){} }); });
+
+  if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = function(){};
+
+  function goHash(){ var h = location.hash.slice(1); var el = h && document.getElementById(h); if (el) el.scrollIntoView(); }
+  window.addEventListener('hashchange', goHash); goHash();
+})();
+</script>
