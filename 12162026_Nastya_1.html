@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regina & Hina — Аудіювання, словник та говоріння</title>
+    <!-- Підключення Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Дружелюбний та чіткий шрифт Nunito для комфортного читання -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f4f8f7; /* М'який пастельно-м'ятний фон */
+            color: #1e293b;
+        }
+        /* Інтерактивні слова в транскрипті */
+        .word-token {
+            cursor: pointer;
+            border-radius: 6px;
+            padding: 2px 4px;
+            transition: all 0.15s ease;
+            display: inline-block;
+            border-bottom: 1.5px dashed #cbd5e1;
+        }
+        .word-token:hover, .word-token.active-token {
+            background-color: #e0f2fe; /* Ніжно-блакитне підсвічування */
+            color: #0369a1;
+            border-bottom-color: #0284c7;
+        }
+        /* Ефект прихованого транскрипту (завіса) */
+        .transcript-curtain {
+            background: linear-gradient(135deg, #f3e8ff 0%, #e0f2fe 100%);
+            border: 2px dashed #c4b5fd;
+        }
+        /* 3D-переворот карток словника */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        /* Плавна анімація появи вкладок */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Підсвічування активної картки при суцільному прослуховуванні */
+        .speaking-active-card {
+            background-color: #fefce8 !important;
+            border-color: #fde047 !important;
+            box-shadow: 0 6px 20px rgba(250, 204, 21, 0.18);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Спливаюча картка-підказка (Tooltip) з перекладом українською, IPA та озвучкою -->
+    <div id="word-tooltip" class="fixed z-50 hidden pointer-events-auto bg-white border-2 border-sky-200 shadow-xl rounded-2xl p-3.5 max-w-[270px] transition-opacity duration-150">
+        <div class="flex items-center justify-between gap-3 mb-1">
+            <span id="tt-word" class="text-lg font-extrabold text-slate-900">word</span>
+            <button id="tt-speak-btn" type="button" title="Прослухати слово окремо" class="w-9 h-9 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 flex items-center justify-center transition shrink-0">
+                🔊
+            </button>
+        </div>
+        <div id="tt-ipa" class="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-md inline-block mb-1.5">/wɜːd/</div>
+        <div id="tt-uk" class="text-sm font-extrabold text-slate-700 leading-snug">переклад українською</div>
+        <div class="text-[11px] text-slate-400 mt-1.5">Натисніть на слово, щоб почути вимову</div>
+    </div>
+
+    <!-- Верхня пастельна шапка з 4 модулями -->
+    <header class="bg-[#e8f1f8] border-b border-sky-200/80 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-5xl mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-teal-600 text-white flex items-center justify-center text-xl shadow-xs shrink-0">
+                        🎧
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-800 tracking-tight">Dialogue: Regina &amp; Hina</h1>
+                        <p class="text-xs sm:text-sm text-slate-600">Покрокове аудіювання, словник з українським перекладом та практика мовлення</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 bg-white/85 px-3.5 py-2 rounded-xl border border-sky-200/80 text-xs font-bold text-slate-700">
+                    <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900">Regina</span>
+                    <span>&amp;</span>
+                    <span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-900">Hina</span>
+                    <span class="text-slate-500 font-semibold ml-1">• Рівень A1–A2</span>
+                </div>
+            </div>
+
+            <!-- Навігація по 4 вкладках -->
+            <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-4" id="main-nav">
+                <button onclick="switchTab('listening')" data-tab="listening" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-teal-600 text-white shadow-xs">
+                    <span>👂</span>
+                    <span>1. Аудіювання по реченнях</span>
+                </button>
+                <button onclick="switchTab('vocab')" data-tab="vocab" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white/90 hover:bg-white text-slate-700 border border-sky-200">
+                    <span>📖</span>
+                    <span>2. Словник та вимова</span>
+                </button>
+                <button onclick="switchTab('exercises')" data-tab="exercises" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white/90 hover:bg-white text-slate-700 border border-sky-200">
+                    <span>✍️</span>
+                    <span>3. Вправи на розуміння</span>
+                </button>
+                <button onclick="switchTab('speaking')" data-tab="speaking" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white/90 hover:bg-white text-slate-700 border border-sky-200">
+                    <span>🎙️</span>
+                    <span>4. Тренажер говоріння</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Основна робоча область -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- =================================================================== -->
+        <!-- ВКЛАДКА 1: АУДІЮВАННЯ ПО РЕЧЕННЯХ (12 КРОКІВ + ПРИХОВАНИЙ ТЕКСТ)    -->
+        <!-- =================================================================== -->
+        <section id="tab-listening" class="tab-panel fade-in">
+            <!-- Інструкція та плеєр усього діалогу -->
+            <div class="bg-[#fefce8] border border-amber-200 rounded-2xl p-5 mb-6 shadow-xs">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                            <span>🌿</span>
+                            <span>Як працювати з аудіюванням:</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                            1. Спочатку <strong>не відкривайте текст</strong>. Натисніть «Повільно (0.7x)» або «Звичайно (1.0x)» і послухайте фразу <strong>2–3 рази</strong>.<br>
+                            2. Коли лічильник покаже 2–3 прослуховування, натисніть <strong>«Показати текст (транскрипт)»</strong>.<br>
+                            3. У відкритому тексті <strong>наведіть курсор (або натисніть) на будь-яке слово</strong>, щоб побачити транскрипцію, переклад українською та почути його окремо.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row lg:flex-col gap-2 shrink-0">
+                        <button onclick="playFullDialogue()" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-extrabold shadow-xs transition flex items-center justify-center gap-2">
+                            <span>▶️ Слухати весь діалог цілком</span>
+                        </button>
+                        <div class="flex gap-2">
+                            <button onclick="stopAllSpeech()" class="flex-1 px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-slate-300 text-xs font-extrabold transition">
+                                ⏹️ Зупинити звук
+                            </button>
+                            <button onclick="toggleAllTranscripts(true)" class="flex-1 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-800 border border-sky-200 text-xs font-extrabold transition">
+                                👁️ Відкрити всі тексти
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div id="global-audio-banner" class="hidden mt-3 p-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-900"></div>
+            </div>
+
+            <!-- 12 покрокових карток діалогу -->
+            <div id="listening-chunks-container" class="space-y-4">
+                <!-- Генерується через JS -->
+            </div>
+
+            <div class="mt-8 bg-white rounded-2xl p-5 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-sm font-bold text-slate-700">Прослухали всі 12 фрагментів та розібрали слова? Переходьте до закріплення лексики!</p>
+                <button onclick="switchTab('vocab')" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-extrabold transition shrink-0">
+                    До Вкладки 2: Словник та вимова →
+                </button>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- ВКЛАДКА 2: СЛОВНИК ТА ВИМОВА (18 КАРТОК + КОНСТРУКТОР ЛІТЕР)        -->
+        <!-- =================================================================== -->
+        <section id="tab-vocab" class="tab-panel hidden fade-in">
+            <div class="bg-[#e8f1f8] border border-sky-200 rounded-2xl p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-800">Словник діалогу та правопис слів</h2>
+                    <p class="text-sm text-slate-600 mt-1">Вивчіть 18 ключових слів та фраз із транскрипцією IPA, а потім потренуйтеся складати складні слова з літер.</p>
+                </div>
+                <div class="flex gap-2 bg-white p-1.5 rounded-xl border border-sky-200 self-start sm:self-center shrink-0">
+                    <button id="vtab-cards" onclick="switchVocabSubtab('cards')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-teal-600 text-white transition">
+                        🗂️ Картки (18)
+                    </button>
+                    <button id="vtab-spelling" onclick="switchVocabSubtab('spelling')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-100 transition">
+                        🔤 Збери слово з літер
+                    </button>
+                </div>
+            </div>
+
+            <!-- Підвкладка 2А: 18 інтерактивних карток -->
+            <div id="vocab-sub-cards">
+                <div class="flex justify-end gap-2 mb-4">
+                    <button onclick="flipAllVocabCards(true)" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-extrabold text-slate-700 transition">
+                        Показати всі переклади
+                    </button>
+                    <button onclick="flipAllVocabCards(false)" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-extrabold text-slate-700 transition">
+                        Сховати всі переклади
+                    </button>
+                </div>
+                <div id="vocab-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Генерується через JS -->
+                </div>
+            </div>
+
+            <!-- Підвкладка 2Б: Конструктор слів з літер (Word Spelling Builder) -->
+            <div id="vocab-sub-spelling" class="hidden">
+                <div class="bg-[#f3e8ff]/70 border border-purple-200 rounded-2xl p-4 sm:p-5 mb-5">
+                    <h3 class="text-base font-extrabold text-slate-800">🔤 Послухай і склади слово з літер</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                        Натисніть <strong>«Послухати слово»</strong>, подивіться на підказку українською та натискайте на літери по черзі, щоб правильно зібрати слово. Щоб прибрати літеру, натисніть на неї у полі відповіді.
+                    </p>
+                </div>
+
+                <div id="spelling-cards-list" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- 8 слів для складання генеруються через JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- ВКЛАДКА 3: ВПРАВИ НА РОЗУМІННЯ (БЕЗ АВТОПЕРЕВІРКИ + ЗВІТ ВЧИТЕЛЮ)   -->
+        <!-- =================================================================== -->
+        <section id="tab-exercises" class="tab-panel hidden fade-in space-y-6">
+            <div class="bg-[#fefce8] border border-amber-200 rounded-2xl p-5">
+                <h2 class="text-xl font-extrabold text-slate-800">Вправи на розуміння діалогу</h2>
+                <p class="text-sm text-slate-600 mt-1">
+                    Виконайте 4 різнопланові вправи самостійно. Тут немає автоматичних підказок чи відповідей — подумайте уважно, а наприкінці сторінки скопіюйте готовий звіт і надішліть його викладачеві.
+                </p>
+            </div>
+
+            <!-- ВПРАВА A: True or False (7 тверджень) -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-2">
+                    <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-900 font-extrabold flex items-center justify-center">A</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">True or False? (Правда чи неправда?)</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">
+                    Прочитайте твердження про Хіну та Реджину (можна навести курсор на слова для перекладу) та оберіть <strong>True</strong> (Правда) або <strong>False</strong> (Неправда).
+                </p>
+                <div id="ex-a-container" class="space-y-3"></div>
+            </div>
+
+            <!-- ВПРАВА B: Склади речення (Word-Order Builder, 6 речень) -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-2">
+                    <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-900 font-extrabold flex items-center justify-center">B</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Склади речення з діалогу (Порядок слів)</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">
+                    Натискайте на перемішані слова в правильному порядку, щоб утворити речення з розмови. Натисніть на слово в рядку відповіді, щоб повернути його назад.
+                </p>
+                <div id="ex-b-container" class="space-y-4"></div>
+            </div>
+
+            <!-- ВПРАВА C: Поєднай запитання Реджини та відповіді Хіни -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-2">
+                    <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-900 font-extrabold flex items-center justify-center">C</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Поєднай запитання Реджини та відповіді Хіни</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">
+                    Для кожного запитання Реджини оберіть правильну відповідь Хіни зі списку.
+                </p>
+                <div id="ex-c-container" class="space-y-3"></div>
+            </div>
+
+            <!-- ВПРАВА D: Заповни пропуски в діалозі -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-2">
+                    <span class="w-8 h-8 rounded-xl bg-teal-100 text-teal-900 font-extrabold flex items-center justify-center">D</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Заповни пропуски в ключових фразах</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">
+                    Оберіть потрібне слово за змістом, спираючись на діалог.
+                </p>
+                <div id="ex-d-container" class="space-y-3"></div>
+            </div>
+
+            <!-- ГЕНЕРАТОР ЗВІТУ ДЛЯ ВЧИТЕЛЯ -->
+            <div class="bg-[#e8f1f8] border-2 border-sky-300 rounded-2xl p-5 sm:p-6 shadow-sm">
+                <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                    <span>📋</span>
+                    <span>Звіт для викладача</span>
+                </h3>
+                <p class="text-sm text-slate-600 mt-1 mb-4">
+                    Введіть своє ім'я, натисніть кнопку нижче та надішліть скопійований текст своєму вчителеві в месенджер.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-3 mb-4">
+                    <input id="student-name-input" type="text" oninput="buildTeacherReport()" placeholder="Ваше ім'я (наприклад: Олена)"
+                        class="px-4 py-2.5 rounded-xl border border-sky-300 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-600 flex-1">
+                    <button onclick="copyTeacherReport()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-xs transition shrink-0">
+                        📄 Готово! Скопіювати відповіді для вчителя
+                    </button>
+                    <button onclick="resetAllExercises()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 font-bold text-sm transition shrink-0">
+                        Очистити все
+                    </button>
+                </div>
+
+                <div id="report-copied-alert" class="hidden mb-3 p-3 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-950 text-sm font-extrabold">
+                    ✅ Готово! Усі ваші відповіді скопійовано. Вставте їх (Ctrl+V або «Вставити») у повідомлення для вчителя.
+                </div>
+
+                <textarea id="teacher-report-textarea" readonly rows="14"
+                    class="w-full p-4 rounded-xl bg-white border border-sky-200 text-xs sm:text-sm font-mono text-slate-800 focus:outline-none"></textarea>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- ВКЛАДКА 4: ТРЕНАЖЕР ГОВОРІННЯ (SHADOWING + ROLEPLAY ПРО СЕБЕ)       -->
+        <!-- =================================================================== -->
+        <section id="tab-speaking" class="tab-panel hidden fade-in">
+            <div class="bg-[#f3e8ff]/70 border border-purple-200 rounded-2xl p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-800">Тренажер говоріння та вимови</h2>
+                    <p class="text-sm text-slate-600 mt-1">Тренуйтеся повторювати фрази за диктором (Shadowing) та відповідайте на запитання Реджини про себе!</p>
+                </div>
+                <div class="flex gap-2 bg-white p-1.5 rounded-xl border border-purple-200 self-start sm:self-center shrink-0">
+                    <button id="stab-shadowing" onclick="switchSpeakingMode('shadowing')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-teal-600 text-white transition">
+                        🎙️ 1. Повторення і запис
+                    </button>
+                    <button id="stab-roleplay" onclick="switchSpeakingMode('roleplay')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-100 transition">
+                        💬 2. Діалог з Реджиною
+                    </button>
+                </div>
+            </div>
+
+            <!-- РЕЖИМ 1: Shadowing & Voice Recording -->
+            <div id="speaking-mode-shadowing" class="max-w-3xl mx-auto">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-slate-200 shadow-xs">
+                    <div class="flex items-center justify-between mb-4">
+                        <span id="shadow-speaker-badge" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-900">
+                            Regina
+                        </span>
+                        <span id="shadow-counter" class="text-xs font-extrabold text-slate-500 bg-slate-100 px-3 py-1 rounded-xl">
+                            Фраза 1 з 12
+                        </span>
+                    </div>
+
+                    <!-- Текст репліки з клікабельними словами -->
+                    <div id="shadow-text-box" class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-relaxed p-5 rounded-2xl bg-[#fefce8] border border-amber-200/80 mb-5">
+                        <!-- Заповнюється через JS -->
+                    </div>
+
+                    <!-- Транскрипція слів у цій фразі -->
+                    <div id="shadow-ipa-list" class="mb-6"></div>
+
+                    <!-- Прослуховування диктора -->
+                    <div class="flex flex-wrap items-center gap-3 pb-6 border-b border-slate-200">
+                        <button onclick="playShadowModel(0.7)" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-sm transition">
+                            🐢 Повільно (0.7x)
+                        </button>
+                        <button onclick="playShadowModel(1.0)" class="px-4 py-2.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 font-extrabold text-sm transition">
+                            ▶️ Звичайно (1.0x)
+                        </button>
+                    </div>
+
+                    <!-- Запис власного голосу -->
+                    <div class="pt-6">
+                        <h4 class="text-sm font-extrabold text-slate-700 mb-3">🎙️ Запишіть себе та порівняйте з диктором:</h4>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button id="rec-start-btn" onclick="startShadowRecording()" class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-sm shadow-xs transition">
+                                ● Записати свій голос
+                            </button>
+                            <button id="rec-stop-btn" onclick="stopShadowRecording()" class="hidden px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-sm animate-pulse transition">
+                                ⏹️ Зупинити запис
+                            </button>
+                            <audio id="rec-audio-player" controls class="hidden h-10 rounded-xl"></audio>
+                        </div>
+                        <p id="rec-status-text" class="text-xs text-slate-500 mt-2">
+                            Натисніть червону кнопку, прочитайте репліку вголос, зупиніть запис і послухайте себе.
+                        </p>
+                    </div>
+
+                    <!-- Кнопки навігації по фразах -->
+                    <div class="flex items-center justify-between mt-8 pt-5 border-t border-slate-200">
+                        <button id="shadow-prev-btn" onclick="stepShadowCard(-1)" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 font-extrabold text-sm transition">
+                            ← Назад
+                        </button>
+                        <button id="shadow-next-btn" onclick="stepShadowCard(1)" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-white font-extrabold text-sm transition">
+                            Далі →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- РЕЖИМ 2: Roleplay "Діалог з Реджиною" (розповідь про себе) -->
+            <div id="speaking-mode-roleplay" class="hidden max-w-3xl mx-auto space-y-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200">
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-800">💬 Рольова гра: Реджина ставить запитання вам!</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                        Натисніть <strong>«Послухати Реджину»</strong>, а потім дайте відповідь <strong>вголос про себе</strong>, використовуючи готові мовні опори (шаблони) нижче.
+                    </p>
+                </div>
+
+                <div id="roleplay-steps-container" class="space-y-4">
+                    <!-- Генерується через JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. ПОВНИЙ СЛОВНИК ДІАЛОГУ (IPA + УКРАЇНСЬКИЙ ПЕРЕКЛАД)
+        // =========================================================================
+        const dictionary = {
+            "hello": { ipa: "/həˈləʊ/", uk: "привіт" },
+            "hi": { ipa: "/haɪ/", uk: "привіт (неформально)" },
+            "how are you": { ipa: "/ˌhaʊ ɑː ˈjuː/", uk: "як справи?" },
+            "fine": { ipa: "/faɪn/", uk: "добре, чудово" },
+            "let’s go": { ipa: "/lets ˈɡəʊ/", uk: "ходімо, давай підемо" },
+            "let's go": { ipa: "/lets ˈɡəʊ/", uk: "ходімо, давай підемо" },
+            "café": { ipa: "/ˈkæfeɪ/", uk: "кафе, кав'ярня" },
+            "what": { ipa: "/wɒt/", uk: "що, який" },
+            "like": { ipa: "/laɪk/", uk: "любити, подобатися" },
+            "eating": { ipa: "/ˈiːtɪŋ/", uk: "їсти (процес їжі)" },
+            "japanese": { ipa: "/ˌdʒæpəˈniːz/", uk: "японський" },
+            "food": { ipa: "/fuːd/", uk: "їжа" },
+            "my": { ipa: "/maɪ/", uk: "мій, моя, моє" },
+            "favourite": { ipa: "/ˈfeɪvərɪt/", uk: "улюблений" },
+            "dish": { ipa: "/dɪʃ/", uk: "страва" },
+            "sushi": { ipa: "/ˈsuːʃi/", uk: "суші" },
+            "what about": { ipa: "/ˌwɒt əˈbaʊt/", uk: "а як щодо...?" },
+            "drinks": { ipa: "/drɪŋks/", uk: "напої" },
+            "really": { ipa: "/ˈrɪəli/", uk: "дійсно, дуже" },
+            "tea": { ipa: "/tiː/", uk: "чай" },
+            "can you": { ipa: "/kæn juː/", uk: "чи можеш ти" },
+            "tell me": { ipa: "/ˈtel miː/", uk: "розповісти мені" },
+            "more": { ipa: "/mɔː/", uk: "більше" },
+            "about": { ipa: "/əˈbaʊt/", uk: "про" },
+            "yourself": { ipa: "/jɔːˈself/", uk: "себе (про себе)" },
+            "sure": { ipa: "/ʃɔː/", uk: "звісно, звичайно" },
+            "where": { ipa: "/weə/", uk: "де, звідки" },
+            "come from": { ipa: "/ˈkʌm frɒm/", uk: "бути родом з" },
+            "tokyo": { ipa: "/ˈtəʊkiəʊ/", uk: "Токіо (столиця Японії)" },
+            "japan": { ipa: "/dʒəˈpæn/", uk: "Японія" },
+            "i see": { ipa: "/aɪ ˈsiː/", uk: "зрозуміло, ясно" },
+            "live": { ipa: "/lɪv/", uk: "жити, мешкати" },
+            "now": { ipa: "/naʊ/", uk: "зараз, тепер" },
+            "capital city": { ipa: "/ˌkæpɪtl ˈsɪti/", uk: "столиця (головне місто)" },
+            "capital": { ipa: "/ˈkæpɪtl/", uk: "столиця" },
+            "england": { ipa: "/ˈɪŋɡlənd/", uk: "Англія" },
+            "london": { ipa: "/ˈlʌndən/", uk: "Лондон" },
+            "what’s": { ipa: "/wɒts/", uk: "яка є (what is)" },
+            "what's": { ipa: "/wɒts/", uk: "яка є (what is)" },
+            "your": { ipa: "/jɔː/", uk: "твій, твоя, твоє" },
+            "job": { ipa: "/dʒɒb/", uk: "робота, професія" },
+            "designer": { ipa: "/dɪˈzaɪnə/", uk: "дизайнер" },
+            "yes, i do": { ipa: "/ˈjes aɪ duː/", uk: "так (коротка відповідь)" },
+            "have": { ipa: "/hæv/", uk: "мати" },
+            "big": { ipa: "/bɪɡ/", uk: "великий" },
+            "family": { ipa: "/ˈfæməli/", uk: "сім'я, родина" },
+            "parents": { ipa: "/ˈpeərənts/", uk: "батьки (тато і мама)" },
+            "husband": { ipa: "/ˈhʌzbənd/", uk: "чоловік (у шлюбі)" },
+            "two": { ipa: "/tuː/", uk: "двоє, два" },
+            "kids": { ipa: "/kɪdz/", uk: "діти, дітлахи" },
+            "daughter": { ipa: "/ˈdɔːtə/", uk: "донька" },
+            "son": { ipa: "/sʌn/", uk: "син" },
+            "cat": { ipa: "/kæt/", uk: "кіт, кішка" },
+            "thank you": { ipa: "/ˈθæŋk juː/", uk: "дякую тобі" },
+            "for": { ipa: "/fɔː/", uk: "за" },
+            "answers": { ipa: "/ˈɑːnsəz/", uk: "відповіді" }
+        };
+
+        // =========================================================================
+        // 2. 12 ФРАГМЕНТІВ ДІАЛОГУ ДЛЯ ПОКРОКОВОГО АУДІЮВАННЯ (ВКЛАДКА 1 І 4)
+        // =========================================================================
+        const dialogueChunks = [
+            {
+                id: 1,
+                lines: [
+                    { speaker: "Regina", text: "Hello, Hina! How are you?" },
+                    { speaker: "Hina", text: "Hi! I am fine." }
+                ]
+            },
+            {
+                id: 2,
+                lines: [
+                    { speaker: "Regina", text: "Let’s go to the café! What do you like eating?" }
+                ]
+            },
+            {
+                id: 3,
+                lines: [
+                    { speaker: "Hina", text: "I like Japanese food. My favourite dish is sushi." }
+                ]
+            },
+            {
+                id: 4,
+                lines: [
+                    { speaker: "Regina", text: "What about drinks?" },
+                    { speaker: "Hina", text: "I really like tea." }
+                ]
+            },
+            {
+                id: 5,
+                lines: [
+                    { speaker: "Regina", text: "OK! Can you tell me more about yourself?" },
+                    { speaker: "Hina", text: "Sure!" }
+                ]
+            },
+            {
+                id: 6,
+                lines: [
+                    { speaker: "Regina", text: "Where do you come from?" }
+                ]
+            },
+            {
+                id: 7,
+                lines: [
+                    { speaker: "Hina", text: "I am from Tokyo. It’s in Japan." }
+                ]
+            },
+            {
+                id: 8,
+                lines: [
+                    { speaker: "Regina", text: "I see! Where do you live now?" }
+                ]
+            },
+            {
+                id: 9,
+                lines: [
+                    { speaker: "Hina", text: "I live in the capital city of England, in London." }
+                ]
+            },
+            {
+                id: 10,
+                lines: [
+                    { speaker: "Regina", text: "What’s your job?" },
+                    { speaker: "Hina", text: "I am a designer." }
+                ]
+            },
+            {
+                id: 11,
+                lines: [
+                    { speaker: "Regina", text: "Do you like your job?" },
+                    { speaker: "Hina", text: "Yes, I do!" }
+                ]
+            },
+            {
+                id: 12,
+                lines: [
+                    { speaker: "Regina", text: "Do you have a big family?" },
+                    { speaker: "Hina", text: "Yes, my family is big. I have parents, my husband, two kids: a daughter and a son, and a cat." },
+                    { speaker: "Regina", text: "Thank you for your answers!" }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 3. ДАНІ ДЛЯ ВКЛАДКИ 2: 18 КАРТОК СЛОВНИКА + 8 СЛІВ ДЛЯ ЗБОРУ З ЛІТЕР
+        // =========================================================================
+        const vocabCards18 = [
+            { word: "favourite", ipa: "/ˈfeɪvərɪt/", uk: "улюблений", example: "My favourite dish is sushi." },
+            { word: "dish", ipa: "/dɪʃ/", uk: "страва", example: "My favourite dish is sushi." },
+            { word: "Japanese", ipa: "/ˌdʒæpəˈniːz/", uk: "японський", example: "I like Japanese food." },
+            { word: "drinks", ipa: "/drɪŋks/", uk: "напої", example: "What about drinks?" },
+            { word: "tea", ipa: "/tiː/", uk: "чай", example: "I really like tea." },
+            { word: "yourself", ipa: "/jɔːˈself/", uk: "себе (про себе)", example: "Can you tell me more about yourself?" },
+            { word: "come from", ipa: "/ˈkʌm frɒm/", uk: "бути родом з", example: "Where do you come from?" },
+            { word: "capital city", ipa: "/ˌkæpɪtl ˈsɪti/", uk: "столиця", example: "I live in the capital city of England." },
+            { word: "live", ipa: "/lɪv/", uk: "жити, мешкати", example: "Where do you live now?" },
+            { word: "job", ipa: "/dʒɒb/", uk: "робота, професія", example: "What’s your job?" },
+            { word: "designer", ipa: "/dɪˈzaɪnə/", uk: "дизайнер", example: "I am a designer." },
+            { word: "family", ipa: "/ˈfæməli/", uk: "сім'я, родина", example: "Do you have a big family?" },
+            { word: "parents", ipa: "/ˈpeərənts/", uk: "батьки", example: "I have parents, my husband, two kids..." },
+            { word: "husband", ipa: "/ˈhʌzbənd/", uk: "чоловік (у шлюбі)", example: "I have parents, my husband, two kids..." },
+            { word: "kids", ipa: "/kɪdz/", uk: "діти", example: "I have two kids: a daughter and a son." },
+            { word: "daughter", ipa: "/ˈdɔːtə/", uk: "донька", example: "A daughter and a son, and a cat." },
+            { word: "son", ipa: "/sʌn/", uk: "син", example: "A daughter and a son, and a cat." },
+            { word: "answers", ipa: "/ˈɑːnsəz/", uk: "відповіді", example: "Thank you for your answers!" }
+        ];
+
+        const spellingWords8 = [
+            { word: "favourite", ipa: "/ˈfeɪvərɪt/", uk: "улюблений" },
+            { word: "Japanese", ipa: "/ˌdʒæpəˈniːz/", uk: "японський" },
+            { word: "designer", ipa: "/dɪˈzaɪnə/", uk: "дизайнер" },
+            { word: "daughter", ipa: "/ˈdɔːtə/", uk: "донька" },
+            { word: "parents", ipa: "/ˈpeərənts/", uk: "батьки" },
+            { word: "husband", ipa: "/ˈhʌzbənd/", uk: "чоловік" },
+            { word: "capital", ipa: "/ˈkæpɪtl/", uk: "столиця" },
+            { word: "sushi", ipa: "/ˈsuːʃi/", uk: "суші" }
+        ];
+
+        // =========================================================================
+        // 4. ДАНІ ДЛЯ ВКЛАДКИ 3: ВПРАВИ A, B, C, D
+        // =========================================================================
+        const exerciseAData = [
+            { id: 1, text: "Regina and Hina go to a restaurant." },
+            { id: 2, text: "Hina likes Japanese food, and her favourite dish is sushi." },
+            { id: 3, text: "Hina doesn't like tea." },
+            { id: 4, text: "Hina comes from Tokyo in Japan." },
+            { id: 5, text: "Now Hina lives in Tokyo." },
+            { id: 6, text: "Hina is a designer and she likes her job." },
+            { id: 7, text: "Hina has two kids: two daughters." }
+        ];
+
+        const exerciseBData = [
+            { id: 1, ukHint: "Звідки ти родом?", words: ["Where", "do", "you", "come", "from?"] },
+            { id: 2, ukHint: "Моя улюблена страва — суші.", words: ["My", "favourite", "dish", "is", "sushi."] },
+            { id: 3, ukHint: "Я живу в столиці Англії.", words: ["I", "live", "in", "the", "capital", "city", "of", "England."] },
+            { id: 4, ukHint: "У тебе велика сім'я?", words: ["Do", "you", "have", "a", "big", "family?"] },
+            { id: 5, ukHint: "Що ти любиш їсти?", words: ["What", "do", "you", "like", "eating?"] },
+            { id: 6, ukHint: "У мене є батьки, мій чоловік, двоє дітей.", words: ["I", "have", "parents,", "my", "husband,", "two", "kids."] }
+        ];
+
+        const exerciseCData = [
+            { id: 1, question: "What do you like eating?" },
+            { id: 2, question: "What about drinks?" },
+            { id: 3, question: "Where do you come from?" },
+            { id: 4, question: "Where do you live now?" },
+            { id: 5, question: "What’s your job?" },
+            { id: 6, question: "Do you have a big family?" }
+        ];
+
+        const exerciseCAnswersPool = [
+            "I am a designer.",
+            "I really like tea.",
+            "I live in the capital city of England, in London.",
+            "I like Japanese food. My favourite dish is sushi.",
+            "Yes, my family is big. I have parents, my husband, two kids...",
+            "I am from Tokyo. It’s in Japan."
+        ];
+
+        const exerciseDData = [
+            { id: 1, before: "Let’s go to the ", after: "! What do you like eating?", options: ["café", "capital", "designer", "husband", "daughter", "drinks"] },
+            { id: 2, before: "What about ", after: "? — I really like tea.", options: ["café", "capital", "designer", "husband", "daughter", "drinks"] },
+            { id: 3, before: "I live in the ", after: " city of England, in London.", options: ["café", "capital", "designer", "husband", "daughter", "drinks"] },
+            { id: 4, before: "What’s your job? — I am a ", after: ".", options: ["café", "capital", "designer", "husband", "daughter", "drinks"] },
+            { id: 5, before: "I have parents, my ", after: ", two kids...", options: ["café", "capital", "designer", "husband", "daughter", "drinks"] },
+            { id: 6, before: "...two kids: a ", after: " and a son, and a cat.", options: ["café", "capital", "designer", "husband", "daughter", "drinks"] }
+        ];
+
+        // =========================================================================
+        // 5. ДАНІ ДЛЯ ВКЛАДКИ 4: ROLEPLAY "ДІАЛОГ З РЕДЖИНОЮ"
+        // =========================================================================
+        const roleplaySteps = [
+            {
+                id: 1,
+                reginaLine: "Hello! How are you?",
+                frame: "Hi, Regina! I am _______ (fine / good / great).",
+                hintUk: "Привітайтеся та скажіть, як у вас справи."
+            },
+            {
+                id: 2,
+                reginaLine: "Let’s go to the café! What do you like eating?",
+                frame: "I like _______ (Ukrainian / Italian / Japanese) food. My favourite dish is _______.",
+                hintUk: "Назвіть кухню, яку любите, та вашу улюблену страву."
+            },
+            {
+                id: 3,
+                reginaLine: "What about drinks?",
+                frame: "I really like _______ (tea / coffee / juice / water).",
+                hintUk: "Скажіть, який напій вам подобається."
+            },
+            {
+                id: 4,
+                reginaLine: "Where do you come from?",
+                frame: "I am from _______ (місто). It’s in _______ (країна).",
+                hintUk: "Назвіть своє рідне місто та країну."
+            },
+            {
+                id: 5,
+                reginaLine: "Where do you live now?",
+                frame: "I live in _______ (місто / країна).",
+                hintUk: "Скажіть, де ви живете зараз."
+            },
+            {
+                id: 6,
+                reginaLine: "What’s your job? Do you like your job?",
+                frame: "I am a / an _______ (ваша професія). Yes, I do! / It’s interesting.",
+                hintUk: "Назвіть свою професію або сферу занять."
+            },
+            {
+                id: 7,
+                reginaLine: "Do you have a big family?",
+                frame: "Yes, my family is big. / No, my family is small. I have _______ (parents / a husband / a wife / a daughter / a son / a cat / a dog).",
+                hintUk: "Розкажіть 1–2 речення про свою родину та домашніх улюбленців."
+            }
+        ];
+
+        // =========================================================================
+        // 6. СТАН ДОДАТКА ТА ГОЛОСОВИЙ РУШІЙ (WEB SPEECH API)
+        // =========================================================================
+        let state = {
+            listenCounts: {},        // { chunkId: number }
+            revealedChunks: {},      // { chunkId: boolean }
+            spellingState: {},       // { index: { tiles: [], picked: [] } }
+            exAAnswers: {},          // { id: 'True' | 'False' }
+            exBAnswers: {},          // { id: { pool: [], built: [] } }
+            exCAnswers: {},          // { id: string }
+            exDAnswers: {},          // { id: string }
+            shadowIndex: 0
+        };
+
+        let cachedVoices = [];
+        let mediaRecorder = null;
+        let recordedChunks = [];
+
+        // Надійне завантаження голосів Web Speech API
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const v = window.speechSynthesis.getVoices();
+            if (v && v.length > 0) {
+                cachedVoices = v;
+            }
+        }
+        if ('speechSynthesis' in window) {
+            loadVoices();
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        // Підбір двох різних голосів для Regina та Hina (з безпечним fallback)
+        function getVoiceForSpeaker(speaker) {
+            if (cachedVoices.length === 0) loadVoices();
+            const enVoices = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+            if (enVoices.length === 0) return { voice: null, pitch: speaker === 'Regina' ? 1.12 : 0.96 };
+
+            const ukVoice = enVoices.find(v => v.lang.includes('GB') || v.name.includes('UK') || v.name.includes('British'));
+            const usVoice = enVoices.find(v => v.lang.includes('US') || v.name.includes('US') || v.name.includes('Samantha') || v.name.includes('Zira'));
+
+            if (speaker === 'Regina') {
+                return { voice: ukVoice || enVoices[0], pitch: 1.08 };
+            } else {
+                const secondVoice = (usVoice && usVoice !== ukVoice) ? usVoice : (enVoices[1] || enVoices[0]);
+                return { voice: secondVoice, pitch: 0.96 };
+            }
+        }
+
+        function speakSingleUtterance(text, speaker = 'Regina', rate = 0.9, onEnd = null) {
+            if (!('speechSynthesis' in window)) {
+                if (onEnd) onEnd();
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            const { voice, pitch } = getVoiceForSpeaker(speaker);
+            if (voice) utter.voice = voice;
+            utter.lang = voice ? voice.lang : 'en-GB';
+            utter.rate = rate;
+            utter.pitch = pitch;
+            if (onEnd) {
+                utter.onend = onEnd;
+                utter.onerror = onEnd;
+            }
+            window.speechSynthesis.speak(utter);
+        }
+
+        // Озвучування масиву реплік послідовно (для фрагментів або всього діалогу)
+        function speakLineSequence(linesArray, rate = 0.9, onComplete = null) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+
+            function next(idx) {
+                if (idx >= linesArray.length) {
+                    if (onComplete) onComplete();
+                    return;
+                }
+                const line = linesArray[idx];
+                const utter = new SpeechSynthesisUtterance(line.text);
+                const { voice, pitch } = getVoiceForSpeaker(line.speaker);
+                if (voice) utter.voice = voice;
+                utter.lang = voice ? voice.lang : 'en-GB';
+                utter.rate = rate;
+                utter.pitch = pitch;
+                utter.onend = () => next(idx + 1);
+                utter.onerror = () => next(idx + 1);
+                window.speechSynthesis.speak(utter);
+            }
+            next(0);
+        }
+
+        function stopAllSpeech() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            document.querySelectorAll('.chunk-card').forEach(c => c.classList.remove('speaking-active-card'));
+            const banner = document.getElementById('global-audio-banner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 7. ІНІЦІАЛІЗАЦІЯ ДОДАТКА
+        // =========================================================================
+        window.onload = function() {
+            renderListeningChunks();
+            renderVocabCards();
+            initSpellingBuilder();
+            renderExerciseA();
+            initExerciseB();
+            renderExerciseC();
+            renderExerciseD();
+            buildTeacherReport();
+            renderShadowCard();
+            renderRoleplaySteps();
+            setupGlobalTooltipDismiss();
+        };
+
+        function switchTab(tabId) {
+            stopAllSpeech();
+            hideWordTooltip();
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = "nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-teal-600 text-white shadow-xs";
+                } else {
+                    btn.className = "nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white/90 hover:bg-white text-slate-700 border border-sky-200";
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // 8. ПАРСИНГ СЛІВ ТА СПЛИВАЮЧИЙ TOOLTIP (IPA + УКРАЇНСЬКИЙ ПЕРЕКЛАД + ЗВУК)
+        // =========================================================================
+        function makeWordsInteractive(rawText) {
+            const keys = Object.keys(dictionary).sort((a, b) => b.length - a.length);
+            const escaped = keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+            const regex = new RegExp(`\\b(${escaped.join('|')})\\b`, 'gi');
+
+            return rawText.replace(regex, (match) => {
+                const lower = match.toLowerCase();
+                if (!dictionary[lower]) return match;
+                return `<span class="word-token" onmouseenter="openWordTooltip(event, '${lower.replace(/'/g, "\\'")}')" onclick="clickWordToken(event, '${lower.replace(/'/g, "\\'")}')">${match}</span>`;
+            });
+        }
+
+        function openWordTooltip(event, key) {
+            const item = dictionary[key];
+            if (!item) return;
+
+            const tooltip = document.getElementById('word-tooltip');
+            document.getElementById('tt-word').textContent = key;
+            document.getElementById('tt-ipa').textContent = item.ipa;
+            document.getElementById('tt-uk').textContent = item.uk;
+
+            const btn = document.getElementById('tt-speak-btn');
+            btn.onclick = function(e) {
+                e.stopPropagation();
+                speakSingleUtterance(key, 'Regina', 0.85);
+            };
+
+            tooltip.classList.remove('hidden');
+
+            const rect = event.target.getBoundingClientRect();
+            const ttRect = tooltip.getBoundingClientRect();
+            let top = rect.top - ttRect.height - 10;
+            let left = rect.left + (rect.width / 2) - (ttRect.width / 2);
+
+            if (top < 10) top = rect.bottom + 10;
+            if (left < 10) left = 10;
+            if (left + ttRect.width > window.innerWidth - 10) {
+                left = window.innerWidth - ttRect.width - 10;
+            }
+
+            tooltip.style.top = `${top}px`;
+            tooltip.style.left = `${left}px`;
+        }
+
+        function clickWordToken(event, key) {
+            event.stopPropagation();
+            openWordTooltip(event, key);
+            speakSingleUtterance(key, 'Regina', 0.85);
+        }
+
+        function hideWordTooltip() {
+            const tooltip = document.getElementById('word-tooltip');
+            if (tooltip) tooltip.classList.add('hidden');
+        }
+
+        function setupGlobalTooltipDismiss() {
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('#word-tooltip') && !e.target.classList.contains('word-token')) {
+                    hideWordTooltip();
+                }
+            });
+            window.addEventListener('scroll', hideWordTooltip, { passive: true });
+        }
+
+        // =========================================================================
+        // 9. ВКЛАДКА 1: ПОКРОКОВЕ АУДІЮВАННЯ (12 КАРТОК)
+        // =========================================================================
+        function renderListeningChunks() {
+            const container = document.getElementById('listening-chunks-container');
+            container.innerHTML = dialogueChunks.map(chunk => {
+                const count = state.listenCounts[chunk.id] || 0;
+                const isRevealed = !!state.revealedChunks[chunk.id];
+                const readyToReveal = count >= 2;
+
+                // Значки спікерів у цьому фрагменті
+                const speakersBadges = chunk.lines.map(l => {
+                    const isReg = l.speaker === 'Regina';
+                    return `<span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${isReg ? 'bg-amber-100 text-amber-900' : 'bg-rose-100 text-rose-900'}">${l.speaker}</span>`;
+                }).join(' ');
+
+                return `
+                    <div id="chunk-card-${chunk.id}" class="chunk-card bg-white rounded-2xl p-5 border-2 ${isRevealed ? 'border-teal-200' : 'border-slate-200'} shadow-xs transition-all">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-xs flex items-center justify-center">
+                                    ${chunk.id}
+                                </span>
+                                ${speakersBadges}
+                            </div>
+
+                            <!-- Лічильник прослуховувань -->
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-extrabold px-3 py-1 rounded-full ${readyToReveal ? 'bg-emerald-100 text-emerald-900' : 'bg-sky-50 text-sky-800 border border-sky-200'}">
+                                    🎧 Прослухано: ${count} ${getTimesWord(count)} ${readyToReveal ? '✓' : '(рекомендовано 2–3)'}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Кнопки аудіо -->
+                        <div class="flex flex-wrap items-center gap-2.5 mb-4">
+                            <button onclick="playChunk(${chunk.id}, 0.7)" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5">
+                                <span>🐢 Повільно (0.7x)</span>
+                            </button>
+                            <button onclick="playChunk(${chunk.id}, 1.0)" class="px-4 py-2.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5">
+                                <span>▶️ Звичайно (1.0x)</span>
+                            </button>
+
+                            <button onclick="toggleChunkTranscript(${chunk.id})"
+                                class="ml-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 ${
+                                    isRevealed
+                                        ? 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                                        : (readyToReveal
+                                            ? 'bg-teal-600 hover:bg-teal-700 text-white shadow-xs'
+                                            : 'bg-purple-100 hover:bg-purple-200 text-purple-900')
+                                }">
+                                <span>${isRevealed ? '🙈 Сховати текст' : '👁️ Показати текст (транскрипт)'}</span>
+                            </button>
+                        </div>
+
+                        <!-- Область транскрипту: або закрита завіса, або інтерактивні слова -->
+                        ${isRevealed ? `
+                            <div class="p-4 rounded-xl bg-[#f8fafc] border border-slate-200 space-y-2.5">
+                                ${chunk.lines.map(line => `
+                                    <div class="text-base sm:text-lg leading-relaxed">
+                                        <span class="font-extrabold ${line.speaker === 'Regina' ? 'text-amber-700' : 'text-rose-700'} mr-1.5">${line.speaker}:</span>
+                                        <span class="font-bold text-slate-800">${makeWordsInteractive(line.text)}</span>
+                                    </div>
+                                `).join('')}
+                                <div class="text-[11px] text-slate-400 pt-1">
+                                    💡 Наведіть курсор на слово для українського перекладу та транскрипції IPA, або натисніть на нього для озвучки.
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="transcript-curtain p-4 rounded-xl text-center">
+                                <p class="text-xs sm:text-sm font-bold text-slate-700">
+                                    🔒 Текст приховано для тренування сприйняття на слух
+                                </p>
+                                <p class="text-xs text-slate-500 mt-0.5">
+                                    ${count === 0
+                                        ? 'Натисніть «Повільно» або «Звичайно» вище, щоб прослухати репліку.'
+                                        : count === 1
+                                            ? 'Чудово! Послухайте ще 1–2 рази, щоб вловити знайомі слова, а потім відкривайте текст.'
+                                            : 'Ви прослухали достатньо разів! Тепер можна відкрити транскрипт і перевірити себе.'}
+                                </p>
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getTimesWord(n) {
+            if (n % 10 === 1 && n % 100 !== 11) return 'раз';
+            if ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)) return 'рази';
+            return 'разів';
+        }
+
+        function playChunk(chunkId, rate) {
+            const chunk = dialogueChunks.find(c => c.id === chunkId);
+            if (!chunk) return;
+
+            state.listenCounts[chunkId] = (state.listenCounts[chunkId] || 0) + 1;
+            renderListeningChunks();
+
+            const card = document.getElementById(`chunk-card-${chunkId}`);
+            if (card) card.classList.add('speaking-active-card');
+
+            speakLineSequence(chunk.lines, rate, () => {
+                if (card) card.classList.remove('speaking-active-card');
+            });
+        }
+
+        function toggleChunkTranscript(chunkId) {
+            state.revealedChunks[chunkId] = !state.revealedChunks[chunkId];
+            renderListeningChunks();
+        }
+
+        function toggleAllTranscripts(show) {
+            dialogueChunks.forEach(c => {
+                state.revealedChunks[c.id] = show;
+            });
+            renderListeningChunks();
+        }
+
+        function playFullDialogue() {
+            const banner = document.getElementById('global-audio-banner');
+            banner.classList.remove('hidden');
+
+            function playChunkAt(index) {
+                if (index >= dialogueChunks.length) {
+                    stopAllSpeech();
+                    return;
+                }
+                const chunk = dialogueChunks[index];
+                banner.textContent = `🔊 Звучить фрагмент ${chunk.id} з ${dialogueChunks.length}...`;
+
+                document.querySelectorAll('.chunk-card').forEach(c => c.classList.remove('speaking-active-card'));
+                const card = document.getElementById(`chunk-card-${chunk.id}`);
+                if (card) card.classList.add('speaking-active-card');
+
+                speakLineSequence(chunk.lines, 0.9, () => {
+                    playChunkAt(index + 1);
+                });
+            }
+            playChunkAt(0);
+        }
+
+        // =========================================================================
+        // 10. ВКЛАДКА 2: СЛОВНИК (18 КАРТОК + ЗБЕРИ СЛОВО З ЛІТЕР)
+        // =========================================================================
+        function switchVocabSubtab(sub) {
+            const cardsEl = document.getElementById('vocab-sub-cards');
+            const spellEl = document.getElementById('vocab-sub-spelling');
+            const btnC = document.getElementById('vtab-cards');
+            const btnS = document.getElementById('vtab-spelling');
+
+            if (sub === 'cards') {
+                cardsEl.classList.remove('hidden');
+                spellEl.classList.add('hidden');
+                btnC.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-teal-600 text-white transition";
+                btnS.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-100 transition";
+            } else {
+                cardsEl.classList.add('hidden');
+                spellEl.classList.remove('hidden');
+                btnS.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-teal-600 text-white transition";
+                btnC.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-100 transition";
+            }
+        }
+
+        function renderVocabCards() {
+            const grid = document.getElementById('vocab-cards-grid');
+            grid.innerHTML = vocabCards18.map((item, idx) => `
+                <div class="perspective-1000 h-56 cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                    <div class="card-inner relative w-full h-full transform-style-3d rounded-2xl shadow-xs">
+                        <!-- Лицьова сторона -->
+                        <div class="absolute inset-0 backface-hidden bg-white border-2 border-sky-100 hover:border-sky-300 rounded-2xl p-4 flex flex-col justify-between transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-400">#${idx + 1}</span>
+                                <div class="flex gap-1.5">
+                                    <button type="button" onclick="event.stopPropagation(); speakSingleUtterance('${item.word}', 'Regina', 0.65)"
+                                        class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold transition" title="Повільно">
+                                        🐢
+                                    </button>
+                                    <button type="button" onclick="event.stopPropagation(); speakSingleUtterance('${item.word}', 'Regina', 0.95)"
+                                        class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-extrabold transition" title="Звичайно">
+                                        🔊
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="text-center my-auto">
+                                <div class="text-xl sm:text-2xl font-extrabold text-slate-800">${item.word}</div>
+                                <div class="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-md inline-block mt-1.5">${item.ipa}</div>
+                            </div>
+                            <div class="text-center text-[11px] font-bold text-slate-400">
+                                Натисніть на картку для перекладу ↻
+                            </div>
+                        </div>
+
+                        <!-- Зворотна сторона -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-[#fefce8] border-2 border-amber-200 rounded-2xl p-4 flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-teal-800">${item.word}</span>
+                                <button type="button" onclick="event.stopPropagation(); speakSingleUtterance('${item.example.replace(/'/g, "\\'")}', 'Hina', 0.85)"
+                                    class="px-2 py-1 rounded-lg bg-white border border-amber-300 text-[11px] font-extrabold text-slate-700">
+                                    🔊 Приклад
+                                </button>
+                            </div>
+                            <div class="text-center my-auto">
+                                <div class="text-lg font-extrabold text-slate-900">${item.uk}</div>
+                                <p class="text-xs text-slate-600 italic mt-2 leading-snug">«${item.example}»</p>
+                            </div>
+                            <div class="text-center text-[11px] font-bold text-amber-700">
+                                Повернути картку ↺
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function flipAllVocabCards(showBack) {
+            document.querySelectorAll('#vocab-cards-grid .card-inner').forEach(el => {
+                if (showBack) el.classList.add('rotate-y-180');
+                else el.classList.remove('rotate-y-180');
+            });
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function initSpellingBuilder() {
+            spellingWords8.forEach((item, idx) => {
+                const letters = shuffleArray(item.word.split('')).map((ch, i) => ({
+                    uid: `${idx}_${i}`,
+                    char: ch
+                }));
+                state.spellingState[idx] = {
+                    pool: letters,
+                    picked: []
+                };
+            });
+            renderSpellingBuilder();
+        }
+
+        function renderSpellingBuilder() {
+            const container = document.getElementById('spelling-cards-list');
+            container.innerHTML = spellingWords8.map((item, idx) => {
+                const st = state.spellingState[idx];
+                const pickedUids = st.picked.map(p => p.uid);
+
+                return `
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <div>
+                                    <span class="text-xs font-extrabold text-slate-400">Слово #${idx + 1}</span>
+                                    <div class="text-base font-extrabold text-slate-800">${item.uk} <span class="text-xs font-bold text-teal-700 ml-1">${item.ipa}</span></div>
+                                </div>
+                                <button onclick="speakSingleUtterance('${item.word}', 'Regina', 0.75)"
+                                    class="px-3.5 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-extrabold transition shrink-0">
+                                    🔊 Послухай і склади
+                                </button>
+                            </div>
+
+                            <!-- Смужка зібраного слова -->
+                            <div class="min-h-[50px] p-2.5 rounded-xl bg-[#f8fafc] border-2 border-dashed border-sky-300 flex flex-wrap gap-1.5 items-center mb-3">
+                                ${st.picked.length === 0 ? '<span class="text-xs text-slate-400">Натискайте на літери нижче...</span>' : ''}
+                                ${st.picked.map(obj => `
+                                    <button onclick="removeSpellingLetter(${idx}, '${obj.uid}')"
+                                        class="w-9 h-9 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-base flex items-center justify-center shadow-xs transition">
+                                        ${obj.char}
+                                    </button>
+                                `).join('')}
+                            </div>
+
+                            <!-- Банк літер -->
+                            <div class="flex flex-wrap gap-1.5">
+                                ${st.pool.map(obj => {
+                                    const used = pickedUids.includes(obj.uid);
+                                    return `
+                                        <button onclick="pickSpellingLetter(${idx}, '${obj.uid}')" ${used ? 'disabled' : ''}
+                                            class="w-9 h-9 rounded-lg border font-extrabold text-base flex items-center justify-center transition ${
+                                                used
+                                                    ? 'bg-slate-100 border-slate-200 text-slate-300 cursor-default'
+                                                    : 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-slate-800'
+                                            }">
+                                            ${obj.char}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+                            <button onclick="resetSingleSpelling(${idx})" class="text-xs font-bold text-slate-500 hover:text-slate-800">
+                                ↺ Скинути літери
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function pickSpellingLetter(idx, uid) {
+            const st = state.spellingState[idx];
+            const found = st.pool.find(p => p.uid === uid);
+            if (found) {
+                st.picked.push(found);
+                renderSpellingBuilder();
+            }
+        }
+
+        function removeSpellingLetter(idx, uid) {
+            const st = state.spellingState[idx];
+            st.picked = st.picked.filter(p => p.uid !== uid);
+            renderSpellingBuilder();
+        }
+
+        function resetSingleSpelling(idx) {
+            state.spellingState[idx].picked = [];
+            renderSpellingBuilder();
+        }
+
+        // =========================================================================
+        // 11. ВКЛАДКА 3: ВПРАВИ A, B, C, D ТА ГЕНЕРАТОР ЗВІТУ ДЛЯ ВЧИТЕЛЯ
+        // =========================================================================
+        function renderExerciseA() {
+            const container = document.getElementById('ex-a-container');
+            container.innerHTML = exerciseAData.map(item => {
+                const chosen = state.exAAnswers[item.id] || '';
+                return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="text-sm sm:text-base font-bold text-slate-800">
+                            <span class="text-sky-700 mr-1.5">${item.id}.</span> ${makeWordsInteractive(item.text)}
+                        </div>
+                        <div class="flex gap-2 shrink-0">
+                            <button onclick="selectExA(${item.id}, 'True')"
+                                class="px-4 py-1.5 rounded-xl border text-xs sm:text-sm font-extrabold transition ${
+                                    chosen === 'True'
+                                        ? 'bg-teal-600 border-teal-600 text-white shadow-xs'
+                                        : 'bg-white hover:bg-teal-50 border-slate-300 text-slate-700'
+                                }">
+                                True
+                            </button>
+                            <button onclick="selectExA(${item.id}, 'False')"
+                                class="px-4 py-1.5 rounded-xl border text-xs sm:text-sm font-extrabold transition ${
+                                    chosen === 'False'
+                                        ? 'bg-purple-600 border-purple-600 text-white shadow-xs'
+                                        : 'bg-white hover:bg-purple-50 border-slate-300 text-slate-700'
+                                }">
+                                False
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectExA(id, val) {
+            state.exAAnswers[id] = val;
+            renderExerciseA();
+            buildTeacherReport();
+        }
+
+        function initExerciseB() {
+            exerciseBData.forEach(q => {
+                state.exBAnswers[q.id] = {
+                    pool: shuffleArray(q.words).map((w, i) => ({ uid: `${q.id}_${i}`, text: w })),
+                    built: []
+                };
+            });
+            renderExerciseB();
+        }
+
+        function renderExerciseB() {
+            const container = document.getElementById('ex-b-container');
+            container.innerHTML = exerciseBData.map(q => {
+                const st = state.exBAnswers[q.id];
+                const builtUids = st.built.map(b => b.uid);
+
+                return `
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-extrabold text-purple-800 bg-purple-100 px-2.5 py-0.5 rounded-lg">
+                                ${q.id}. Підказка: «${q.ukHint}»
+                            </span>
+                            <button onclick="clearExB(${q.id})" class="text-xs font-bold text-slate-500 hover:text-slate-800">
+                                ↺ Очистити
+                            </button>
+                        </div>
+
+                        <!-- Зібране речення -->
+                        <div class="min-h-[48px] p-2.5 rounded-xl bg-white border-2 border-dashed border-purple-300 flex flex-wrap gap-2 items-center mb-3">
+                            ${st.built.length === 0 ? '<span class="text-xs text-slate-400">Натискайте на слова нижче...</span>' : ''}
+                            ${st.built.map(w => `
+                                <button onclick="removeExBWord(${q.id}, '${w.uid}')"
+                                    class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold transition">
+                                    ${w.text}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <!-- Перемішані слова -->
+                        <div class="flex flex-wrap gap-2">
+                            ${st.pool.map(w => {
+                                const used = builtUids.includes(w.uid);
+                                return `
+                                    <button onclick="addExBWord(${q.id}, '${w.uid}')" ${used ? 'disabled' : ''}
+                                        class="px-3 py-1.5 rounded-lg border text-sm font-bold transition ${
+                                            used
+                                                ? 'bg-slate-100 border-slate-200 text-slate-300 cursor-default'
+                                                : 'bg-white hover:bg-purple-50 border-slate-300 text-slate-800'
+                                        }">
+                                        ${w.text}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addExBWord(qId, uid) {
+            const st = state.exBAnswers[qId];
+            const w = st.pool.find(item => item.uid === uid);
+            if (w) {
+                st.built.push(w);
+                renderExerciseB();
+                buildTeacherReport();
+            }
+        }
+
+        function removeExBWord(qId, uid) {
+            const st = state.exBAnswers[qId];
+            st.built = st.built.filter(item => item.uid !== uid);
+            renderExerciseB();
+            buildTeacherReport();
+        }
+
+        function clearExB(qId) {
+            state.exBAnswers[qId].built = [];
+            renderExerciseB();
+            buildTeacherReport();
+        }
+
+        function renderExerciseC() {
+            const container = document.getElementById('ex-c-container');
+            container.innerHTML = exerciseCData.map(q => {
+                const val = state.exCAnswers[q.id] || '';
+                return `
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="text-sm sm:text-base font-extrabold text-slate-800">
+                            <span class="text-amber-700 mr-1">${q.id}. Regina:</span> «${q.question}»
+                        </div>
+                        <select onchange="selectExC(${q.id}, this.value)"
+                            class="px-3.5 py-2 rounded-xl border-2 border-amber-200 bg-white text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-600 md:max-w-[360px] w-full">
+                            <option value="">— Оберіть відповідь Хіни —</option>
+                            ${exerciseCAnswersPool.map(ans => `
+                                <option value="${ans.replace(/"/g, '&quot;')}" ${val === ans ? 'selected' : ''}>${ans}</option>
+                            `).join('')}
+                        </select>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectExC(id, val) {
+            state.exCAnswers[id] = val;
+            buildTeacherReport();
+        }
+
+        function renderExerciseD() {
+            const container = document.getElementById('ex-d-container');
+            container.innerHTML = exerciseDData.map(q => {
+                const val = state.exDAnswers[q.id] || '';
+                return `
+                    <div class="flex flex-wrap items-center gap-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm sm:text-base font-bold text-slate-800">
+                        <span class="text-teal-700">${q.id}.</span>
+                        <span>${q.before}</span>
+                        <select onchange="selectExD(${q.id}, this.value)"
+                            class="px-3 py-1.5 rounded-xl border-2 border-teal-200 bg-white text-sm font-extrabold text-teal-900 focus:outline-none focus:border-teal-600">
+                            <option value="">[ ... ]</option>
+                            ${q.options.map(opt => `<option value="${opt}" ${val === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                        </select>
+                        <span>${q.after}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectExD(id, val) {
+            state.exDAnswers[id] = val;
+            buildTeacherReport();
+        }
+
+        function buildTeacherReport() {
+            const name = document.getElementById('student-name-input').value.trim() || 'Не вказано';
+
+            const linesA = exerciseAData.map(q => {
+                const ans = state.exAAnswers[q.id] || '—';
+                return `  ${q.id}. ${q.text} -> ${ans}`;
+            }).join('\n');
+
+            const linesB = exerciseBData.map(q => {
+                const built = state.exBAnswers[q.id]?.built.map(w => w.text).join(' ') || '—';
+                return `  ${q.id}. (${q.ukHint}) -> ${built}`;
+            }).join('\n');
+
+            const linesC = exerciseCData.map(q => {
+                const ans = state.exCAnswers[q.id] || '—';
+                return `  ${q.id}. "${q.question}" -> ${ans}`;
+            }).join('\n');
+
+            const linesD = exerciseDData.map(q => {
+                const ans = state.exDAnswers[q.id] || '___';
+                return `  ${q.id}. ${q.before}[${ans}]${q.after}`;
+            }).join('\n');
+
+            const report =
+`Урок: Dialogue — Regina & Hina
+Учень / Учениця: ${name}
+
+=== Вправа A: True or False ===
+${linesA}
+
+=== Вправа B: Склади речення ===
+${linesB}
+
+=== Вправа C: Запитання та відповіді ===
+${linesC}
+
+=== Вправа D: Заповни пропуски ===
+${linesD}`;
+
+            document.getElementById('teacher-report-textarea').value = report;
+        }
+
+        function copyTeacherReport() {
+            buildTeacherReport();
+            const textarea = document.getElementById('teacher-report-textarea');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                const alertBox = document.getElementById('report-copied-alert');
+                alertBox.classList.remove('hidden');
+                setTimeout(() => alertBox.classList.add('hidden'), 6000);
+            } catch (e) {
+                // Текст виділено для ручного копіювання
+            }
+        }
+
+        function resetAllExercises() {
+            state.exAAnswers = {};
+            state.exCAnswers = {};
+            state.exDAnswers = {};
+            renderExerciseA();
+            initExerciseB();
+            renderExerciseC();
+            renderExerciseD();
+            buildTeacherReport();
+        }
+
+        // =========================================================================
+        // 12. ВКЛАДКА 4: ТРЕНАЖЕР ГОВОРІННЯ (SHADOWING + ROLEPLAY)
+        // =========================================================================
+        function switchSpeakingMode(mode) {
+            stopAllSpeech();
+            const shDiv = document.getElementById('speaking-mode-shadowing');
+            const rpDiv = document.getElementById('speaking-mode-roleplay');
+            const btnSh = document.getElementById('stab-shadowing');
+            const btnRp = document.getElementById('stab-roleplay');
+
+            if (mode === 'shadowing') {
+                shDiv.classList.remove('hidden');
+                rpDiv.classList.add('hidden');
+                btnSh.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-teal-600 text-white transition";
+                btnRp.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-100 transition";
+            } else {
+                shDiv.classList.add('hidden');
+                rpDiv.classList.remove('hidden');
+                btnRp.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-teal-600 text-white transition";
+                btnSh.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-100 transition";
+            }
+        }
+
+        function renderShadowCard() {
+            const chunk = dialogueChunks[state.shadowIndex];
+            const total = dialogueChunks.length;
+
+            document.getElementById('shadow-counter').textContent = `Фраза ${state.shadowIndex + 1} з ${total}`;
+            const speakersText = chunk.lines.map(l => l.speaker).join(' → ');
+            document.getElementById('shadow-speaker-badge').textContent = speakersText;
+
+            // Репліки з інтерактивними словами
+            document.getElementById('shadow-text-box').innerHTML = chunk.lines.map(l => `
+                <div class="mb-2 last:mb-0">
+                    <span class="text-base font-extrabold ${l.speaker === 'Regina' ? 'text-amber-700' : 'text-rose-700'} mr-1.5">${l.speaker}:</span>
+                    <span>${makeWordsInteractive(l.text)}</span>
+                </div>
+            `).join('');
+
+            // Шпаргалка по IPA для слів у цій картці
+            const combinedLower = chunk.lines.map(l => l.text.toLowerCase()).join(' ');
+            const foundKeys = Object.keys(dictionary).filter(k => {
+                const esc = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                return new RegExp(`\\b${esc}\\b`, 'i').test(combinedLower);
+            });
+
+            const ipaBox = document.getElementById('shadow-ipa-list');
+            if (foundKeys.length > 0) {
+                ipaBox.innerHTML = `
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Підказки вимови для слів у цій фразі:</div>
+                    <div class="flex flex-wrap gap-2">
+                        ${foundKeys.map(k => `
+                            <button onclick="speakSingleUtterance('${k.replace(/'/g, "\\'")}', 'Regina', 0.8)"
+                                class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs flex items-center gap-1.5 transition">
+                                <span class="font-extrabold text-slate-800">${k}</span>
+                                <span class="text-teal-700 font-bold">${dictionary[k].ipa}</span>
+                                <span class="text-slate-500">— ${dictionary[k].uk}</span>
+                                <span>🔊</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                ipaBox.innerHTML = '';
+            }
+
+            document.getElementById('shadow-prev-btn').disabled = (state.shadowIndex === 0);
+            document.getElementById('shadow-next-btn').disabled = (state.shadowIndex === total - 1);
+
+            const player = document.getElementById('rec-audio-player');
+            player.classList.add('hidden');
+            player.src = '';
+        }
+
+        function playShadowModel(rate) {
+            const chunk = dialogueChunks[state.shadowIndex];
+            speakLineSequence(chunk.lines, rate);
+        }
+
+        function stepShadowCard(delta) {
+            stopAllSpeech();
+            hideWordTooltip();
+            const next = state.shadowIndex + delta;
+            if (next >= 0 && next < dialogueChunks.length) {
+                state.shadowIndex = next;
+                renderShadowCard();
+            }
+        }
+
+        async function startShadowRecording() {
+            const statusText = document.getElementById('rec-status-text');
+            const startBtn = document.getElementById('rec-start-btn');
+            const stopBtn = document.getElementById('rec-stop-btn');
+            const player = document.getElementById('rec-audio-player');
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                statusText.textContent = "⚠️ Ваш браузер або це вікно не підтримує запис з мікрофона. Повторюйте репліки вголос слідом за диктором!";
+                statusText.className = "text-xs text-amber-800 font-bold mt-2";
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                recordedChunks = [];
+                mediaRecorder = new MediaRecorder(stream);
+
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) recordedChunks.push(e.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+                    player.src = URL.createObjectURL(blob);
+                    player.classList.remove('hidden');
+                    stream.getTracks().forEach(t => t.stop());
+                    statusText.textContent = "✅ Запис збережено! Натисніть Play на плеєрі, щоб прослухати свою вимову.";
+                    statusText.className = "text-xs text-emerald-700 font-extrabold mt-2";
+                };
+
+                mediaRecorder.start();
+                startBtn.classList.add('hidden');
+                stopBtn.classList.remove('hidden');
+                player.classList.add('hidden');
+                statusText.textContent = "🔴 Йде запис... Прочитайте фразу вголос та натисніть «Зупинити запис».";
+                statusText.className = "text-xs text-rose-600 font-extrabold mt-2";
+            } catch (err) {
+                statusText.textContent = "⚠️ Немає доступу до мікрофона. Дозвольте мікрофон у браузері або тренуйте вимову вголос без запису.";
+                statusText.className = "text-xs text-amber-800 font-bold mt-2";
+            }
+        }
+
+        function stopShadowRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+            document.getElementById('rec-start-btn').classList.remove('hidden');
+            document.getElementById('rec-stop-btn').classList.add('hidden');
+        }
+
+        // Режим 2: Рольова гра "Діалог з Реджиною"
+        function renderRoleplaySteps() {
+            const container = document.getElementById('roleplay-steps-container');
+            container.innerHTML = roleplaySteps.map(step => `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-extrabold text-xs">
+                                Запитання ${step.id} • Regina
+                            </span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="speakSingleUtterance('${step.reginaLine.replace(/'/g, "\\'")}', 'Regina', 0.72)"
+                                class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-extrabold text-amber-950 transition">
+                                🐢 Повільно
+                            </button>
+                            <button onclick="speakSingleUtterance('${step.reginaLine.replace(/'/g, "\\'")}', 'Regina', 0.95)"
+                                class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-xs font-extrabold text-sky-950 transition">
+                                🔊 Послухати Реджину
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="text-base sm:text-lg font-extrabold text-slate-800 mb-3">
+                        «${makeWordsInteractive(step.reginaLine)}»
+                    </p>
+
+                    <div class="p-4 rounded-xl bg-[#f0fdf4] border border-emerald-200">
+                        <div class="text-xs font-extrabold text-emerald-800 mb-1">
+                            🗣️ Ваша відповідь вголос (шаблон про себе):
+                        </div>
+                        <div class="text-base sm:text-lg font-extrabold text-slate-900">
+                            ${step.frame}
+                        </div>
+                        <div class="text-xs text-slate-500 mt-1">
+                            Підказка: ${step.hintUk}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
