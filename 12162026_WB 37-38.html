@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The amazing House NA — Интерактивный урок английского</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Дружелюбный и хорошо читаемый шрифт Nunito / Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f4f7f5; /* Мягкий пастельно-мятный оттенок фона */
+            color: #1e293b;
+        }
+        /* Интерактивные слова в тексте */
+        .vocab-word {
+            cursor: pointer;
+            border-radius: 6px;
+            padding: 1px 3px;
+            transition: all 0.15s ease;
+            display: inline-block;
+        }
+        .vocab-word:hover, .vocab-word.active-word {
+            background-color: #dbeafe; /* Пастельно-голубой акцент */
+            color: #1e3a8a;
+        }
+        /* Подчеркнутые слова из оригинала учебника */
+        .underlined-target {
+            border-bottom: 2.5px dashed #0d9488;
+            font-weight: 700;
+            color: #0f766e;
+        }
+        /* 3D-карточки в тренажёре слов */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        /* Плавное появление вкладок */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Подсветка читаемого абзаца */
+        .reading-highlight {
+            background-color: #fef9c3 !important; /* Мягкий кремово-желтый */
+            border-color: #fde047 !important;
+            box-shadow: 0 4px 14px rgba(250, 204, 21, 0.15);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Всплывающая подсказка (Tooltip) для слов при наведении/клике -->
+    <div id="word-tooltip" class="fixed z-50 hidden pointer-events-auto bg-white border-2 border-sky-200 shadow-xl rounded-2xl p-3.5 max-w-[270px] transition-opacity duration-150">
+        <div class="flex items-center justify-between gap-3 mb-1">
+            <span id="tt-word" class="text-lg font-extrabold text-slate-900">word</span>
+            <button id="tt-speak-btn" type="button" title="Озвучить слово" class="w-9 h-9 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 flex items-center justify-center transition shrink-0">
+                🔊
+            </button>
+        </div>
+        <div id="tt-ipa" class="text-xs font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md inline-block mb-1.5">/wɜːd/</div>
+        <div id="tt-ru" class="text-sm font-bold text-slate-700 leading-snug">перевод</div>
+    </div>
+
+    <!-- Шапка приложения с пастельным оформлением и 4 вкладками -->
+    <header class="bg-[#e6f0f7] border-b border-sky-200/80 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-5xl mx-auto px-4 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-teal-600 text-white flex items-center justify-center text-xl shadow-xs shrink-0">
+                        🏠
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-800 tracking-tight">The amazing House NA</h1>
+                        <p class="text-xs sm:text-sm text-slate-600">Интерактивный урок: чтение, словарь, произношение и задания</p>
+                    </div>
+                </div>
+                <div class="text-xs text-slate-600 bg-white/80 px-3.5 py-2 rounded-xl border border-sky-200/70">
+                    💡 Наведите курсор на слово в тексте, чтобы увидеть перевод и транскрипцию
+                </div>
+            </div>
+
+            <!-- 4 основные вкладки навигации -->
+            <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-4" id="main-tabs">
+                <button onclick="switchTab('reading')" data-tab="reading" class="nav-btn px-3.5 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-teal-600 text-white shadow-xs">
+                    <span>📖</span>
+                    <span>1. Чтение и озвучка</span>
+                </button>
+                <button onclick="switchTab('vocab')" data-tab="vocab" class="nav-btn px-3.5 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-white/90 hover:bg-white text-slate-700 border border-sky-200/80">
+                    <span>🗂️</span>
+                    <span>2. Тренажёр слов</span>
+                </button>
+                <button onclick="switchTab('tasks')" data-tab="tasks" class="nav-btn px-3.5 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-white/90 hover:bg-white text-slate-700 border border-sky-200/80">
+                    <span>✍️</span>
+                    <span>3. Задания к тексту</span>
+                </button>
+                <button onclick="switchTab('practice')" data-tab="practice" class="nav-btn px-3.5 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-white/90 hover:bg-white text-slate-700 border border-sky-200/80">
+                    <span>🎙️</span>
+                    <span>4. Репетиция чтения</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Основной контейнер -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- ВКЛАДКА 1: ЧТЕНИЕ И ОЗВУЧКА                                -->
+        <!-- ========================================================= -->
+        <section id="tab-reading" class="tab-panel fade-in">
+            <!-- Панель аудиоплеера для всего текста -->
+            <div class="bg-[#fefce8] border border-amber-200 rounded-2xl p-4 sm:p-5 mb-6 shadow-xs">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                            <span>🎧</span>
+                            <span>Аудиоозвучка всей статьи</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Слушайте диктора, следите за подсветкой абзацев и кликайте на незнакомые слова.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Выбор скорости речи -->
+                        <div class="flex items-center bg-white rounded-xl p-1 border border-amber-200">
+                            <button id="rate-slow" onclick="setSpeechRate(0.75)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 transition">
+                                🐢 Медленно 0.75x
+                            </button>
+                            <button id="rate-norm" onclick="setSpeechRate(1.0)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
+                                ▶️ Обычно 1.0x
+                            </button>
+                        </div>
+
+                        <button onclick="playFullArticle()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-xs transition flex items-center gap-1.5">
+                            <span>▶️ Слушать весь текст</span>
+                        </button>
+                        <button onclick="togglePauseSpeech()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-sm font-bold transition">
+                            ⏸️ Пауза
+                        </button>
+                        <button onclick="stopSpeech()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-slate-300 text-sm font-bold transition">
+                            ⏹️ Стоп
+                        </button>
+                    </div>
+                </div>
+                <div id="speech-status" class="hidden mt-3 text-xs font-semibold text-teal-800 bg-teal-50 px-3 py-1.5 rounded-lg border border-teal-200"></div>
+            </div>
+
+            <!-- Легенда подсказок -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 px-1 text-xs sm:text-sm text-slate-600">
+                <div class="flex items-center gap-4">
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="px-2 py-0.5 bg-sky-100 text-sky-900 rounded font-semibold">слово</span> — наведите для перевода и IPA
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="underlined-target">слово</span> — ключевое слово для Задания 4
+                    </span>
+                </div>
+                <span class="text-slate-500">Клик по слову = озвучка 🔊</span>
+            </div>
+
+            <!-- Контейнер с 4 абзацами текста -->
+            <div id="article-paragraphs" class="space-y-5">
+                <!-- Генерируется через JS -->
+            </div>
+
+            <div class="mt-8 flex flex-wrap justify-between items-center gap-4 bg-white p-5 rounded-2xl border border-slate-200">
+                <p class="text-sm text-slate-600 font-semibold">Прочитали и разобрали слова? Переходите к запоминанию лексики!</p>
+                <button onclick="switchTab('vocab')" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition">
+                    Перейти в «2. Тренажёр слов» →
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ВКЛАДКА 2: ТРЕНАЖЁР СЛОВ                                  -->
+        <!-- ========================================================= -->
+        <section id="tab-vocab" class="tab-panel hidden fade-in">
+            <div class="bg-[#e6f0f7] border border-sky-200 rounded-2xl p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-800">Тренажёр запоминания слов (20 слов из статьи)</h2>
+                    <p class="text-sm text-slate-600 mt-1">Изучайте карточки со звуком и транскрипцией, а затем закрепите слова в игре «Собери пары».</p>
+                </div>
+                <div class="flex gap-2 bg-white p-1.5 rounded-xl border border-sky-200 self-start sm:self-center">
+                    <button id="btn-mode-cards" onclick="switchVocabMode('cards')" class="px-3.5 py-2 rounded-lg text-sm font-bold bg-teal-600 text-white transition">
+                        🗂️ Карточки (20)
+                    </button>
+                    <button id="btn-mode-match" onclick="switchVocabMode('match')" class="px-3.5 py-2 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100 transition">
+                        🧩 Собери пары
+                    </button>
+                </div>
+            </div>
+
+            <!-- Режим 1: Флеш-карточки -->
+            <div id="vocab-mode-cards">
+                <div class="flex justify-end gap-2 mb-4">
+                    <button onclick="flipAllFlashcards(true)" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 transition">
+                        Показать все переводы
+                    </button>
+                    <button onclick="flipAllFlashcards(false)" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 transition">
+                        Скрыть все переводы
+                    </button>
+                </div>
+                <div id="flashcards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Карточки генерируются через JS -->
+                </div>
+            </div>
+
+            <!-- Режим 2: Сетка "Собери пары" -->
+            <div id="vocab-mode-match" class="hidden">
+                <div class="bg-[#fefce8] border border-amber-200 rounded-2xl p-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p class="text-sm text-slate-700 font-semibold">
+                        Нажмите на английское слово слева (оно прозвучит), а затем найдите его русский перевод справа. Тренировка без оценок!
+                    </p>
+                    <button onclick="initVocabMatching()" class="px-4 py-2 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-xs font-bold text-slate-800 transition shrink-0">
+                        🔄 Перемешать новую десятку слов
+                    </button>
+                </div>
+
+                <div id="match-toast" class="hidden mb-4 p-3 rounded-xl text-sm font-bold text-center"></div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">Английские слова (EN + звук)</h3>
+                        <div id="match-en-col" class="space-y-2"></div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">Русский перевод (RU)</h3>
+                        <div id="match-ru-col" class="space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ВКЛАДКА 3: ЗАДАНИЯ К ТЕКСТУ (БЕЗ АВТОПРОВЕРКИ И КЛЮЧЕЙ!)  -->
+        <!-- ========================================================= -->
+        <section id="tab-tasks" class="tab-panel hidden fade-in space-y-6">
+            <div class="bg-[#fefce8] border border-amber-200 rounded-2xl p-5">
+                <h2 class="text-xl font-extrabold text-slate-800">Задания из учебника к тексту «The amazing House NA»</h2>
+                <p class="text-sm text-slate-600 mt-1">
+                    Выполните все 3 упражнения самостоятельно. В конце страницы вы сможете сформировать и скопировать готовый лист с вашими ответами, чтобы отправить его учителю на проверку.
+                </p>
+            </div>
+
+            <!-- ЗАДАНИЕ 1: Match the sentences to the photos -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-4">
+                    <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-800 font-extrabold flex items-center justify-center">1</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Match the sentences to the photos.</h3>
+                </div>
+
+                <!-- Две карточки с иллюстрациями домов Photo A и Photo B -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                    <!-- Photo A: Современный прозрачный стеклянный дом (House NA) -->
+                    <div class="bg-[#f0f9ff] border-2 border-sky-200 rounded-2xl p-4 flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-3 py-1 rounded-lg bg-sky-600 text-white font-extrabold text-sm">Photo A</span>
+                            <span class="text-xs text-slate-500 font-semibold">Tokyo, Japan</span>
+                        </div>
+                        <!-- Векторная иллюстрация House NA (многоуровневый стеклянный дом + машина) -->
+                        <svg viewBox="0 0 320 200" class="w-full h-44 rounded-xl bg-gradient-to-b from-sky-100 to-slate-100 border border-sky-200/70">
+                            <!-- Небо и провода -->
+                            <line x1="0" y1="22" x2="320" y2="16" stroke="#94a3b8" stroke-width="1.2"/>
+                            <line x1="0" y1="28" x2="320" y2="23" stroke="#94a3b8" stroke-width="1"/>
+                            <!-- Соседний дом слева -->
+                            <rect x="10" y="55" width="65" height="135" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+                            <rect x="22" y="75" width="22" height="26" fill="#475569"/>
+                            <rect x="22" y="115" width="22" height="26" fill="#475569"/>
+                            <!-- Основной каркас House NA (белые балки и стеклянные комнаты) -->
+                            <rect x="82" y="15" width="156" height="175" fill="#e0f2fe" fill-opacity="0.7" stroke="#ffffff" stroke-width="4"/>
+                            <!-- Разные уровни-этажи -->
+                            <rect x="82" y="15" width="78" height="45" fill="#bae6fd" fill-opacity="0.6" stroke="#ffffff" stroke-width="3"/>
+                            <rect x="160" y="25" width="78" height="50" fill="#e0f2fe" fill-opacity="0.8" stroke="#ffffff" stroke-width="3"/>
+                            <rect x="82" y="60" width="95" height="55" fill="#f0f9ff" fill-opacity="0.85" stroke="#ffffff" stroke-width="3"/>
+                            <rect x="177" y="75" width="61" height="55" fill="#bae6fd" fill-opacity="0.65" stroke="#ffffff" stroke-width="3"/>
+                            <rect x="82" y="115" width="75" height="75" fill="#e0f2fe" fill-opacity="0.8" stroke="#ffffff" stroke-width="3"/>
+                            <!-- Деревья на верхних террасах -->
+                            <circle cx="105" cy="42" r="10" fill="#4ade80"/>
+                            <rect x="103" y="48" width="4" height="10" fill="#78350f"/>
+                            <circle cx="215" cy="60" r="9" fill="#22c55e"/>
+                            <rect x="213" y="65" width="4" height="8" fill="#78350f"/>
+                            <!-- Шторы на среднем уровне -->
+                            <line x1="92" y1="65" x2="92" y2="110" stroke="#94a3b8" stroke-dasharray="3 2" stroke-width="2"/>
+                            <line x1="100" y1="65" x2="100" y2="110" stroke="#94a3b8" stroke-dasharray="3 2" stroke-width="2"/>
+                            <!-- Гараж справа внизу и машина -->
+                            <rect x="162" y="135" width="72" height="55" fill="#cbd5e1" stroke="#ffffff" stroke-width="3"/>
+                            <!-- Машина в гараже -->
+                            <rect x="174" y="160" width="48" height="22" rx="6" fill="#64748b"/>
+                            <rect x="180" y="150" width="36" height="14" rx="5" fill="#94a3b8"/>
+                            <circle cx="183" cy="176" r="4" fill="#fef08a"/>
+                            <circle cx="213" cy="176" r="4" fill="#fef08a"/>
+                            <!-- Земля -->
+                            <rect x="0" y="190" width="320" height="10" fill="#94a3b8"/>
+                        </svg>
+                    </div>
+
+                    <!-- Photo B: Классический большой кирпичный/каменный дом -->
+                    <div class="bg-[#f4f7f5] border-2 border-emerald-200 rounded-2xl p-4 flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-3 py-1 rounded-lg bg-emerald-700 text-white font-extrabold text-sm">Photo B</span>
+                            <span class="text-xs text-slate-500 font-semibold">Traditional House</span>
+                        </div>
+                        <!-- Векторная иллюстрация классического кирпичного дома -->
+                        <svg viewBox="0 0 320 200" class="w-full h-44 rounded-xl bg-gradient-to-b from-slate-200 to-emerald-50 border border-emerald-200/70">
+                            <!-- Деревья на фоне -->
+                            <circle cx="275" cy="95" r="32" fill="#86efac"/>
+                            <circle cx="295" cy="110" r="26" fill="#4ade80"/>
+                            <circle cx="42" cy="105" r="28" fill="#86efac"/>
+                            <!-- Дымоходы -->
+                            <rect x="82" y="25" width="16" height="35" fill="#78716c"/>
+                            <rect x="222" y="25" width="16" height="35" fill="#78716c"/>
+                            <!-- Двускатная крыша -->
+                            <polygon points="65,80 160,28 255,80" fill="#57534e"/>
+                            <!-- Слуховые окна на крыше -->
+                            <polygon points="95,75 112,56 129,75" fill="#78716c"/>
+                            <rect x="105" y="64" width="14" height="14" fill="#f8fafc" stroke="#334155"/>
+                            <polygon points="145,70 160,50 175,70" fill="#78716c"/>
+                            <rect x="153" y="58" width="14" height="14" fill="#f8fafc" stroke="#334155"/>
+                            <polygon points="191,75 208,56 225,75" fill="#78716c"/>
+                            <rect x="201" y="64" width="14" height="14" fill="#f8fafc" stroke="#334155"/>
+                            <!-- Кирпичные/каменные стены -->
+                            <rect x="75" y="80" width="170" height="88" fill="#a8a29e" stroke="#57534e" stroke-width="2"/>
+                            <!-- Кирпичная кладка (штрихи) -->
+                            <line x1="85" y1="95" x2="105" y2="95" stroke="#78716c" stroke-width="1.5"/>
+                            <line x1="210" y1="105" x2="235" y2="105" stroke="#78716c" stroke-width="1.5"/>
+                            <line x1="90" y1="145" x2="115" y2="145" stroke="#78716c" stroke-width="1.5"/>
+                            <!-- Дверь по центру -->
+                            <rect x="148" y="122" width="24" height="46" fill="#334155"/>
+                            <!-- Классические окна -->
+                            <rect x="92" y="120" width="38" height="30" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+                            <line x1="111" y1="120" x2="111" y2="150" stroke="#475569"/>
+                            <rect x="190" y="120" width="38" height="30" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+                            <line x1="209" y1="120" x2="209" y2="150" stroke="#475569"/>
+                            <!-- Газон и каменный забор -->
+                            <rect x="0" y="168" width="320" height="16" fill="#86efac"/>
+                            <rect x="0" y="182" width="320" height="18" fill="#78716c"/>
+                            <line x1="0" y1="190" x2="320" y2="190" stroke="#57534e" stroke-dasharray="14 4" stroke-width="2"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Вопросы к Заданию 1 -->
+                <div class="space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <span class="text-sm sm:text-base font-bold text-slate-800">1. This house is big and it has got lots of bricks.</span>
+                        <select id="t1-q1" onchange="updateReportPreview()" class="px-3.5 py-2 rounded-xl border-2 border-sky-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-500">
+                            <option value="">— Выберите фото —</option>
+                            <option value="Photo A">Photo A</option>
+                            <option value="Photo B">Photo B</option>
+                        </select>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <span class="text-sm sm:text-base font-bold text-slate-800">2. This house is modern and it has got lots of windows.</span>
+                        <select id="t1-q2" onchange="updateReportPreview()" class="px-3.5 py-2 rounded-xl border-2 border-sky-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-500">
+                            <option value="">— Выберите фото —</option>
+                            <option value="Photo A">Photo A</option>
+                            <option value="Photo B">Photo B</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ЗАДАНИЕ 2: Read the article quickly and match the topics to the paragraphs -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-3">
+                    <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 font-extrabold flex items-center justify-center">2</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Read the article quickly and match the topics to the paragraphs.</h3>
+                </div>
+
+                <!-- Плашка с темами как в учебнике -->
+                <div class="p-3.5 rounded-xl bg-[#fefce8] border border-amber-200 text-center font-bold text-sm sm:text-base text-slate-800 mb-5">
+                    different floors &nbsp;•&nbsp; glass walls &nbsp;•&nbsp; outside the house &nbsp;•&nbsp; rooms in the house
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <span class="font-extrabold text-slate-800 text-sm sm:text-base">Paragraph 1:</span>
+                        <select id="t2-p1" onchange="updateReportPreview()" class="px-3 py-2 rounded-xl border-2 border-amber-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-500">
+                            <option value="">— Выберите тему —</option>
+                            <option value="different floors">different floors</option>
+                            <option value="glass walls">glass walls</option>
+                            <option value="outside the house">outside the house</option>
+                            <option value="rooms in the house">rooms in the house</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <span class="font-extrabold text-slate-800 text-sm sm:text-base">Paragraph 2:</span>
+                        <select id="t2-p2" onchange="updateReportPreview()" class="px-3 py-2 rounded-xl border-2 border-amber-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-500">
+                            <option value="">— Выберите тему —</option>
+                            <option value="different floors">different floors</option>
+                            <option value="glass walls">glass walls</option>
+                            <option value="outside the house">outside the house</option>
+                            <option value="rooms in the house">rooms in the house</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <span class="font-extrabold text-slate-800 text-sm sm:text-base">Paragraph 3:</span>
+                        <select id="t2-p3" onchange="updateReportPreview()" class="px-3 py-2 rounded-xl border-2 border-amber-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-500">
+                            <option value="">— Выберите тему —</option>
+                            <option value="different floors">different floors</option>
+                            <option value="glass walls">glass walls</option>
+                            <option value="outside the house">outside the house</option>
+                            <option value="rooms in the house">rooms in the house</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <span class="font-extrabold text-slate-800 text-sm sm:text-base">Paragraph 4:</span>
+                        <select id="t2-p4" onchange="updateReportPreview()" class="px-3 py-2 rounded-xl border-2 border-amber-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-500">
+                            <option value="">— Выберите тему —</option>
+                            <option value="different floors">different floors</option>
+                            <option value="glass walls">glass walls</option>
+                            <option value="outside the house">outside the house</option>
+                            <option value="rooms in the house">rooms in the house</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ЗАДАНИЕ 4: Match the underlined words in the article to the meanings -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-2">
+                    <span class="w-8 h-8 rounded-xl bg-teal-100 text-teal-800 font-extrabold flex items-center justify-center">4</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Match the underlined words in the article to the meanings.</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 mb-4">
+                    Подчеркнутые слова из текста: <span class="font-bold text-teal-800">huge, walls, glass, join, stairs, curtains</span>
+                </p>
+
+                <div id="task4-list" class="space-y-3">
+                    <!-- Генерируется через JS -->
+                </div>
+            </div>
+
+            <!-- БЛОК ОТПРАВКИ ОТВЕТОВ УЧИТЕЛЮ (БЕЗ АВТОПРОВЕРКИ) -->
+            <div class="bg-[#e6f0f7] border-2 border-sky-300 rounded-2xl p-5 sm:p-6 shadow-sm">
+                <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                    <span>📋</span>
+                    <span>Отчёт с вашими ответами для учителя</span>
+                </h3>
+                <p class="text-sm text-slate-600 mt-1 mb-4">
+                    Введите ваше имя, нажмите кнопку «Сформировать и скопировать мои ответы» и отправьте скопированный текст преподавателю в чат.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-3 mb-4">
+                    <input id="student-name" type="text" oninput="updateReportPreview()" placeholder="Ваше имя (например: Анна)" 
+                        class="px-4 py-2.5 rounded-xl border border-sky-300 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-600 flex-1">
+                    <button onclick="copyStudentReport()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-xs transition shrink-0">
+                        📄 Сформировать и скопировать мои ответы
+                    </button>
+                    <button onclick="clearTaskAnswers()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 font-bold text-sm transition shrink-0">
+                        Очистить
+                    </button>
+                </div>
+
+                <div id="copy-success-msg" class="hidden mb-3 p-3 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-900 text-sm font-bold">
+                    ✅ Ответы скопированы в буфер обмена! Теперь вставьте их (Ctrl+V / Вставить) в сообщение учителю.
+                </div>
+
+                <textarea id="report-output" readonly rows="12" 
+                    class="w-full p-4 rounded-xl bg-white border border-sky-200 text-xs sm:text-sm font-mono text-slate-800 focus:outline-none"></textarea>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ВКЛАДКА 4: РЕПЕТИЦИЯ ЧТЕНИЯ (БЕГЛОСТЬ И ЗАПИСЬ ГОЛОСА)    -->
+        <!-- ========================================================= -->
+        <section id="tab-practice" class="tab-panel hidden fade-in">
+            <div class="bg-[#e6f0f7] border border-sky-200 rounded-2xl p-5 mb-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-800">Репетиция чтения вслух (по предложениям)</h2>
+                        <p class="text-sm text-slate-600 mt-0.5">Послушайте диктора, разберите транскрипцию трудных слов и запишите своё чтение на микрофон, чтобы сравнить.</p>
+                    </div>
+                    <div class="text-right">
+                        <span id="practice-counter" class="text-sm font-extrabold text-teal-800 bg-white px-3.5 py-1.5 rounded-xl border border-sky-200">
+                            Предложение 1 из 17
+                        </span>
+                    </div>
+                </div>
+                <!-- Прогресс-бар прочтения -->
+                <div class="w-full bg-white rounded-full h-2.5 overflow-hidden border border-sky-200">
+                    <div id="practice-progress" class="bg-teal-600 h-2.5 rounded-full transition-all duration-300" style="width: 6%"></div>
+                </div>
+            </div>
+
+            <!-- Карточка текущего предложения -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-slate-200 shadow-sm max-w-3xl mx-auto">
+                <div class="flex items-center justify-between mb-4">
+                    <span id="practice-para-label" class="text-xs font-extrabold uppercase tracking-wider text-teal-700 bg-teal-50 px-3 py-1 rounded-lg">
+                        Абзац 1
+                    </span>
+                    <button onclick="speakCurrentSentence(0.75)" class="text-xs font-bold text-slate-500 hover:text-teal-700">
+                        🔊 Нажмите на любое слово ниже для подсказки
+                    </button>
+                </div>
+
+                <!-- Крупный текст предложения -->
+                <div id="practice-sentence-box" class="text-2xl sm:text-3xl font-extrabold text-slate-800 leading-relaxed my-6 p-5 rounded-2xl bg-[#fefce8] border border-amber-200/80">
+                    <!-- Заполняется через JS -->
+                </div>
+
+                <!-- Шпаргалка по транскрипции трудных слов в этом предложении -->
+                <div id="practice-ipa-hints" class="mb-6">
+                    <!-- Заполняется через JS -->
+                </div>
+
+                <!-- Кнопки озвучки диктора -->
+                <div class="flex flex-wrap items-center gap-3 pb-6 border-b border-slate-200">
+                    <button onclick="speakCurrentSentence(0.7)" class="px-4 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-sm transition flex items-center gap-2">
+                        <span>🐢 Послушать медленно</span>
+                    </button>
+                    <button onclick="speakCurrentSentence(1.0)" class="px-4 py-3 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-950 font-extrabold text-sm transition flex items-center gap-2">
+                        <span>▶️ Послушать нормально</span>
+                    </button>
+                </div>
+
+                <!-- Блок записи голоса студента (MediaRecorder API) -->
+                <div class="pt-6">
+                    <h3 class="text-sm font-extrabold text-slate-700 mb-3 flex items-center gap-2">
+                        <span>🎙️</span>
+                        <span>Тренировка произношения: запишите свой голос</span>
+                    </h3>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button id="btn-record-start" onclick="startRecording()" class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm shadow-xs transition flex items-center gap-2">
+                            <span>● Записать свой голос</span>
+                        </button>
+                        <button id="btn-record-stop" onclick="stopRecording()" class="hidden px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition animate-pulse">
+                            <span>⏹️ Остановить запись</span>
+                        </button>
+                        <audio id="student-audio-player" controls class="hidden h-10 rounded-xl"></audio>
+                    </div>
+                    <p id="record-status-msg" class="text-xs text-slate-500 mt-2">
+                        Нажмите «Записать свой голос», прочитайте предложение вслух, а затем прослушайте свою запись.
+                    </p>
+                </div>
+
+                <!-- Навигация между предложениями -->
+                <div class="flex items-center justify-between mt-8 pt-5 border-t border-slate-200">
+                    <button id="btn-prev-sent" onclick="changePracticeSentence(-1)" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 font-bold text-sm transition">
+                        ← Предыдущее
+                    </button>
+                    <button id="btn-next-sent" onclick="changePracticeSentence(1)" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-white font-bold text-sm transition">
+                        Следующее →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. СЛОВАРЬ С ТРАНСКРИПЦИЕЙ (IPA) И ПЕРЕВОДОМ В КОНТЕКСТЕ СТАТЬИ
+        // =========================================================================
+        const dictionary = {
+            "house": { ipa: "/haʊs/", ru: "дом" },
+            "houses": { ipa: "/ˈhaʊ.zɪz/", ru: "дома" },
+            "windows": { ipa: "/ˈwɪn.dəʊz/", ru: "окна" },
+            "of course": { ipa: "/əv ˈkɔːs/", ru: "конечно" },
+            "how many": { ipa: "/ˌhaʊ ˈmen.i/", ru: "сколько" },
+            "a lot": { ipa: "/ə ˈlɒt/", ru: "много" },
+            "tokyo": { ipa: "/ˈtəʊ.ki.əʊ/", ru: "Токио (столица Японии)" },
+            "japan": { ipa: "/dʒəˈpæn/", ru: "Япония" },
+            "huge": { ipa: "/hjuːdʒ/", ru: "огромный", underlined: true },
+            "everywhere": { ipa: "/ˈev.ri.weər/", ru: "повсюду, везде" },
+            "walls": { ipa: "/wɔːlz/", ru: "стены", underlined: true },
+            "made of": { ipa: "/ˈmeɪd əv/", ru: "сделаны из" },
+            "glass": { ipa: "/ɡlɑːs/", ru: "стекло", underlined: true },
+            "because of": { ipa: "/bɪˈkɒz əv/", ru: "из-за (этого)" },
+            "also": { ipa: "/ˈɔːl.səʊ/", ru: "также" },
+            "called": { ipa: "/kɔːld/", ru: "называется" },
+            "transparent": { ipa: "/trænˈspær.ənt/", ru: "прозрачный" },
+            "unusual": { ipa: "/ʌnˈjuː.ʒu.əl/", ru: "необычный" },
+            "people": { ipa: "/ˈpiː.pəl/", ru: "люди" },
+            "curious": { ipa: "/ˈkjʊə.ri.əs/", ru: "любопытный" },
+            "inside": { ipa: "/ɪnˈsaɪd/", ru: "внутри" },
+            "there are": { ipa: "/ðeər ɑːr/", ru: "есть, находятся" },
+            "different": { ipa: "/ˈdɪf.ər.ənt/", ru: "разный, отличающийся" },
+            "floors": { ipa: "/flɔːz/", ru: "этажи, уровни" },
+            "floor": { ipa: "/flɔːr/", ru: "этаж, уровень" },
+            "sizes": { ipa: "/ˈsaɪ.zɪz/", ru: "размеры" },
+            "join": { ipa: "/dʒɔɪn/", ru: "соединяться", underlined: true },
+            "together": { ipa: "/təˈɡeð.ər/", ru: "вместе" },
+            "stairs": { ipa: "/steəz/", ru: "лестница, ступеньки", underlined: true },
+            "use": { ipa: "/juːz/", ru: "использовать" },
+            "ways": { ipa: "/weɪz/", ru: "способы" },
+            "for example": { ipa: "/fər ɪɡˈzɑːm.pəl/", ru: "например" },
+            "go up": { ipa: "/ɡəʊ ʌp/", ru: "подниматься вверх" },
+            "go down": { ipa: "/ɡəʊ daʊn/", ru: "спускаться вниз" },
+            "steps": { ipa: "/steps/", ru: "ступеньки, шаги" },
+            "read": { ipa: "/riːd/", ru: "читать" },
+            "chat": { ipa: "/tʃæt/", ru: "болтать, общаться" },
+            "friends": { ipa: "/frendz/", ru: "друзья" },
+            "similar": { ipa: "/ˈsɪm.ɪ.lər/", ru: "похожий" },
+            "rooms": { ipa: "/ruːmz/", ru: "комнаты" },
+            "other": { ipa: "/ˈʌð.ər/", ru: "другой, другие" },
+            "sink": { ipa: "/sɪŋk/", ru: "раковина (на кухне)" },
+            "cupboards": { ipa: "/ˈkʌb.ədz/", ru: "шкафчики (кухонные)" },
+            "kitchen": { ipa: "/ˈkɪtʃ.ən/", ru: "кухня" },
+            "near": { ipa: "/nɪər/", ru: "рядом с, около" },
+            "dining room": { ipa: "/ˈdaɪ.nɪŋ ˌruːm/", ru: "столовая" },
+            "table": { ipa: "/ˈteɪ.bəl/", ru: "стол" },
+            "chairs": { ipa: "/tʃeəz/", ru: "стулья" },
+            "living rooms": { ipa: "/ˈlɪv.ɪŋ ˌruːmz/", ru: "гостиные" },
+            "bedrooms": { ipa: "/ˈbed.ruːmz/", ru: "спальни" },
+            "bathrooms": { ipa: "/ˈbɑːθ.ruːmz/", ru: "ванные комнаты" },
+            "curtains": { ipa: "/ˈkɜː.tənz/", ru: "шторы, занавески", underlined: true },
+            "outside": { ipa: "/ˌaʊtˈsaɪd/", ru: "снаружи, на улице" },
+            "cannot": { ipa: "/ˈkæn.ɒt/", ru: "не могут" },
+            "always": { ipa: "/ˈɔːl.weɪz/", ru: "всегда" },
+            "see into": { ipa: "/siː ˈɪn.tuː/", ru: "заглянуть внутрь" },
+            "garage": { ipa: "/ˈɡær.ɑːʒ/", ru: "гараж" },
+            "garden": { ipa: "/ˈɡɑː.dən/", ru: "сад" },
+            "too": { ipa: "/tuː/", ru: "тоже" },
+            "on the top of": { ipa: "/ɒn ðə tɒp əv/", ru: "на крыше / наверху" },
+            "trees": { ipa: "/triːz/", ru: "деревья" },
+            "like": { ipa: "/laɪk/", ru: "похож на" },
+            "would you like": { ipa: "/wʊd juː laɪk/", ru: "хотел(а) бы ты" },
+            "live": { ipa: "/lɪv/", ru: "жить" },
+            "there": { ipa: "/ðeər/", ru: "там" }
+        };
+
+        // 20 ключевых слов для Вкладки 2 ("Тренажёр слов")
+        const vocabCardsData = [
+            { word: "huge", ipa: "/hjuːdʒ/", ru: "огромный", example: "This house has got huge windows." },
+            { word: "walls", ipa: "/wɔːlz/", ru: "стены", example: "All the walls are made of glass." },
+            { word: "glass", ipa: "/ɡlɑːs/", ru: "стекло", example: "All the walls are made of glass." },
+            { word: "join", ipa: "/dʒɔɪn/", ru: "соединяться", example: "All the floors join together by stairs." },
+            { word: "stairs", ipa: "/steəz/", ru: "лестница", example: "All the floors join together by stairs." },
+            { word: "curtains", ipa: "/ˈkɜː.tənz/", ru: "шторы, занавески", example: "The bedrooms and bathrooms have curtains." },
+            { word: "transparent", ipa: "/trænˈspær.ənt/", ru: "прозрачный", example: "House NA is also called the 'transparent house'." },
+            { word: "unusual", ipa: "/ʌnˈjuː.ʒu.əl/", ru: "необычный", example: "It’s a very unusual house." },
+            { word: "curious", ipa: "/ˈkjʊə.ri.əs/", ru: "любопытный", example: "It’s a very unusual house and people are curious." },
+            { word: "floor", ipa: "/flɔːr/", ru: "этаж, уровень", example: "Inside the house, there are 21 different floors." },
+            { word: "steps", ipa: "/steps/", ru: "ступеньки", example: "They go up some steps to a small floor." },
+            { word: "sink", ipa: "/sɪŋk/", ru: "раковина", example: "It's got a sink and cupboards." },
+            { word: "cupboards", ipa: "/ˈkʌb.ədz/", ru: "шкафчики", example: "It's got a sink and cupboards." },
+            { word: "dining room", ipa: "/ˈdaɪ.nɪŋ ˌruːm/", ru: "столовая", example: "The kitchen is near the dining room." },
+            { word: "living room", ipa: "/ˈlɪv.ɪŋ ˌruːm/", ru: "гостиная", example: "There are four living rooms in the house." },
+            { word: "garage", ipa: "/ˈɡær.ɑːʒ/", ru: "гараж", example: "House NA has got a garage for one car." },
+            { word: "garden", ipa: "/ˈɡɑː.dən/", ru: "сад", example: "It’s got a small garden, too." },
+            { word: "outside", ipa: "/ˌaʊtˈsaɪd/", ru: "снаружи", example: "People outside the house cannot always see into the rooms." },
+            { word: "inside", ipa: "/ɪnˈsaɪd/", ru: "внутри", example: "There are also some small trees inside the house." },
+            { word: "similar", ipa: "/ˈsɪm.ɪ.lər/", ru: "похожий", example: "The house has got similar rooms to other houses." }
+        ];
+
+        // =========================================================================
+        // 2. ОРИГИНАЛЬНЫЙ ТЕКСТ ПО АБЗАЦАМ (С ПРОПУСКАМИ 1–5)
+        // =========================================================================
+        const articleParagraphs = [
+            {
+                id: 1,
+                text: "Has your house got windows? Yes, of course! How many windows has House NA got? A lot! This house in Tokyo, Japan, has got huge windows – and they are everywhere! All the walls are made of glass and, because of that, House NA is also called the ‘transparent house’. (1) ……… It’s a very unusual house and people are curious.",
+                cleanSpeech: "Has your house got windows? Yes, of course! How many windows has House N A got? A lot! This house in Tokyo, Japan, has got huge windows – and they are everywhere! All the walls are made of glass and, because of that, House N A is also called the transparent house. It’s a very unusual house and people are curious."
+            },
+            {
+                id: 2,
+                text: "Inside the house, there are 21 different floors. The floors are different sizes. (2) ……… All the floors join together by stairs. People in the house use the different floors in different ways. For example, they go up some steps to a small floor and read a book, or they go down some steps to a big floor and chat with their friends.",
+                cleanSpeech: "Inside the house, there are 21 different floors. The floors are different sizes. All the floors join together by stairs. People in the house use the different floors in different ways. For example, they go up some steps to a small floor and read a book, or they go down some steps to a big floor and chat with their friends."
+            },
+            {
+                id: 3,
+                text: "The house has got similar rooms to other houses. (3) ……… It's got a sink and cupboards. The kitchen is near the dining room. This has got a big table and some chairs. There are four living rooms in the house. (4) ……… The bedrooms and the bathrooms have curtains, so people outside the house cannot always see into the rooms!",
+                cleanSpeech: "The house has got similar rooms to other houses. It's got a sink and cupboards. The kitchen is near the dining room. This has got a big table and some chairs. There are four living rooms in the house. The bedrooms and the bathrooms have curtains, so people outside the house cannot always see into the rooms!"
+            },
+            {
+                id: 4,
+                text: "House NA has got a garage for one car. It’s got a small garden, too, but it’s on the top of the house. There are also some small trees inside the house. (5) ……… House NA is like other houses, but it’s also very different. Would you like to live there?",
+                cleanSpeech: "House N A has got a garage for one car. It’s got a small garden, too, but it’s on the top of the house. There are also some small trees inside the house. House N A is like other houses, but it’s also very different. Would you like to live there?"
+            }
+        ];
+
+        // Данные для Задания 4 (из фото учебника)
+        const task4Definitions = [
+            { num: 1, def: "a piece or two pieces of material over windows" },
+            { num: 2, def: "the sides of a room or building" },
+            { num: 3, def: "to bring two things together" },
+            { num: 4, def: "a hard, clear material you can see through" },
+            { num: 5, def: "very big" },
+            { num: 6, def: "a set of steps from one place to another place" }
+        ];
+
+        // Предложения для Вкладки 4 ("Репетиция чтения")
+        const practiceSentences = [
+            { para: 1, text: "Has your house got windows? Yes, of course!", speech: "Has your house got windows? Yes, of course!" },
+            { para: 1, text: "How many windows has House NA got? A lot!", speech: "How many windows has House N A got? A lot!" },
+            { para: 1, text: "This house in Tokyo, Japan, has got huge windows – and they are everywhere!", speech: "This house in Tokyo, Japan, has got huge windows – and they are everywhere!" },
+            { para: 1, text: "All the walls are made of glass and, because of that, House NA is also called the ‘transparent house’.", speech: "All the walls are made of glass and, because of that, House N A is also called the transparent house." },
+            { para: 1, text: "It’s a very unusual house and people are curious.", speech: "It’s a very unusual house and people are curious." },
+            { para: 2, text: "Inside the house, there are 21 different floors.", speech: "Inside the house, there are 21 different floors." },
+            { para: 2, text: "The floors are different sizes.", speech: "The floors are different sizes." },
+            { para: 2, text: "All the floors join together by stairs.", speech: "All the floors join together by stairs." },
+            { para: 2, text: "People in the house use the different floors in different ways.", speech: "People in the house use the different floors in different ways." },
+            { para: 2, text: "For example, they go up some steps to a small floor and read a book, or they go down some steps to a big floor and chat with their friends.", speech: "For example, they go up some steps to a small floor and read a book, or they go down some steps to a big floor and chat with their friends." },
+            { para: 3, text: "The house has got similar rooms to other houses.", speech: "The house has got similar rooms to other houses." },
+            { para: 3, text: "It's got a sink and cupboards.", speech: "It's got a sink and cupboards." },
+            { para: 3, text: "The kitchen is near the dining room. This has got a big table and some chairs.", speech: "The kitchen is near the dining room. This has got a big table and some chairs." },
+            { para: 3, text: "There are four living rooms in the house.", speech: "There are four living rooms in the house." },
+            { para: 3, text: "The bedrooms and the bathrooms have curtains, so people outside the house cannot always see into the rooms!", speech: "The bedrooms and the bathrooms have curtains, so people outside the house cannot always see into the rooms!" },
+            { para: 4, text: "House NA has got a garage for one car.", speech: "House N A has got a garage for one car." },
+            { para: 4, text: "It’s got a small garden, too, but it’s on the top of the house. There are also some small trees inside the house.", speech: "It’s got a small garden, too, but it’s on the top of the house. There are also some small trees inside the house." },
+            { para: 4, text: "House NA is like other houses, but it’s also very different. Would you like to live there?", speech: "House N A is like other houses, but it’s also very different. Would you like to live there?" }
+        ];
+
+        // =========================================================================
+        // 3. СОСТОЯНИЕ И ИНИЦИАЛИЗАЦИЯ
+        // =========================================================================
+        let speechRate = 0.75;
+        let currentPracticeIdx = 0;
+        let matchPairsSubset = [];
+        let selectedEnWord = null;
+        let matchedEnWords = [];
+
+        // Переменные для записи с микрофона
+        let mediaRecorder = null;
+        let audioChunks = [];
+
+        window.onload = function() {
+            renderArticle();
+            renderFlashcards();
+            initVocabMatching();
+            renderTask4();
+            updateReportPreview();
+            renderPracticeSentence();
+            setupTooltipDismiss();
+        };
+
+        // Переключение вкладок
+        function switchTab(tabName) {
+            stopSpeech();
+            hideTooltip();
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = "nav-btn px-3.5 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-teal-600 text-white shadow-xs";
+                } else {
+                    btn.className = "nav-btn px-3.5 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-white/90 hover:bg-white text-slate-700 border border-sky-200/80";
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // 4. WEB SPEECH API (ОЗВУЧКА СЛОВ И ТЕКСТА)
+        // =========================================================================
+        function getEnglishVoice() {
+            const voices = window.speechSynthesis.getVoices();
+            return voices.find(v => v.lang === 'en-GB') ||
+                   voices.find(v => v.lang === 'en-US') ||
+                   voices.find(v => v.lang.startsWith('en')) ||
+                   null;
+        }
+
+        function speakText(text, rate = 0.9, onEndCallback = null) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            const voice = getEnglishVoice();
+            if (voice) utterance.voice = voice;
+            utterance.lang = 'en-GB';
+            utterance.rate = rate;
+
+            if (onEndCallback) {
+                utterance.onend = onEndCallback;
+                utterance.onerror = onEndCallback;
+            }
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function setSpeechRate(rate) {
+            speechRate = rate;
+            const slowBtn = document.getElementById('rate-slow');
+            const normBtn = document.getElementById('rate-norm');
+            if (rate < 1) {
+                slowBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 transition";
+                normBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition";
+            } else {
+                normBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 transition";
+                slowBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition";
+            }
+        }
+
+        function highlightParagraph(paraId) {
+            document.querySelectorAll('.para-card').forEach(el => el.classList.remove('reading-highlight'));
+            if (paraId) {
+                const target = document.getElementById(`para-card-${paraId}`);
+                if (target) target.classList.add('reading-highlight');
+            }
+        }
+
+        function playParagraph(paraId) {
+            const p = articleParagraphs.find(item => item.id === paraId);
+            if (!p) return;
+            const status = document.getElementById('speech-status');
+            status.textContent = `🔊 Читается абзац ${paraId} (скорость ${speechRate}x)...`;
+            status.classList.remove('hidden');
+            highlightParagraph(paraId);
+
+            speakText(p.cleanSpeech, speechRate, () => {
+                highlightParagraph(null);
+                status.classList.add('hidden');
+            });
+        }
+
+        function playFullArticle() {
+            const status = document.getElementById('speech-status');
+            status.classList.remove('hidden');
+
+            function playNext(index) {
+                if (index >= articleParagraphs.length) {
+                    highlightParagraph(null);
+                    status.classList.add('hidden');
+                    return;
+                }
+                const p = articleParagraphs[index];
+                status.textContent = `🔊 Читается абзац ${p.id} из 4 (скорость ${speechRate}x)...`;
+                highlightParagraph(p.id);
+                speakText(p.cleanSpeech, speechRate, () => {
+                    playNext(index + 1);
+                });
+            }
+            playNext(0);
+        }
+
+        function togglePauseSpeech() {
+            if (!('speechSynthesis' in window)) return;
+            if (window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+            } else if (window.speechSynthesis.speaking) {
+                window.speechSynthesis.pause();
+            }
+        }
+
+        function stopSpeech() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            highlightParagraph(null);
+            const status = document.getElementById('speech-status');
+            if (status) status.classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 5. ВКЛАДКА 1: ПАРСИНГ ТЕКСТА И ИНТЕРАКТИВНЫЙ TOOLTIP
+        // =========================================================================
+        function enrichTextWithVocab(rawText) {
+            // Сортируем ключи словаря от самых длинных фраз ("on the top of") к одиночным словам
+            const keys = Object.keys(dictionary).sort((a, b) => b.length - a.length);
+            const escapedKeys = keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+            const regex = new RegExp(`\\b(${escapedKeys.join('|')})\\b`, 'gi');
+
+            return rawText.replace(regex, (match) => {
+                const lower = match.toLowerCase();
+                const entry = dictionary[lower];
+                if (!entry) return match;
+                const extraClass = entry.underlined ? ' underlined-target' : '';
+                return `<span class="vocab-word${extraClass}" data-key="${lower}" onmouseenter="showWordTooltip(event, '${lower}')" onclick="handleWordClick(event, '${lower}')">${match}</span>`;
+            });
+        }
+
+        function renderArticle() {
+            const container = document.getElementById('article-paragraphs');
+            container.innerHTML = articleParagraphs.map(p => `
+                <div id="para-card-${p.id}" class="para-card bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs transition-all duration-300">
+                    <div class="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg">
+                            Paragraph ${p.id}
+                        </span>
+                        <button onclick="playParagraph(${p.id})" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-bold transition flex items-center gap-1.5">
+                            <span>🔊 Слушать абзац ${p.id}</span>
+                        </button>
+                    </div>
+                    <p class="text-lg sm:text-xl leading-relaxed text-slate-800 font-semibold">
+                        ${enrichTextWithVocab(p.text)}
+                    </p>
+                </div>
+            `).join('');
+        }
+
+        function showWordTooltip(event, key) {
+            const entry = dictionary[key];
+            if (!entry) return;
+
+            const tooltip = document.getElementById('word-tooltip');
+            document.getElementById('tt-word').textContent = key;
+            document.getElementById('tt-ipa').textContent = entry.ipa;
+            document.getElementById('tt-ru').textContent = entry.ru;
+
+            const speakBtn = document.getElementById('tt-speak-btn');
+            speakBtn.onclick = function(e) {
+                e.stopPropagation();
+                speakText(key, 0.85);
+            };
+
+            tooltip.classList.remove('hidden');
+
+            // Позиционирование карточки-подсказки над словом
+            const rect = event.target.getBoundingClientRect();
+            const ttRect = tooltip.getBoundingClientRect();
+            let top = rect.top - ttRect.height - 10;
+            let left = rect.left + (rect.width / 2) - (ttRect.width / 2);
+
+            if (top < 10) top = rect.bottom + 10;
+            if (left < 10) left = 10;
+            if (left + ttRect.width > window.innerWidth - 10) {
+                left = window.innerWidth - ttRect.width - 10;
+            }
+
+            tooltip.style.top = `${top}px`;
+            tooltip.style.left = `${left}px`;
+        }
+
+        function handleWordClick(event, key) {
+            event.stopPropagation();
+            showWordTooltip(event, key);
+            speakText(key, 0.85);
+        }
+
+        function hideTooltip() {
+            const tooltip = document.getElementById('word-tooltip');
+            if (tooltip) tooltip.classList.add('hidden');
+        }
+
+        function setupTooltipDismiss() {
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('#word-tooltip') && !e.target.classList.contains('vocab-word')) {
+                    hideTooltip();
+                }
+            });
+            window.addEventListener('scroll', hideTooltip, { passive: true });
+        }
+
+        // =========================================================================
+        // 6. ВКЛАДКА 2: ТРЕНАЖЁР СЛОВ (КАРТОЧКИ + СОБЕРИ ПАРЫ)
+        // =========================================================================
+        function switchVocabMode(mode) {
+            const cardsDiv = document.getElementById('vocab-mode-cards');
+            const matchDiv = document.getElementById('vocab-mode-match');
+            const btnCards = document.getElementById('btn-mode-cards');
+            const btnMatch = document.getElementById('btn-mode-match');
+
+            if (mode === 'cards') {
+                cardsDiv.classList.remove('hidden');
+                matchDiv.classList.add('hidden');
+                btnCards.className = "px-3.5 py-2 rounded-lg text-sm font-bold bg-teal-600 text-white transition";
+                btnMatch.className = "px-3.5 py-2 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100 transition";
+            } else {
+                cardsDiv.classList.add('hidden');
+                matchDiv.classList.remove('hidden');
+                btnMatch.className = "px-3.5 py-2 rounded-lg text-sm font-bold bg-teal-600 text-white transition";
+                btnCards.className = "px-3.5 py-2 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100 transition";
+            }
+        }
+
+        function renderFlashcards() {
+            const grid = document.getElementById('flashcards-grid');
+            grid.innerHTML = vocabCardsData.map((item, idx) => `
+                <div class="perspective-1000 h-52 cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                    <div class="card-inner relative w-full h-full transform-style-3d rounded-2xl shadow-xs">
+                        <!-- Лицевая сторона -->
+                        <div class="absolute inset-0 backface-hidden bg-white border-2 border-sky-100 hover:border-sky-300 rounded-2xl p-4 flex flex-col justify-between transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-400">#${idx + 1}</span>
+                                <button type="button" onclick="event.stopPropagation(); speakText('${item.word}', 0.85)" 
+                                    class="w-9 h-9 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 flex items-center justify-center transition" title="Озвучить">
+                                    🔊
+                                </button>
+                            </div>
+                            <div class="text-center my-auto">
+                                <div class="text-xl font-extrabold text-slate-800">${item.word}</div>
+                                <div class="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-md inline-block mt-1.5">${item.ipa}</div>
+                            </div>
+                            <div class="text-center text-[11px] font-semibold text-slate-400">
+                                Нажмите, чтобы перевернуть ↻
+                            </div>
+                        </div>
+
+                        <!-- Оборотная сторона -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-[#fefce8] border-2 border-amber-200 rounded-2xl p-4 flex flex-col justify-between">
+                            <div class="text-xs font-extrabold text-teal-800">${item.word}</div>
+                            <div class="text-center my-auto">
+                                <div class="text-lg font-extrabold text-slate-900">${item.ru}</div>
+                                <p class="text-xs text-slate-600 italic mt-2 leading-snug">«${item.example}»</p>
+                            </div>
+                            <div class="text-center text-[11px] font-semibold text-amber-700">
+                                Нажмите, чтобы вернуть ↺
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function flipAllFlashcards(showBack) {
+            document.querySelectorAll('#flashcards-grid .card-inner').forEach(el => {
+                if (showBack) el.classList.add('rotate-y-180');
+                else el.classList.remove('rotate-y-180');
+            });
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function initVocabMatching() {
+            // Берем 6 подчеркнутых слов + 4 случайных из списка (итого 10 пар)
+            const firstSix = vocabCardsData.slice(0, 6);
+            const restFour = shuffle(vocabCardsData.slice(6)).slice(0, 4);
+            matchPairsSubset = shuffle([...firstSix, ...restFour]);
+            selectedEnWord = null;
+            matchedEnWords = [];
+            document.getElementById('match-toast').classList.add('hidden');
+            renderVocabMatching();
+        }
+
+        function renderVocabMatching() {
+            const enCol = document.getElementById('match-en-col');
+            const ruCol = document.getElementById('match-ru-col');
+            const shuffledRu = shuffle(matchPairsSubset);
+
+            enCol.innerHTML = matchPairsSubset.map(item => {
+                const isDone = matchedEnWords.includes(item.word);
+                const isSel = selectedEnWord === item.word;
+                let cls = "bg-slate-50 hover:bg-sky-50 border-slate-200 text-slate-800";
+                if (isDone) cls = "bg-emerald-50 border-emerald-300 text-emerald-800 opacity-60";
+                else if (isSel) cls = "bg-sky-600 border-sky-600 text-white shadow-xs";
+
+                return `
+                    <button onclick="selectMatchEn('${item.word}')" ${isDone ? 'disabled' : ''}
+                        class="w-full px-4 py-2.5 rounded-xl border font-bold text-sm flex items-center justify-between transition ${cls}">
+                        <span>${item.word} <span class="text-xs opacity-75 font-normal ml-1">${item.ipa}</span></span>
+                        <span>${isDone ? '✓' : '🔊'}</span>
+                    </button>
+                `;
+            }).join('');
+
+            ruCol.innerHTML = shuffledRu.map(item => {
+                const isDone = matchedEnWords.includes(item.word);
+                let cls = "bg-white hover:bg-amber-50 border-slate-200 text-slate-800";
+                if (isDone) cls = "bg-emerald-50 border-emerald-300 text-emerald-800 opacity-60";
+
+                return `
+                    <button onclick="selectMatchRu('${item.word}')" ${isDone ? 'disabled' : ''}
+                        class="w-full px-4 py-2.5 rounded-xl border font-bold text-sm text-left transition ${cls}">
+                        ${item.ru}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectMatchEn(word) {
+            selectedEnWord = word;
+            speakText(word, 0.85);
+            renderVocabMatching();
+        }
+
+        function selectMatchRu(targetWord) {
+            const toast = document.getElementById('match-toast');
+            if (!selectedEnWord) {
+                toast.textContent = "Сначала выберите английское слово слева!";
+                toast.className = "mb-4 p-3 rounded-xl text-sm font-bold text-center bg-amber-100 text-amber-900 block";
+                return;
+            }
+            if (selectedEnWord === targetWord) {
+                matchedEnWords.push(targetWord);
+                selectedEnWord = null;
+                toast.textContent = "Отлично! Пара совпала!";
+                toast.className = "mb-4 p-3 rounded-xl text-sm font-bold text-center bg-emerald-100 text-emerald-900 block";
+                if (matchedEnWords.length === matchPairsSubset.length) {
+                    toast.textContent = "🎉 Все 10 слов собраны! Можно перемешать новую партию или перейти к заданиям.";
+                }
+                renderVocabMatching();
+            } else {
+                toast.textContent = "Попробуйте другой перевод!";
+                toast.className = "mb-4 p-3 rounded-xl text-sm font-bold text-center bg-rose-100 text-rose-900 block";
+            }
+        }
+
+        // =========================================================================
+        // 7. ВКЛАДКА 3: ЗАДАНИЯ К ТЕКСТУ И ГЕНЕРАЦИЯ ОТЧЁТА ДЛЯ УЧИТЕЛЯ
+        // =========================================================================
+        function renderTask4() {
+            const list = document.getElementById('task4-list');
+            const options = ["huge", "walls", "glass", "join", "stairs", "curtains"];
+
+            list.innerHTML = task4Definitions.map(item => `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="text-sm sm:text-base font-bold text-slate-800">
+                        <span class="text-teal-700 mr-1.5">${item.num}.</span> ${item.def}
+                    </div>
+                    <select id="t4-q${item.num}" onchange="updateReportPreview()" class="px-3.5 py-2 rounded-xl border-2 border-teal-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-600 shrink-0">
+                        <option value="">— Выберите слово —</option>
+                        ${options.map(w => `<option value="${w}">${w}</option>`).join('')}
+                    </select>
+                </div>
+            `).join('');
+        }
+
+        function updateReportPreview() {
+            const name = document.getElementById('student-name').value.trim() || "Не указано";
+            const t1_1 = document.getElementById('t1-q1').value || "—";
+            const t1_2 = document.getElementById('t1-q2').value || "—";
+
+            const t2_1 = document.getElementById('t2-p1').value || "—";
+            const t2_2 = document.getElementById('t2-p2').value || "—";
+            const t2_3 = document.getElementById('t2-p3').value || "—";
+            const t2_4 = document.getElementById('t2-p4').value || "—";
+
+            const t4Lines = task4Definitions.map(item => {
+                const val = document.getElementById(`t4-q${item.num}`)?.value || "—";
+                return `  ${item.num}. ${item.def} -> ${val}`;
+            }).join('\n');
+
+            const reportText = 
+`Урок: The amazing House NA
+Ученик: ${name}
+
+--- Exercise 1 (Match sentences to photos) ---
+  1. This house is big and it has got lots of bricks. -> ${t1_1}
+  2. This house is modern and it has got lots of windows. -> ${t1_2}
+
+--- Exercise 2 (Match topics to paragraphs) ---
+  Paragraph 1: ${t2_1}
+  Paragraph 2: ${t2_2}
+  Paragraph 3: ${t2_3}
+  Paragraph 4: ${t2_4}
+
+--- Exercise 4 (Match underlined words to meanings) ---
+${t4Lines}`;
+
+            document.getElementById('report-output').value = reportText;
+        }
+
+        function copyStudentReport() {
+            updateReportPreview();
+            const textarea = document.getElementById('report-output');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                const msg = document.getElementById('copy-success-msg');
+                msg.classList.remove('hidden');
+                setTimeout(() => msg.classList.add('hidden'), 5000);
+            } catch (err) {
+                // Fallback выделение текста
+            }
+        }
+
+        function clearTaskAnswers() {
+            ['t1-q1', 't1-q2', 't2-p1', 't2-p2', 't2-p3', 't2-p4', 't4-q1', 't4-q2', 't4-q3', 't4-q4', 't4-q5', 't4-q6'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = "";
+            });
+            updateReportPreview();
+        }
+
+        // =========================================================================
+        // 8. ВКЛАДКА 4: РЕПЕТИЦИЯ ЧТЕНИЯ И ЗАПИСЬ ГОЛОСА
+        // =========================================================================
+        function renderPracticeSentence() {
+            const item = practiceSentences[currentPracticeIdx];
+            const total = practiceSentences.length;
+
+            document.getElementById('practice-counter').textContent = `Предложение ${currentPracticeIdx + 1} из ${total}`;
+            document.getElementById('practice-para-label').textContent = `Абзац ${item.para}`;
+            document.getElementById('practice-progress').style.width = `${Math.round(((currentPracticeIdx + 1) / total) * 100)}%`;
+
+            // Вставляем текст с кликабельными словами
+            document.getElementById('practice-sentence-box').innerHTML = enrichTextWithVocab(item.text);
+
+            // Находим все слова из словаря в этом предложении и выводим их транскрипцию списком ниже
+            const lowerText = item.text.toLowerCase();
+            const foundWords = Object.keys(dictionary).filter(key => {
+                const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                return new RegExp(`\\b${escaped}\\b`, 'i').test(lowerText);
+            });
+
+            const hintsBox = document.getElementById('practice-ipa-hints');
+            if (foundWords.length > 0) {
+                hintsBox.innerHTML = `
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Шпаргалка по произношению слов в этой фразе:</div>
+                    <div class="flex flex-wrap gap-2">
+                        ${foundWords.map(w => `
+                            <button onclick="speakText('${w}', 0.8)" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs flex items-center gap-1.5 transition">
+                                <span class="font-extrabold text-slate-800">${w}</span>
+                                <span class="text-teal-700 font-semibold">${dictionary[w].ipa}</span>
+                                <span class="text-slate-500">— ${dictionary[w].ru}</span>
+                                <span>🔊</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                hintsBox.innerHTML = '';
+            }
+
+            document.getElementById('btn-prev-sent').disabled = (currentPracticeIdx === 0);
+            document.getElementById('btn-next-sent').disabled = (currentPracticeIdx === total - 1);
+
+            // Сбрасываем предыдущую аудиозапись студента при переключении фразы
+            const player = document.getElementById('student-audio-player');
+            player.classList.add('hidden');
+            player.src = '';
+        }
+
+        function speakCurrentSentence(rate) {
+            const item = practiceSentences[currentPracticeIdx];
+            speakText(item.speech, rate);
+        }
+
+        function changePracticeSentence(delta) {
+            stopSpeech();
+            hideTooltip();
+            const next = currentPracticeIdx + delta;
+            if (next >= 0 && next < practiceSentences.length) {
+                currentPracticeIdx = next;
+                renderPracticeSentence();
+            }
+        }
+
+        // Запись голоса студента через MediaRecorder API
+        async function startRecording() {
+            const statusMsg = document.getElementById('record-status-msg');
+            const startBtn = document.getElementById('btn-record-start');
+            const stopBtn = document.getElementById('btn-record-stop');
+            const player = document.getElementById('student-audio-player');
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                statusMsg.textContent = "⚠️ Ваш браузер или текущее окно не поддерживает запись с микрофона. Вы можете тренировать чтение вслух, слушая диктора выше.";
+                statusMsg.className = "text-xs text-amber-800 font-bold mt-2";
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                audioChunks = [];
+                mediaRecorder = new MediaRecorder(stream);
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    const audioUrl = URL.createObjectURL(audioBlob);
+                    player.src = audioUrl;
+                    player.classList.remove('hidden');
+                    stream.getTracks().forEach(track => track.stop());
+                    statusMsg.textContent = "✅ Запись готова! Нажмите Play на плеере справа, чтобы послушать себя.";
+                    statusMsg.className = "text-xs text-emerald-700 font-bold mt-2";
+                };
+
+                mediaRecorder.start();
+                startBtn.classList.add('hidden');
+                stopBtn.classList.remove('hidden');
+                player.classList.add('hidden');
+                statusMsg.textContent = "🔴 Идёт запись... Прочитайте предложение вслух и нажмите «Остановить запись».";
+                statusMsg.className = "text-xs text-rose-600 font-bold mt-2";
+            } catch (err) {
+                statusMsg.textContent = "⚠️ Доступ к микрофону запрещён или микрофон не найден. Разрешите доступ в настройках браузера или читайте вслух вместе с диктором.";
+                statusMsg.className = "text-xs text-amber-800 font-bold mt-2";
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+            document.getElementById('btn-record-start').classList.remove('hidden');
+            document.getElementById('btn-record-stop').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
