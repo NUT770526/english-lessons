@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business English B2: Phrasal Verbs Trainer</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter для делового современного стиля -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Стили для 3D-переворота карточек (Flashcards) */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        /* Плавное появление контента вкладок */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Верхняя навигационная панель с общим прогрессом -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-emerald-500 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-sm tracking-wide">
+                        B2 BUSINESS
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight">Phrasal Verbs Trainer</h1>
+                        <p class="text-xs text-slate-400">Деловая лексика в контексте и практике</p>
+                    </div>
+                </div>
+
+                <!-- Блок статистики и прогресс-бара -->
+                <div class="flex items-center gap-4 bg-slate-800/80 px-4 py-2.5 rounded-xl border border-slate-700">
+                    <div class="flex-1 min-w-[140px] sm:min-w-[180px]">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-300 font-medium">Общий прогресс</span>
+                            <span id="progress-percent" class="text-emerald-400 font-bold">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-700 rounded-full h-2 overflow-hidden">
+                            <div id="progress-bar" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="border-l border-slate-700 pl-4 text-right">
+                        <div class="text-xs text-slate-400">Баллы</div>
+                        <div class="text-base sm:text-lg font-bold text-white">
+                            <span id="total-score" class="text-emerald-400">0</span> / <span id="max-score">36</span>
+                        </div>
+                    </div>
+                    <button onclick="showResetModal()" title="Сбросить весь прогресс" class="p-2 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Вкладки навигации -->
+            <nav class="flex overflow-x-auto gap-1.5 mt-4 pb-1 no-scrollbar" id="nav-tabs">
+                <button data-tab="flashcards" onclick="switchTab('flashcards')" class="tab-btn active-tab whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 bg-emerald-600 text-white">
+                    <span>📚 Словарь (11)</span>
+                </button>
+                <button data-tab="ex1" onclick="switchTab('ex1')" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 bg-slate-800 text-slate-300 hover:bg-slate-700">
+                    <span>1. Сопоставление</span>
+                    <span id="badge-ex1" class="text-xs bg-slate-700 px-1.5 py-0.5 rounded text-slate-300">0/11</span>
+                </button>
+                <button data-tab="ex2" onclick="switchTab('ex2')" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 bg-slate-800 text-slate-300 hover:bg-slate-700">
+                    <span>2. Контекст и грамматика</span>
+                    <span id="badge-ex2" class="text-xs bg-slate-700 px-1.5 py-0.5 rounded text-slate-300">0/8</span>
+                </button>
+                <button data-tab="ex3" onclick="switchTab('ex3')" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 bg-slate-800 text-slate-300 hover:bg-slate-700">
+                    <span>3. Конструктор фраз</span>
+                    <span id="badge-ex3" class="text-xs bg-slate-700 px-1.5 py-0.5 rounded text-slate-300">0/6</span>
+                </button>
+                <button data-tab="ex4" onclick="switchTab('ex4')" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 bg-slate-800 text-slate-300 hover:bg-slate-700">
+                    <span>4. Бизнес-чат (Slack/Email)</span>
+                    <span id="badge-ex4" class="text-xs bg-slate-700 px-1.5 py-0.5 rounded text-slate-300">0/5</span>
+                </button>
+                <button data-tab="ex5" onclick="switchTab('ex5')" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 bg-slate-800 text-slate-300 hover:bg-slate-700">
+                    <span>5. Ловушки B2 (Ошибки)</span>
+                    <span id="badge-ex5" class="text-xs bg-slate-700 px-1.5 py-0.5 rounded text-slate-300">0/6</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Основная рабочая область -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ВКЛАДКА 0: СЛОВАРЬ (FLASHCARDS) -->
+        <section id="tab-flashcards" class="tab-content fade-in">
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Интерактивный справочник (Flashcards)</h2>
+                    <p class="text-sm text-slate-600 mt-1">Нажмите на карточку, чтобы увидеть перевод, живой бизнес-пример и грамматическую подсказку по управлению.</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="flipAllCards(true)" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition">
+                        Открыть все
+                    </button>
+                    <button onclick="flipAllCards(false)" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition">
+                        Скрыть все
+                    </button>
+                </div>
+            </div>
+
+            <div id="flashcards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Карточки генерируются через JS -->
+            </div>
+
+            <div class="mt-8 text-center">
+                <button onclick="switchTab('ex1')" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-3 rounded-xl shadow-md transition">
+                    <span>Перейти к Упражнению 1</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 1: УПРАЖНЕНИЕ 1 (СОПОСТАВЛЕНИЕ БЕЗ КОНТЕКСТА) -->
+        <section id="tab-ex1" class="tab-content hidden fade-in">
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 mb-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Упражнение 1 • Memory Drill</span>
+                        <h2 class="text-xl font-bold text-slate-900 mt-1">Сопоставление: Phrasal Verb ↔ Значение</h2>
+                        <p class="text-sm text-slate-600 mt-1">Выберите фразовый глагол в левой колонке, а затем кликните на его точный русский эквивалент и деловое пояснение в правой колонке. Обратите внимание на два разных значения <strong>work out</strong>.</p>
+                    </div>
+                    <button onclick="resetEx1()" class="self-start sm:self-center px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition">
+                        Сбросить упражнение
+                    </button>
+                </div>
+            </div>
+
+            <div id="ex1-feedback" class="hidden mb-5 p-4 rounded-xl text-sm font-medium"></div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Левая колонка: английские глаголы -->
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">1. Выберите выражение (EN)</h3>
+                    <div id="ex1-left" class="space-y-2.5"></div>
+                </div>
+
+                <!-- Правая колонка: русские переводы + бизнес-дефиниция -->
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">2. Подберите значение (RU + контекст)</h3>
+                    <div id="ex1-right" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 2: УПРАЖНЕНИЕ 2 (КОНТЕКСТ И ГРАММАТИКА) -->
+        <section id="tab-ex2" class="tab-content hidden fade-in">
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Упражнение 2 • Grammar & Context</span>
+                    <h2 class="text-xl font-bold text-slate-900 mt-1">Бизнес-контекст и грамматическая форма</h2>
+                    <p class="text-sm text-slate-600 mt-1">Выберите грамматически правильную форму фразового глагола (учитывайте время, герундий после <em>look forward to</em> и место местоимения в разделяемых глаголах).</p>
+                </div>
+                <button onclick="resetEx2()" class="self-start sm:self-center px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition">
+                    Сбросить упражнение
+                </button>
+            </div>
+
+            <div id="ex2-container" class="space-y-4">
+                <!-- Вопросы генерируются через JS -->
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 3: УПРАЖНЕНИЕ 3 (ДЕЛОВОЙ ПЕРЕВОД / КОНСТРУКТОР) -->
+        <section id="tab-ex3" class="tab-content hidden fade-in">
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Упражнение 3 • Active Production</span>
+                    <h2 class="text-xl font-bold text-slate-900 mt-1">Конструктор деловых фраз (RU → EN)</h2>
+                    <p class="text-sm text-slate-600 mt-1">Соберите естественное английское предложение из предложенных блоков, используя изученные фразовые глаголы. Нажимайте на слова, чтобы добавить или убрать их.</p>
+                </div>
+                <button onclick="resetEx3()" class="self-start sm:self-center px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition">
+                    Сбросить упражнение
+                </button>
+            </div>
+
+            <div id="ex3-container" class="space-y-5">
+                <!-- Задания конструктора генерируются через JS -->
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 4: УПРАЖНЕНИЕ 4 (СИМУЛЯЦИЯ ДЕЛОВОЙ ПЕРЕПИСКИ) -->
+        <section id="tab-ex4" class="tab-content hidden fade-in">
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Упражнение 4 • Corporate Communication</span>
+                    <h2 class="text-xl font-bold text-slate-900 mt-1">Рабочий чат в Slack: перефразирование на уровень B2</h2>
+                    <p class="text-sm text-slate-600 mt-1">Коллеги обсуждают запуск нового продукта. Замените сухие книжные глаголы в скобках на естественные бизнес-идиомы (phrasal verbs), которые носители используют ежедневно.</p>
+                </div>
+                <button onclick="resetEx4()" class="self-start sm:self-center px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition">
+                    Сбросить диалог
+                </button>
+            </div>
+
+            <!-- Интерфейс мессенджера -->
+            <div class="bg-slate-900 rounded-2xl shadow-lg overflow-hidden border border-slate-800 max-w-4xl mx-auto">
+                <div class="bg-slate-800 px-5 py-3.5 border-b border-slate-700 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        <span class="font-bold text-white text-sm">#project-alpha-launch</span>
+                    </div>
+                    <span class="text-xs text-slate-400">3 участника онлайн</span>
+                </div>
+
+                <div id="ex4-chat" class="p-4 sm:p-6 space-y-5 bg-slate-50">
+                    <!-- Сообщения генерируются через JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 5: УПРАЖНЕНИЕ 5 (НАЙДИ И ИСПРАВЬ ОШИБКУ) -->
+        <section id="tab-ex5" class="tab-content hidden fade-in">
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Упражнение 5 • B2 Error Correction</span>
+                    <h2 class="text-xl font-bold text-slate-900 mt-1">Ловушки для русскоязычных студентов</h2>
+                    <p class="text-sm text-slate-600 mt-1">В каждом письме или реплике ниже допущена типичная ошибка в предлоге, порядке слов или грамматической форме. Выберите правильный вариант исправления.</p>
+                </div>
+                <button onclick="resetEx5()" class="self-start sm:self-center px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition">
+                    Сбросить упражнение
+                </button>
+            </div>
+
+            <div id="ex5-container" class="space-y-4">
+                <!-- Карточки с ошибками генерируются через JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Модальное окно подтверждения сброса (вместо confirm) -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <h3 class="text-lg font-bold text-slate-900">Сбросить весь прогресс?</h3>
+            <p class="text-sm text-slate-600 mt-2">Все ваши баллы и ответы во всех 5 упражнениях будут обнулены, чтобы вы могли пройти тренажёр заново.</p>
+            <div class="flex justify-end gap-3 mt-6">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    Отмена
+                </button>
+                <button onclick="confirmResetAll()" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white transition">
+                    Да, сбросить всё
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Скрипт логики тренажёра -->
+    <script>
+        // ==========================================
+        // 1. БАЗА ДАННЫХ ФРАЗОВЫХ ГЛАГОЛОВ (11 ЕДИНИЦ)
+        // ==========================================
+        const vocabulary = [
+            {
+                id: 'carry_on',
+                verb: 'carry on',
+                ru: 'продолжать (начатое дело / встречу)',
+                def: 'Продолжать выполнять задачу или вести переговоры, несмотря на паузу или отвлечение.',
+                example: "Let's carry on with the meeting.",
+                grammar: 'Неразделяемый (inseparable). Управление: carry on + with + noun / carry on + V-ing.'
+            },
+            {
+                id: 'catch_up',
+                verb: 'catch up',
+                ru: 'обменяться новостями / наверстать',
+                def: 'Обсудить последние события с коллегой или наверстать накопившуюся работу.',
+                example: "Let's catch up after lunch.",
+                grammar: 'Неразделяемый. Управление: catch up (with someone) on (news/work).'
+            },
+            {
+                id: 'copy_in',
+                verb: 'copy someone in',
+                ru: 'поставить в копию (в e-mail)',
+                def: 'Добавить адрес коллеги в поле CC (копия) при отправке делового письма.',
+                example: "Please copy me in on the email.",
+                grammar: 'Разделяемый (separable)! Личное местоимение ставится строго в середину: copy me/him in (on something).'
+            },
+            {
+                id: 'fall_behind',
+                verb: 'fall behind',
+                ru: 'отставать (от графика / плана)',
+                def: 'Не успевать выполнить работу в установленный дедлайн.',
+                example: "We're falling behind schedule.",
+                grammar: 'Неразделяемый. Частые коллокации: fall behind schedule / fall behind with payments.'
+            },
+            {
+                id: 'keep_up',
+                verb: 'keep something up',
+                ru: 'поддерживать темп / высокий уровень',
+                def: 'Продолжать работать так же эффективно и качественно, не сбавляя оборотов.',
+                example: "Great work! Keep it up!",
+                grammar: 'Разделяемый. С местоимением только в середине: Keep it up! (Нельзя: Keep up it).'
+            },
+            {
+                id: 'look_forward',
+                verb: 'look forward to',
+                ru: 'с нетерпением ждать',
+                def: 'Стандартная вежливая формула в завершении деловых писем.',
+                example: "I look forward to hearing from you.",
+                grammar: 'Критически важно: "to" здесь предлог! После него идёт герундий (V-ing) или существительное: look forward to meeting / to your reply.'
+            },
+            {
+                id: 'run_by',
+                verb: 'run something by someone',
+                ru: 'обсудить, узнать мнение / согласовать черновик',
+                def: 'Кратко поделиться идеей или планом с коллегой/руководителем, чтобы получить обратную связь.',
+                example: "Can I run an idea by you?",
+                grammar: 'Разделяемый: run [an idea / it] by [someone].'
+            },
+            {
+                id: 'take_off',
+                verb: 'take off',
+                ru: 'начать стремительно развиваться, набирать популярность',
+                def: 'О бизнесе, продажах или продукте: резко пойти в гору и стать успешным.',
+                example: "Our business took off last year.",
+                grammar: 'Непереходный (intransitive) — не требует дополнения после себя. Неправильная форма: took off (take - took - taken).'
+            },
+            {
+                id: 'sign_off',
+                verb: 'sign off on something',
+                ru: 'официально утвердить / одобрить',
+                def: 'Дать финальное официальное разрешение на бюджет, документ или запуск проекта.',
+                example: "Who signs off on the budget?",
+                grammar: 'Обязателен предлог ON перед объектом: sign off ON the budget / ON the contract.'
+            },
+            {
+                id: 'work_out_plan',
+                verb: 'work out (значение 1)',
+                ru: 'разработать / продумать (план, стратегию)',
+                def: 'Детально составить план действий или найти решение сложной бизнес-задачи.',
+                example: "We worked out a plan.",
+                grammar: 'Разделяемый: work out a strategy / work it out.'
+            },
+            {
+                id: 'work_out_calc',
+                verb: 'work out (значение 2)',
+                ru: 'рассчитать / подсчитать (стоимость, сумму)',
+                def: 'Произвести финансовые или математические расчёты (итоговую смету, расходы).',
+                example: "Let's work out the total cost.",
+                grammar: 'Разделяемый: work out the expenses / work them out.'
+            }
+        ];
+
+        // ==========================================
+        // 2. ДАННЫЕ ДЛЯ УПРАЖНЕНИЙ
+        // ==========================================
+
+        // Упражнение 2: Контекст и грамматика (8 вопросов)
+        const ex2Data = [
+            {
+                id: 1,
+                context: "Завершение делового письма клиенту после отправки коммерческого предложения:",
+                sentence: "Thank you for your time today. I look forward to ________ from you soon.",
+                options: ["hear", "hearing", "be heard"],
+                correct: 1,
+                explanation: "После фразового глагола «look forward to» частица «to» является предлогом, поэтому глагол всегда употребляется в форме герундия (-ing): hearing."
+            },
+            {
+                id: 2,
+                context: "Переписка с менеджером проекта по поводу важной ветки писем:",
+                sentence: "When you reply to the supplier, please ________ so I can track the delivery.",
+                options: ["copy in me on the email", "copy me in on the email", "copy on me the email"],
+                correct: 1,
+                explanation: "Глагол «copy someone in» — разделяемый. Личное местоимение (me, him, us) обязательно ставится между глаголом и послелогом: copy me in."
+            },
+            {
+                id: 3,
+                context: "Еженедельная планёрка отдела разработки:",
+                sentence: "Due to the server outage, we ________ schedule and need to reprioritize tasks.",
+                options: ["are falling behind", "are keeping up", "are taking off"],
+                correct: 0,
+                explanation: "«Fall behind schedule» — устойчивое бизнес-выражение «отставать от графика». Present Continuous (are falling) описывает текущую ситуацию."
+            },
+            {
+                id: 4,
+                context: "Финансовый директор спрашивает о статусе годовой сметы:",
+                sentence: "Has the CEO ________ the Q4 marketing budget yet?",
+                options: ["signed off", "signed off on", "signed on off"],
+                correct: 1,
+                explanation: "Для значения «официально утвердить документ или бюджет» необходим двойной предлог: sign off ON something."
+            },
+            {
+                id: 5,
+                context: "Отчёт об итогах прошлого года для инвесторов:",
+                sentence: "After we launched the mobile app, our sales really ________.",
+                options: ["taked off", "took off", "worked out"],
+                correct: 1,
+                explanation: "В прошлом году (Past Simple) неправильный глагол take имеет форму took: «our sales took off» (продажи стремительно взлетели)."
+            },
+            {
+                id: 6,
+                context: "Короткий звонок коллеге перед презентацией для клиента:",
+                sentence: "Do you have five minutes? I'd like to ________ before the call.",
+                options: ["run a quick idea by you", "run by you a quick idea", "carry on an idea with you"],
+                correct: 0,
+                explanation: "Конструкция «run something by someone» требует постановки обсуждаемого объекта (a quick idea) между run и by."
+            },
+            {
+                id: 7,
+                context: "Похвала от тимлида после успешного закрытия квартала:",
+                sentence: "Your conversion rates have doubled this month. Great work — ________!",
+                options: ["keep up it", "keep it up", "catch it up"],
+                correct: 1,
+                explanation: "В разделяемом фразовом глаголе «keep something up» местоимение «it» ставится строго в середину: Keep it up!"
+            },
+            {
+                id: 8,
+                context: "Встреча с бухгалтерией перед подписанием контракта:",
+                sentence: "Before we send the quote, we need to ________ the total cost including taxes.",
+                options: ["carry on", "fall behind", "work out"],
+                correct: 2,
+                explanation: "«Work out the total cost» означает «рассчитать общую стоимость» (второе значение глагола work out)."
+            }
+        ];
+
+        // Упражнение 3: Конструктор деловых фраз (6 заданий)
+        const ex3Data = [
+            {
+                id: 1,
+                ru: "Давайте продолжим встречу после короткого перерыва.",
+                hint: "Используйте carry on + with",
+                words: ["Let's", "carry", "on", "with", "the", "meeting", "after", "a short break."],
+                distractors: ["for", "take"],
+                answer: "Let's carry on with the meeting after a short break.",
+                explanation: "«Carry on with the meeting» — естественный деловой способ предложить продолжить совещание."
+            },
+            {
+                id: 2,
+                ru: "Давай обменяемся новостями за кофе завтра утром.",
+                hint: "Используйте catch up",
+                words: ["Let's", "catch", "up", "over", "coffee", "tomorrow", "morning."],
+                distractors: ["keep", "on"],
+                answer: "Let's catch up over coffee tomorrow morning.",
+                explanation: "«Catch up over coffee» — классическая бизнес-фраза для неформального обсуждения последних рабочих новостей."
+            },
+            {
+                id: 3,
+                ru: "Мы разработали подробный план выхода на новый рынок.",
+                hint: "Используйте work out в Past Simple",
+                words: ["We", "worked", "out", "a detailed", "plan", "to enter", "the new market."],
+                distractors: ["signed", "off"],
+                answer: "We worked out a detailed plan to enter the new market.",
+                explanation: "Здесь «worked out» используется в значении «разработали, составили»."
+            },
+            {
+                id: 4,
+                ru: "Могу я обсудить с тобой одно предложение по бюджету?",
+                hint: "Используйте run ... by ...",
+                words: ["Can", "I", "run", "a budget", "proposal", "by", "you?"],
+                distractors: ["for", "carry"],
+                answer: "Can I run a budget proposal by you?",
+                explanation: "«Run [something] by [someone]» идеально подходит, когда нужно предварительно посоветоваться с коллегой."
+            },
+            {
+                id: 5,
+                ru: "Пожалуйста, поставь меня в копию в переписке с клиентом.",
+                hint: "Не забудьте поставить местоимение в середину",
+                words: ["Please", "copy", "me", "in", "on", "the email", "with the client."],
+                distractors: ["to", "up"],
+                answer: "Please copy me in on the email with the client.",
+                explanation: "Порядок слов: copy + me + in + on + the email."
+            },
+            {
+                id: 6,
+                ru: "Я с нетерпением жду совместной работы над этим проектом.",
+                hint: "Используйте герундий после look forward to",
+                words: ["I", "look", "forward", "to", "working", "together", "on this project."],
+                distractors: ["work", "for"],
+                answer: "I look forward to working together on this project.",
+                explanation: "После «look forward to» используется форма с окончанием -ing (working)."
+            }
+        ];
+
+        // Упражнение 4: Симуляция делового чата Slack (5 шагов)
+        const ex4Data = [
+            {
+                id: 1,
+                sender: "Elena (Product Lead)",
+                avatar: "EL",
+                color: "bg-indigo-600",
+                time: "10:14",
+                textBefore: "Hi team! We haven't spoken since last week. Let's have a quick 15-minute call at 11:00 to ",
+                neutral: "(exchange the latest updates and news)",
+                textAfter: " on the Q3 roadmap.",
+                options: [
+                    { text: "catch up", correct: true, comment: "Отлично! «Catch up» — самый естественный способ сказать «обменяться последними новостями и статусами»." },
+                    { text: "fall behind", correct: false, comment: "«Fall behind» означает «отставать от графика», что не подходит по смыслу приглашения на звонок." },
+                    { text: "take off", correct: false, comment: "«Take off» означает «резко пойти в гору / набрать популярность»." }
+                ]
+            },
+            {
+                id: 2,
+                sender: "Marcus (Marketing Manager)",
+                avatar: "MM",
+                color: "bg-amber-600",
+                time: "10:16",
+                textBefore: "Sounds good, Elena. Before the call, I'd like to ",
+                neutral: "(briefly share a new campaign concept to get your opinion)",
+                textAfter: " — I just shared the slides in Drive.",
+                options: [
+                    { text: "sign off on a new campaign concept", correct: false, comment: "«Sign off on» означает финальное официальное утверждение, а Маркус только хочет узнать мнение." },
+                    { text: "run a new campaign concept by you", correct: true, comment: "Верно! «Run an idea/concept by someone» — показать черновик идеи, чтобы узнать мнение." },
+                    { text: "carry on a new campaign concept", correct: false, comment: "«Carry on» означает «продолжать», и требует предлога with." }
+                ]
+            },
+            {
+                id: 3,
+                sender: "Elena (Product Lead)",
+                avatar: "EL",
+                color: "bg-indigo-600",
+                time: "10:18",
+                textBefore: "Great, I'll review the slides. Also, when you email the design agency today, please ",
+                neutral: "(include me in the CC field of the email)",
+                textAfter: " so I'm in the loop.",
+                options: [
+                    { text: "copy in me on the email", correct: false, comment: "Ошибка в порядке слов: местоимение «me» должно стоять между copy и in." },
+                    { text: "keep me up on the email", correct: false, comment: "«Keep something up» означает «поддерживать темп работы»." },
+                    { text: "copy me in on the email", correct: true, comment: "Точно! «Copy me in on the email» — стандартная деловая просьба поставить в копию." }
+                ]
+            },
+            {
+                id: 4,
+                sender: "David (Finance Analyst)",
+                avatar: "DF",
+                color: "bg-emerald-600",
+                time: "10:21",
+                textBefore: "I've just finished reviewing the agency's rates. Let's ",
+                neutral: "(calculate the exact total cost)",
+                textAfter: " during our call so we know if it fits our Q3 limit.",
+                options: [
+                    { text: "work out the exact total cost", correct: true, comment: "Правильно! «Work out» в финансовом контексте означает «рассчитать / подсчитать итоговую сумму»." },
+                    { text: "fall behind the exact total cost", correct: false, comment: "Неверно по смыслу." },
+                    { text: "look forward to the exact total cost", correct: false, comment: "«Look forward to» означает «с нетерпением ждать»." }
+                ]
+            },
+            {
+                id: 5,
+                sender: "Elena (Product Lead)",
+                avatar: "EL",
+                color: "bg-indigo-600",
+                time: "10:23",
+                textBefore: "Agreed. Once we confirm the numbers, the VP of Finance will ",
+                neutral: "(officially approve)",
+                textAfter: " the final budget by Friday.",
+                options: [
+                    { text: "sign off", correct: false, comment: "Не хватает предлога «on» перед объектом утверждения (the final budget)." },
+                    { text: "sign off on", correct: true, comment: "Идеально! «Sign off on the final budget» — официально утвердить бюджет." },
+                    { text: "take off on", correct: false, comment: "Неверный фразовый глагол." }
+                ]
+            }
+        ];
+
+        // Упражнение 5: Ловушки B2 — Найди и исправь ошибку (6 заданий)
+        const ex5Data = [
+            {
+                id: 1,
+                wrongSentence: "I look forward to meet you at the conference in London next week.",
+                options: [
+                    { text: "I look forward to meeting you at the conference in London next week.", correct: true, explanation: "Верно! После «look forward to» всегда используется герундий (V-ing), так как «to» здесь предлог, а не частица инфинитива." },
+                    { text: "I look forward for meeting you at the conference in London next week.", correct: false, explanation: "Предлог должен оставаться «to», а не «for»." },
+                    { text: "I am looking forward meet you at the conference in London next week.", correct: false, explanation: "Пропущен предлог «to» и окончание -ing." }
+                ]
+            },
+            {
+                id: 2,
+                wrongSentence: "The legal department hasn't signed off the new partnership agreement yet.",
+                options: [
+                    { text: "The legal department hasn't signed off to the new partnership agreement yet.", correct: false, explanation: "Используется предлог «on», а не «to»." },
+                    { text: "The legal department hasn't signed off on the new partnership agreement yet.", correct: true, explanation: "Отлично! Официально утвердить документ — «sign off ON something». Без предлога «on» фраза звучит неграмотно." },
+                    { text: "The legal department hasn't signed on the new partnership agreement yet.", correct: false, explanation: "Пропущено ключевое наречие «off» (sign off on)." }
+                ]
+            },
+            {
+                id: 3,
+                wrongSentence: "If we don't hire two more developers, we will fall behind of schedule.",
+                options: [
+                    { text: "If we don't hire two more developers, we will fall behind schedule.", correct: true, explanation: "Верно! Устойчивое выражение «отставать от графика» употребляется без предлога «of»: fall behind schedule." },
+                    { text: "If we don't hire two more developers, we will fall behind from schedule.", correct: false, explanation: "В английском языке предлог «from» здесь не требуется." },
+                    { text: "If we don't hire two more developers, we will keep behind schedule.", correct: false, explanation: "Неверный глагол: используется «fall behind»." }
+                ]
+            },
+            {
+                id: 4,
+                wrongSentence: "Your presentation skills have improved dramatically. Keep up it!",
+                options: [
+                    { text: "Your presentation skills have improved dramatically. Keep it up!", correct: true, explanation: "Верно! Если дополнение выражено местоимением (it, them), в разделяемом фразовом глаголе оно ставится строго в середину: Keep it up!" },
+                    { text: "Your presentation skills have improved dramatically. Keep up this!", correct: false, explanation: "Натуральная идиома похвалы звучит исключительно как «Keep it up!»." },
+                    { text: "Your presentation skills have improved dramatically. Carry it up!", correct: false, explanation: "Перепутаны глаголы carry on и keep up." }
+                ]
+            },
+            {
+                id: 5,
+                wrongSentence: "Sarah asked me to copy in her on all correspondence with the investors.",
+                options: [
+                    { text: "Sarah asked me to copy her in on all correspondence with the investors.", correct: true, explanation: "Верно! Местоимение «her» должно стоять между глаголом «copy» и предлогом «in»: copy her in." },
+                    { text: "Sarah asked me to copy her on all correspondence with the investors.", correct: false, explanation: "Пропущена часть «in» (copy someone in on something)." },
+                    { text: "Sarah asked me to copy in to her all correspondence with the investors.", correct: false, explanation: "Неверная структура управления глагола." }
+                ]
+            },
+            {
+                id: 6,
+                wrongSentence: "Our B2B SaaS platform really took off itself after the product hunt launch.",
+                options: [
+                    { text: "Our B2B SaaS platform really took off after the product hunt launch.", correct: true, explanation: "Верно! «Take off» в значении «стремительно развиваться» — непереходный глагол, возвратное местоимение «itself» здесь лишнее (калька с русского «развиваться сам по себе»)." },
+                    { text: "Our B2B SaaS platform really took off it after the product hunt launch.", correct: false, explanation: "Глагол «take off» в этом значении не требует дополнения после себя." },
+                    { text: "Our B2B SaaS platform really worked off after the product hunt launch.", correct: false, explanation: "Неверный фразовый глагол." }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (STATE)
+        // ==========================================
+        let state = {
+            ex1Matched: [], // массив id совпавших пар
+            ex1SelectedLeft: null,
+            ex1RightOrder: [],
+            ex2Answers: {}, // { questionId: selectedIndex }
+            ex3Answers: {}, // { questionId: { selectedWords: [], checked: false, isCorrect: false } }
+            ex4Answers: {}, // { stepId: selectedIndex }
+            ex5Answers: {}  // { questionId: selectedIndex }
+        };
+
+        // ==========================================
+        // 4. ИНИЦИАЛИЗАЦИЯ И ОБНОВЛЕНИЕ ПРОГРЕССА
+        // ==========================================
+        window.onload = function() {
+            renderFlashcards();
+            initEx1();
+            renderEx2();
+            initEx3();
+            renderEx4();
+            renderEx5();
+            updateGlobalScore();
+        };
+
+        function switchTab(tabId) {
+            // Скрываем все секции
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // Показываем нужную
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            // Обновляем активную кнопку в навигации
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.remove('bg-slate-800', 'text-slate-300', 'hover:bg-slate-700');
+                    btn.classList.add('bg-emerald-600', 'text-white');
+                } else {
+                    btn.classList.remove('bg-emerald-600', 'text-white');
+                    btn.classList.add('bg-slate-800', 'text-slate-300', 'hover:bg-slate-700');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateGlobalScore() {
+            const s1 = state.ex1Matched.length; // max 11
+            
+            let s2 = 0;
+            ex2Data.forEach(q => {
+                if (state.ex2Answers[q.id] === q.correct) s2++;
+            });
+
+            let s3 = 0;
+            ex3Data.forEach(q => {
+                if (state.ex3Answers[q.id] && state.ex3Answers[q.id].isCorrect) s3++;
+            });
+
+            let s4 = 0;
+            ex4Data.forEach(q => {
+                const ansIdx = state.ex4Answers[q.id];
+                if (ansIdx !== undefined && q.options[ansIdx].correct) s4++;
+            });
+
+            let s5 = 0;
+            ex5Data.forEach(q => {
+                const ansIdx = state.ex5Answers[q.id];
+                if (ansIdx !== undefined && q.options[ansIdx].correct) s5++;
+            });
+
+            const total = s1 + s2 + s3 + s4 + s5;
+            const max = 11 + ex2Data.length + ex3Data.length + ex4Data.length + ex5Data.length; // 36
+            const percent = Math.round((total / max) * 100);
+
+            document.getElementById('total-score').textContent = total;
+            document.getElementById('max-score').textContent = max;
+            document.getElementById('progress-percent').textContent = `${percent}%`;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+
+            // Бейджи на вкладках
+            updateBadge('badge-ex1', s1, 11);
+            updateBadge('badge-ex2', s2, ex2Data.length);
+            updateBadge('badge-ex3', s3, ex3Data.length);
+            updateBadge('badge-ex4', s4, ex4Data.length);
+            updateBadge('badge-ex5', s5, ex5Data.length);
+        }
+
+        function updateBadge(id, score, max) {
+            const el = document.getElementById(id);
+            el.textContent = `${score}/${max}`;
+            if (score === max) {
+                el.className = "text-xs bg-emerald-500 text-slate-950 font-bold px-1.5 py-0.5 rounded";
+            } else {
+                el.className = "text-xs bg-slate-700 px-1.5 py-0.5 rounded text-slate-300";
+            }
+        }
+
+        // ==========================================
+        // 5. ВКЛАДКА 0: СЛОВАРЬ (FLASHCARDS)
+        // ==========================================
+        function renderFlashcards() {
+            const grid = document.getElementById('flashcards-grid');
+            grid.innerHTML = vocabulary.map((item, idx) => `
+                <div class="perspective-1000 h-64 cursor-pointer group" onclick="toggleCardFlip(this)">
+                    <div class="card-inner relative w-full h-full transform-style-3d shadow-sm hover:shadow-md rounded-2xl">
+                        <!-- Лицевая сторона -->
+                        <div class="absolute inset-0 backface-hidden bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-slate-400">#${idx + 1}</span>
+                                <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Нажмите для перевода</span>
+                            </div>
+                            <div class="text-center my-auto">
+                                <h3 class="text-2xl font-bold text-slate-900 tracking-tight">${item.verb}</h3>
+                                <p class="text-sm text-slate-500 mt-3 italic">"${item.example}"</p>
+                            </div>
+                            <div class="text-center text-xs text-slate-400 flex items-center justify-center gap-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                                <span>Перевернуть карточку</span>
+                            </div>
+                        </div>
+
+                        <!-- Обратная сторона -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-slate-900 text-white rounded-2xl p-5 flex flex-col justify-between border border-slate-700">
+                            <div>
+                                <div class="flex justify-between items-start gap-2">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">${item.verb}</span>
+                                </div>
+                                <h4 class="text-lg font-bold text-white mt-1 leading-snug">${item.ru}</h4>
+                                <p class="text-xs text-slate-300 mt-2 leading-relaxed">${item.def}</p>
+                            </div>
+                            <div class="bg-slate-800/90 p-3 rounded-xl border border-slate-700">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 block mb-0.5">Грамматика B2:</span>
+                                <p class="text-xs text-slate-200 leading-snug">${item.grammar}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleCardFlip(cardWrapper) {
+            const inner = cardWrapper.querySelector('.card-inner');
+            inner.classList.toggle('rotate-y-180');
+        }
+
+        function flipAllCards(showBack) {
+            document.querySelectorAll('.card-inner').forEach(inner => {
+                if (showBack) inner.classList.add('rotate-y-180');
+                else inner.classList.remove('rotate-y-180');
+            });
+        }
+
+        // ==========================================
+        // 6. УПРАЖНЕНИЕ 1: СОПОСТАВЛЕНИЕ (MATCHING)
+        // ==========================================
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function initEx1() {
+            state.ex1RightOrder = shuffleArray(vocabulary);
+            renderEx1();
+        }
+
+        function resetEx1() {
+            state.ex1Matched = [];
+            state.ex1SelectedLeft = null;
+            document.getElementById('ex1-feedback').classList.add('hidden');
+            initEx1();
+            updateGlobalScore();
+        }
+
+        function renderEx1() {
+            const leftContainer = document.getElementById('ex1-left');
+            const rightContainer = document.getElementById('ex1-right');
+
+            leftContainer.innerHTML = vocabulary.map(item => {
+                const isMatched = state.ex1Matched.includes(item.id);
+                const isSelected = state.ex1SelectedLeft === item.id;
+                let btnStyle = "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800";
+                if (isMatched) {
+                    btnStyle = "bg-emerald-50 border-emerald-300 text-emerald-800 opacity-60 cursor-default";
+                } else if (isSelected) {
+                    btnStyle = "bg-slate-900 border-slate-900 text-white shadow-md scale-[1.01]";
+                }
+
+                return `
+                    <button onclick="selectEx1Left('${item.id}')" ${isMatched ? 'disabled' : ''} 
+                        class="w-full text-left px-4 py-3 rounded-xl border font-semibold text-sm transition flex items-center justify-between ${btnStyle}">
+                        <span>${item.verb}</span>
+                        ${isMatched ? '<span class="text-emerald-600 font-bold">✓</span>' : ''}
+                    </button>
+                `;
+            }).join('');
+
+            rightContainer.innerHTML = state.ex1RightOrder.map(item => {
+                const isMatched = state.ex1Matched.includes(item.id);
+                let btnStyle = "bg-white hover:bg-emerald-50/50 hover:border-emerald-300 border-slate-200 text-slate-800";
+                if (isMatched) {
+                    btnStyle = "bg-emerald-50 border-emerald-300 text-emerald-900 opacity-60 cursor-default";
+                }
+
+                return `
+                    <button onclick="selectEx1Right('${item.id}')" ${isMatched ? 'disabled' : ''} 
+                        class="w-full text-left px-4 py-2.5 rounded-xl border transition ${btnStyle}">
+                        <div class="font-bold text-sm">${item.ru}</div>
+                        <div class="text-xs text-slate-500 mt-0.5">${item.def}</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectEx1Left(id) {
+            if (state.ex1Matched.includes(id)) return;
+            state.ex1SelectedLeft = id;
+            renderEx1();
+        }
+
+        function selectEx1Right(rightId) {
+            const feedback = document.getElementById('ex1-feedback');
+            if (!state.ex1SelectedLeft) {
+                feedback.textContent = "Сначала выберите английский фразовый глагол в левой колонке.";
+                feedback.className = "mb-5 p-4 rounded-xl text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200 block";
+                return;
+            }
+
+            if (state.ex1SelectedLeft === rightId) {
+                state.ex1Matched.push(rightId);
+                state.ex1SelectedLeft = null;
+                feedback.textContent = "Отлично! Верное сопоставление.";
+                feedback.className = "mb-5 p-4 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 block";
+                if (state.ex1Matched.length === vocabulary.length) {
+                    feedback.textContent = "Поздравляем! Вы безошибочно соединили все 11 значений!";
+                }
+                renderEx1();
+                updateGlobalScore();
+            } else {
+                const leftObj = vocabulary.find(v => v.id === state.ex1SelectedLeft);
+                feedback.textContent = `Не совсем так. Вы выбрали «${leftObj.verb}». Подумайте ещё раз или загляните в Словарь.`;
+                feedback.className = "mb-5 p-4 rounded-xl text-sm font-medium bg-rose-50 text-rose-800 border border-rose-200 block";
+            }
+        }
+
+        // ==========================================
+        // 7. УПРАЖНЕНИЕ 2: КОНТЕКСТ И ГРАММАТИКА
+        // ==========================================
+        function renderEx2() {
+            const container = document.getElementById('ex2-container');
+            container.innerHTML = ex2Data.map((q, idx) => {
+                const userAns = state.ex2Answers[q.id];
+                const isAnswered = userAns !== undefined;
+
+                return `
+                    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center gap-2 text-xs font-medium text-slate-500 mb-2">
+                            <span class="bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded">Вопрос ${idx + 1}</span>
+                            <span>${q.context}</span>
+                        </div>
+                        <p class="text-base sm:text-lg font-medium text-slate-900 mb-4">${q.sentence}</p>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            ${q.options.map((opt, optIdx) => {
+                                let btnClass = "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800";
+                                if (isAnswered) {
+                                    if (optIdx === q.correct) {
+                                        btnClass = "bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold ring-1 ring-emerald-500";
+                                    } else if (optIdx === userAns) {
+                                        btnClass = "bg-rose-50 border-rose-400 text-rose-900";
+                                    } else {
+                                        btnClass = "bg-slate-50 border-slate-200 text-slate-400 opacity-60";
+                                    }
+                                }
+                                return `
+                                    <button onclick="answerEx2(${q.id}, ${optIdx})" 
+                                        class="px-4 py-3 rounded-xl border text-sm text-left transition ${btnClass}">
+                                        ${opt}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${isAnswered ? `
+                            <div class="mt-4 p-3.5 rounded-xl text-sm ${userAns === q.correct ? 'bg-emerald-50/80 text-emerald-900 border border-emerald-200' : 'bg-rose-50/80 text-rose-900 border border-rose-200'}">
+                                <strong>${userAns === q.correct ? '✓ Верно!' : '✕ Ошибка.'}</strong> ${q.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function answerEx2(qId, optIdx) {
+            state.ex2Answers[qId] = optIdx;
+            renderEx2();
+            updateGlobalScore();
+        }
+
+        function resetEx2() {
+            state.ex2Answers = {};
+            renderEx2();
+            updateGlobalScore();
+        }
+
+        // ==========================================
+        // 8. УПРАЖНЕНИЕ 3: КОНСТРУКТОР ДЕЛОВЫХ ФРАЗ
+        // ==========================================
+        function initEx3() {
+            ex3Data.forEach(q => {
+                if (!state.ex3Answers[q.id]) {
+                    const pool = shuffleArray([...q.words, ...q.distractors]).map((word, index) => ({
+                        uid: `${q.id}_${index}`,
+                        text: word
+                    }));
+                    state.ex3Answers[q.id] = {
+                        pool: pool,
+                        selected: [],
+                        checked: false,
+                        isCorrect: false
+                    };
+                }
+            });
+            renderEx3();
+        }
+
+        function resetEx3() {
+            state.ex3Answers = {};
+            initEx3();
+            updateGlobalScore();
+        }
+
+        function renderEx3() {
+            const container = document.getElementById('ex3-container');
+            container.innerHTML = ex3Data.map((q, idx) => {
+                const st = state.ex3Answers[q.id];
+                const selectedUids = st.selected.map(item => item.uid);
+
+                return `
+                    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Фраза #${idx + 1}</span>
+                            <span class="text-xs bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full font-medium">Подсказка: ${q.hint}</span>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-4">«${q.ru}»</h3>
+
+                        <!-- Поле сборки предложения -->
+                        <div class="min-h-[56px] p-3 bg-slate-50 border-2 border-dashed ${st.checked ? (st.isCorrect ? 'border-emerald-400 bg-emerald-50/30' : 'border-rose-400 bg-rose-50/30') : 'border-slate-300'} rounded-xl flex flex-wrap gap-2 items-center mb-4">
+                            ${st.selected.length === 0 ? '<span class="text-sm text-slate-400 select-none">Нажимайте на слова ниже, чтобы собрать предложение...</span>' : ''}
+                            ${st.selected.map(wordObj => `
+                                <button onclick="toggleEx3Word(${q.id}, '${wordObj.uid}', false)" 
+                                    class="px-3 py-1.5 bg-slate-900 text-white text-sm font-medium rounded-lg shadow-sm hover:bg-slate-700 transition">
+                                    ${wordObj.text}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <!-- Банк слов -->
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            ${st.pool.map(wordObj => {
+                                const isUsed = selectedUids.includes(wordObj.uid);
+                                return `
+                                    <button onclick="toggleEx3Word(${q.id}, '${wordObj.uid}', true)" ${isUsed ? 'disabled' : ''}
+                                        class="px-3 py-1.5 rounded-lg border text-sm font-medium transition ${isUsed ? 'bg-slate-100 border-slate-200 text-slate-300 cursor-default' : 'bg-white hover:bg-emerald-50 hover:border-emerald-400 border-slate-300 text-slate-800 shadow-xs'}">
+                                        ${wordObj.text}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Кнопки управления фразой -->
+                        <div class="flex items-center gap-3">
+                            <button onclick="checkEx3(${q.id})" ${st.selected.length === 0 ? 'disabled' : ''}
+                                class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-sm font-semibold rounded-xl transition">
+                                Проверить фразу
+                            </button>
+                            <button onclick="clearEx3Phrase(${q.id})"
+                                class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl transition">
+                                Очистить
+                            </button>
+                        </div>
+
+                        ${st.checked ? `
+                            <div class="mt-4 p-3.5 rounded-xl text-sm ${st.isCorrect ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}">
+                                ${st.isCorrect 
+                                    ? `<strong>✓ Безупречно!</strong> ${q.explanation}` 
+                                    : `<strong>✕ Есть неточность.</strong> Эталонный вариант: <span class="font-bold underline">${q.answer}</span><br><span class="text-xs mt-1 block">${q.explanation}</span>`
+                                }
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleEx3Word(qId, uid, addToSentence) {
+            const st = state.ex3Answers[qId];
+            st.checked = false;
+            if (addToSentence) {
+                const wordObj = st.pool.find(w => w.uid === uid);
+                if (wordObj) st.selected.push(wordObj);
+            } else {
+                st.selected = st.selected.filter(w => w.uid !== uid);
+            }
+            renderEx3();
+        }
+
+        function clearEx3Phrase(qId) {
+            const st = state.ex3Answers[qId];
+            st.selected = [];
+            st.checked = false;
+            st.isCorrect = false;
+            renderEx3();
+            updateGlobalScore();
+        }
+
+        function checkEx3(qId) {
+            const q = ex3Data.find(item => item.id === qId);
+            const st = state.ex3Answers[qId];
+            const builtSentence = st.selected.map(w => w.text).join(' ');
+            st.checked = true;
+            st.isCorrect = (builtSentence === q.answer);
+            renderEx3();
+            updateGlobalScore();
+        }
+
+        // ==========================================
+        // 9. УПРАЖНЕНИЕ 4: БИЗНЕС-ЧАТ SLACK
+        // ==========================================
+        function renderEx4() {
+            const chat = document.getElementById('ex4-chat');
+            chat.innerHTML = ex4Data.map(msg => {
+                const chosenIdx = state.ex4Answers[msg.id];
+                const isAnswered = chosenIdx !== undefined;
+                const chosenObj = isAnswered ? msg.options[chosenIdx] : null;
+
+                return `
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-9 h-9 rounded-xl ${msg.color} text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                            ${msg.avatar}
+                        </div>
+                        <div class="flex-1 bg-white p-4 rounded-2xl rounded-tl-none border border-slate-200 shadow-xs">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="font-bold text-sm text-slate-900">${msg.sender}</span>
+                                <span class="text-xs text-slate-400">${msg.time}</span>
+                            </div>
+                            <p class="text-sm sm:text-base text-slate-800 leading-relaxed">
+                                ${msg.textBefore}
+                                ${isAnswered 
+                                    ? `<span class="font-bold px-2 py-0.5 rounded ${chosenObj.correct ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}">${chosenObj.text}</span>`
+                                    : `<span class="font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">${msg.neutral}</span>`
+                                }
+                                ${msg.textAfter}
+                            </p>
+
+                            <!-- Варианты замены -->
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                ${msg.options.map((opt, idx) => {
+                                    let style = "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700";
+                                    if (isAnswered) {
+                                        if (opt.correct) style = "bg-emerald-600 border-emerald-600 text-white font-semibold";
+                                        else if (idx === chosenIdx) style = "bg-rose-600 border-rose-600 text-white";
+                                        else style = "bg-slate-50 border-slate-200 text-slate-400 opacity-60";
+                                    }
+                                    return `
+                                        <button onclick="answerEx4(${msg.id}, ${idx})"
+                                            class="px-3 py-1.5 rounded-xl border text-xs sm:text-sm transition ${style}">
+                                            ${opt.text}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            ${isAnswered ? `
+                                <div class="mt-3 text-xs p-2.5 rounded-xl ${chosenObj.correct ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}">
+                                    ${chosenObj.comment}
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function answerEx4(msgId, idx) {
+            state.ex4Answers[msgId] = idx;
+            renderEx4();
+            updateGlobalScore();
+        }
+
+        function resetEx4() {
+            state.ex4Answers = {};
+            renderEx4();
+            updateGlobalScore();
+        }
+
+        // ==========================================
+        // 10. УПРАЖНЕНИЕ 5: ЛОВУШКИ B2 (ОШИБКИ)
+        // ==========================================
+        function renderEx5() {
+            const container = document.getElementById('ex5-container');
+            container.innerHTML = ex5Data.map((q, idx) => {
+                const chosenIdx = state.ex5Answers[q.id];
+                const isAnswered = chosenIdx !== undefined;
+                const chosenObj = isAnswered ? q.options[chosenIdx] : null;
+
+                return `
+                    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xs font-bold bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">Кейс #${idx + 1} • В тексте ошибка</span>
+                        </div>
+                        <div class="p-3.5 bg-rose-50/60 border border-rose-200 rounded-xl text-rose-950 font-medium text-sm sm:text-base mb-4 flex items-start gap-2.5">
+                            <span class="text-rose-500 font-bold mt-0.5">✕</span>
+                            <span>${q.wrongSentence}</span>
+                        </div>
+
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Выберите правильный вариант:</p>
+                        <div class="space-y-2.5">
+                            ${q.options.map((opt, optIdx) => {
+                                let style = "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800";
+                                if (isAnswered) {
+                                    if (opt.correct) style = "bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold ring-1 ring-emerald-500";
+                                    else if (optIdx === chosenIdx) style = "bg-rose-50 border-rose-400 text-rose-900";
+                                    else style = "bg-slate-50 border-slate-200 text-slate-400 opacity-60";
+                                }
+                                return `
+                                    <button onclick="answerEx5(${q.id}, ${optIdx})"
+                                        class="w-full text-left px-4 py-3 rounded-xl border text-sm transition ${style}">
+                                        ${opt.text}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${isAnswered ? `
+                            <div class="mt-4 p-3.5 rounded-xl text-sm ${chosenObj.correct ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}">
+                                ${chosenObj.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function answerEx5(qId, optIdx) {
+            state.ex5Answers[qId] = optIdx;
+            renderEx5();
+            updateGlobalScore();
+        }
+
+        function resetEx5() {
+            state.ex5Answers = {};
+            renderEx5();
+            updateGlobalScore();
+        }
+
+        // ==========================================
+        // 11. МОДАЛЬНОЕ ОКНО СБРОСА
+        // ==========================================
+        function showResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetAll() {
+            resetEx1();
+            resetEx2();
+            resetEx3();
+            resetEx4();
+            resetEx5();
+            closeResetModal();
+        }
+    </script>
+</body>
+</html>
