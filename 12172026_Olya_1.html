@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olivia & Jenny — Meet my neighbor (Интерактивный урок)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Дружелюбный и хорошо читаемый шрифт Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f7f9f7; /* Мягкий кремово-мятный фон */
+            color: #1e293b;
+        }
+        /* Интерактивные слова в транскрипте */
+        .word-token {
+            cursor: pointer;
+            border-radius: 6px;
+            padding: 1px 3px;
+            transition: all 0.15s ease;
+            display: inline-block;
+            border-bottom: 1.5px dashed #cbd5e1;
+        }
+        .word-token:hover, .word-token.active-token {
+            background-color: #e0f2fe; /* Пастельно-голубой */
+            color: #0369a1;
+            border-bottom-color: #0284c7;
+        }
+        /* Заглушка / оверлей скрытого транскрипта */
+        .transcript-overlay {
+            background: linear-gradient(135deg, #fdf2f8 0%, #e0f2fe 50%, #ecfdf5 100%);
+            border: 2px dashed #bae6fd;
+        }
+        /* 3D-переворот карточек */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        /* Плавное появление вкладок */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Подсветка активной реплики при прослушивании */
+        .active-line-card {
+            background-color: #fefce8 !important;
+            border-color: #fde047 !important;
+            box-shadow: 0 4px 16px rgba(250, 204, 21, 0.18);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Всплывающая карточка-подсказка (Tooltip) с переводом, IPA и озвучкой -->
+    <div id="word-tooltip"
+         onmouseenter="cancelHideTooltip()"
+         onmouseleave="scheduleHideTooltip()"
+         class="fixed z-50 hidden pointer-events-auto bg-white border-2 border-sky-200 shadow-xl rounded-2xl p-3.5 max-w-[280px] transition-opacity duration-150">
+        <div class="flex items-center justify-between gap-3 mb-1">
+            <span id="tt-word" class="text-lg font-extrabold text-slate-900">word</span>
+            <button id="tt-speak-btn" type="button" title="Прослушать слово"
+                    class="w-9 h-9 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 flex items-center justify-center transition shrink-0">
+                🔊
+            </button>
+        </div>
+        <div id="tt-ipa" class="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-md inline-block mb-1.5">/wɜːd/</div>
+        <div id="tt-ru" class="text-sm font-extrabold text-slate-700 leading-snug">перевод на русский</div>
+        <div class="text-[11px] text-slate-400 mt-1.5">Нажмите 🔊 или на само слово, чтобы услышать произношение</div>
+    </div>
+
+    <!-- Шапка урока в пастельных тонах -->
+    <header class="bg-[#eaf2f8] border-b border-sky-200/80 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-5xl mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-teal-600 text-white flex items-center justify-center text-xl shadow-xs shrink-0">
+                        🏡
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-800 tracking-tight">Meet my neighbor: Stephen</h1>
+                        <p class="text-xs sm:text-sm text-slate-600">Интерактивный урок по диалогу Olivia &amp; Jenny</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 bg-white/85 px-3.5 py-2 rounded-xl border border-sky-200/80 text-xs font-bold text-slate-700 self-start md:self-auto">
+                    <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900">Olivia</span>
+                    <span>&amp;</span>
+                    <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-900">Jenny</span>
+                    <span class="text-slate-400 ml-1">• A1–A2</span>
+                </div>
+            </div>
+
+            <!-- 4 основные вкладки -->
+            <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-4">
+                <button onclick="switchTab('audio')" data-tab="audio" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-teal-600 text-white shadow-xs">
+                    <span>🎧</span>
+                    <span>1. Аудио и Транскрипт</span>
+                </button>
+                <button onclick="switchTab('vocab')" data-tab="vocab" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white/90 hover:bg-white text-slate-700 border border-sky-200">
+                    <span>📚</span>
+                    <span>2. Словарь и конструкции</span>
+                </button>
+                <button onclick="switchTab('exercises')" data-tab="exercises" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white/90 hover:bg-white text-slate-700 border border-sky-200">
+                    <span>✍️</span>
+                    <span>3. Упражнения</span>
+                </button>
+                <button onclick="switchTab('speaking')" data-tab="speaking" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white/90 hover:bg-white text-slate-700 border border-sky-200">
+                    <span>🎙️</span>
+                    <span>4. Практика речи</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 1: АУДИО И ТРАНСКРИПТ                                   -->
+        <!-- =============================================================== -->
+        <section id="tab-audio" class="tab-panel fade-in">
+            <!-- Аудиоплеер всего диалога -->
+            <div class="bg-[#fefce8] border border-amber-200 rounded-2xl p-5 sm:p-6 mb-6 shadow-xs">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                            <span>🔊</span>
+                            <span>Шаг 1: Прослушайте диалог целиком</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                            Сначала послушайте разговор Olivia и Jenny на слух (2–3 раза), а затем откройте транскрипт ниже, нажав на крестик <strong>×</strong>.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Выбор скорости -->
+                        <div class="flex items-center bg-white rounded-xl p-1 border border-amber-200">
+                            <button id="rate-075" onclick="setGlobalRate(0.75)" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-100 text-amber-900 transition">
+                                🐢 0.75x
+                            </button>
+                            <button id="rate-100" onclick="setGlobalRate(1.0)" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition">
+                                ▶️ 1.0x
+                            </button>
+                        </div>
+
+                        <button onclick="playFullDialogue()" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-extrabold shadow-xs transition">
+                            ▶️ Прослушать весь диалог
+                        </button>
+                        <button onclick="stopAllSpeech()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-slate-300 text-sm font-extrabold transition">
+                            ⏹️ Стоп
+                        </button>
+                    </div>
+                </div>
+                <div id="audio-status-bar" class="hidden mt-3 px-3.5 py-2 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-900"></div>
+            </div>
+
+            <!-- Блок с транскриптом и закрываемым оверлеем -->
+            <div class="relative bg-white rounded-3xl border-2 border-slate-200 shadow-xs overflow-hidden">
+                <!-- Шапка транскрипта -->
+                <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-slate-800 text-sm sm:text-base">📄 Транскрипт диалога (24 реплики)</span>
+                        <span class="hidden sm:inline-block text-xs text-slate-500 font-semibold">— наведите курсор на слово для перевода и IPA</span>
+                    </div>
+                    <button id="toggle-overlay-btn" onclick="toggleTranscriptOverlay()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-sky-50 border border-slate-300 text-xs font-extrabold text-slate-700 transition">
+                        👁️ Открыть транскрипт
+                    </button>
+                </div>
+
+                <!-- Оверлей (заглушка), скрывающий текст до нажатия на крестик -->
+                <div id="transcript-overlay" class="transcript-overlay p-8 sm:p-12 text-center relative">
+                    <button onclick="hideTranscriptOverlay()" title="Закрыть заглушку и показать транскрипт"
+                            class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-600 border-2 border-sky-200 shadow-sm font-extrabold text-xl flex items-center justify-center transition">
+                        ×
+                    </button>
+                    <div class="w-16 h-16 rounded-2xl bg-white/90 border border-sky-200 shadow-sm flex items-center justify-center text-3xl mx-auto mb-4">
+                        🙈
+                    </div>
+                    <h3 class="text-xl font-extrabold text-slate-800 mb-2">Транскрипт скрыт для тренировки слуха</h3>
+                    <p class="text-sm text-slate-600 max-w-md mx-auto mb-6 leading-relaxed">
+                        Попробуйте сначала прослушать диалог выше без текста. Когда будете готовы, нажмите на крестик <strong>×</strong> в правом верхнем углу или кнопку ниже, чтобы открыть весь текст с интерактивным словарём.
+                    </p>
+                    <button onclick="hideTranscriptOverlay()" class="px-6 py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-sm transition">
+                        Открыть / Показать транскрипт
+                    </button>
+                </div>
+
+                <!-- Сам диалог (изначально скрыт) -->
+                <div id="transcript-content" class="hidden p-4 sm:p-6 space-y-3 bg-[#fbfdfc]">
+                    <!-- Реплики генерируются через JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 2: СЛОВАРЬ И КОНСТРУКЦИИ                                -->
+        <!-- =============================================================== -->
+        <section id="tab-vocab" class="tab-panel hidden fade-in">
+            <div class="bg-[#eaf2f8] border border-sky-200 rounded-2xl p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-800">Словарь и конструкции диалога</h2>
+                    <p class="text-sm text-slate-600 mt-1">Изучите 20 ключевых слов и фраз на карточках, а затем сопоставьте пары в упражнении ниже.</p>
+                </div>
+                <div class="flex gap-2 bg-white p-1.5 rounded-xl border border-sky-200 self-start sm:self-center shrink-0">
+                    <button id="vbtn-cards" onclick="switchVocabView('cards')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-teal-600 text-white transition">
+                        🗂️ Карточки (20)
+                    </button>
+                    <button id="vbtn-match" onclick="switchVocabView('match')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-100 transition">
+                        🧩 Собери пары
+                    </button>
+                </div>
+            </div>
+
+            <!-- Карточки -->
+            <div id="vocab-cards-section">
+                <div class="flex justify-end gap-2 mb-4">
+                    <button onclick="flipAllVocab(true)" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-extrabold text-slate-700 transition">
+                        Показать все переводы
+                    </button>
+                    <button onclick="flipAllVocab(false)" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-extrabold text-slate-700 transition">
+                        Скрыть все переводы
+                    </button>
+                </div>
+                <div id="vocab-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Генерируется через JS -->
+                </div>
+            </div>
+
+            <!-- Упражнение "Собери пары" (без автопроверки) -->
+            <div id="vocab-match-section" class="hidden">
+                <div class="bg-[#fefce8] border border-amber-200 rounded-2xl p-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p class="text-sm text-slate-700 font-semibold">
+                        Для каждого английского выражения выберите подходящий русский перевод из выпадающего списка. Ответы перемешаны и сохраняются без автопроверки.
+                    </p>
+                    <button onclick="resetVocabMatch()" class="px-4 py-2 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-xs font-extrabold text-slate-800 transition shrink-0">
+                        🔄 Очистить выбор
+                    </button>
+                </div>
+                <div id="vocab-match-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <!-- Генерируется через JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 3: УПРАЖНЕНИЯ (БЕЗ КЛЮЧЕЙ И АВТОПРОВЕРКИ)               -->
+        <!-- =============================================================== -->
+        <section id="tab-exercises" class="tab-panel hidden fade-in space-y-6">
+            <div class="bg-[#fdf2f8] border border-pink-200 rounded-2xl p-5">
+                <h2 class="text-xl font-extrabold text-slate-800">Упражнения на понимание и конструкции</h2>
+                <p class="text-sm text-slate-600 mt-1">
+                    Выполните задания A–D самостоятельно. Встроенных ключей и кнопок «Проверить» нет — внизу страницы вы можете сформировать и скопировать отчёт со всеми своими ответами для преподавателя.
+                </p>
+            </div>
+
+            <!-- Задание A: True / False -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-2">
+                    <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-900 font-extrabold flex items-center justify-center">A</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">True / False (Правда или Ложь)</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Отметьте, верны ли утверждения о соседе Stephen по тексту диалога.</p>
+                <div id="ex-a-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Задание B: Заполни пропуски (<select>) -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-2">
+                    <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-900 font-extrabold flex items-center justify-center">B</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Заполни пропуски</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Выберите подходящие слова и выражения из выпадающих списков.</p>
+                <div id="ex-b-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Задание C: Word Order (Собери предложение из блоков) -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-2">
+                    <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-900 font-extrabold flex items-center justify-center">C</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Собери предложение из блоков (Word Order)</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Нажимайте на слова ниже в правильном порядке, чтобы составить фразы из диалога. Чтобы убрать слово, кликните на него в строке ответа.</p>
+                <div id="ex-c-list" class="space-y-4"></div>
+            </div>
+
+            <!-- Задание D: Сопоставь вопрос и ответ -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-2">
+                    <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-900 font-extrabold flex items-center justify-center">D</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Сопоставь вопрос и ответ</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Выберите правильный ответ для каждого вопроса из диалога.</p>
+                <div id="ex-d-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Блок: Отчёт для преподавателя -->
+            <div class="bg-[#eaf2f8] border-2 border-sky-300 rounded-2xl p-5 sm:p-6 shadow-sm">
+                <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                    <span>📋</span>
+                    <span>Отчёт для преподавателя</span>
+                </h3>
+                <p class="text-sm text-slate-600 mt-1 mb-4">
+                    Введите ваше имя, нажмите кнопку «Сформировать и скопировать отчёт» и отправьте текст преподавателю в чат.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-3 mb-4">
+                    <input id="student-name" type="text" oninput="updateTeacherReport()" placeholder="Ваше имя (например: Анна)"
+                           class="px-4 py-2.5 rounded-xl border border-sky-300 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-600 flex-1">
+                    <button onclick="copyTeacherReport()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-xs transition shrink-0">
+                        📄 Сформировать и скопировать отчёт
+                    </button>
+                    <button onclick="clearAllExercises()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 font-bold text-sm transition shrink-0">
+                        Очистить
+                    </button>
+                </div>
+
+                <div id="copy-alert" class="hidden mb-3 p-3 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-950 text-sm font-extrabold">
+                    ✅ Отчёт скопирован в буфер обмена! Вставьте его (Ctrl+V) в сообщение преподавателю.
+                </div>
+
+                <textarea id="teacher-report" readonly rows="15"
+                          class="w-full p-4 rounded-xl bg-white border border-sky-200 text-xs sm:text-sm font-mono text-slate-800 focus:outline-none"></textarea>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 4: ПРАКТИКА РЕЧИ (О СЕБЕ / О ДРУГЕ + SHADOWING)         -->
+        <!-- =============================================================== -->
+        <section id="tab-speaking" class="tab-panel hidden fade-in space-y-6">
+            <!-- Мини-анкета / конструктор рассказа -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-800">1. Конструктор рассказа о соседе, друге или партнёре</h2>
+                        <p class="text-sm text-slate-600 mt-1">Заполните поля на английском (или выберите варианты), чтобы собрать живой рассказ по шаблону диалога, а затем прочитайте его вслух.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-600 mb-1">Кто это и как зовут? (His/Her name is...)</label>
+                        <input id="sp-name" type="text" oninput="buildStoryPreview()" placeholder="His name is Alex"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm font-bold focus:outline-none focus:border-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-600 mb-1">Возраст и профессия (He/She is 28 and a...)</label>
+                        <input id="sp-job" type="text" oninput="buildStoryPreview()" placeholder="He is 28 and he's a designer"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm font-bold focus:outline-none focus:border-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-600 mb-1">Какой он/она по характеру? (He/She is very...)</label>
+                        <input id="sp-like" type="text" oninput="buildStoryPreview()" placeholder="nice, kind and athletic"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm font-bold focus:outline-none focus:border-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-600 mb-1">Свободное время (In his/her free time...)</label>
+                        <input id="sp-hobby" type="text" oninput="buildStoryPreview()" placeholder="watches TV and goes to the gym"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm font-bold focus:outline-none focus:border-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-600 mb-1">Животные (He/She has got...)</label>
+                        <input id="sp-pet" type="text" oninput="buildStoryPreview()" placeholder="a dog and a tank with fish"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm font-bold focus:outline-none focus:border-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-600 mb-1">Любит / ненавидит (He/She loves... and hates...)</label>
+                        <input id="sp-lovehate" type="text" oninput="buildStoryPreview()" placeholder="loves rock music and hates shopping for clothes"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm font-bold focus:outline-none focus:border-teal-500">
+                    </div>
+                </div>
+
+                <!-- Готовый текст рассказа -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-[#fefce8] border border-amber-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Ваш готовый рассказ:</span>
+                        <button onclick="speakStoryPreview()" class="px-3.5 py-1.5 rounded-xl bg-amber-200/80 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition">
+                            🔊 Прослушать свой рассказ
+                        </button>
+                    </div>
+                    <p id="story-preview-text" class="text-base sm:text-lg font-extrabold text-slate-800 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Тренажёр произношения (Shadowing) -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                <h2 class="text-xl font-extrabold text-slate-800 mb-1">2. Тренажёр произношения (Shadowing)</h2>
+                <p class="text-sm text-slate-600 mb-5">Прослушайте ключевые реплики из диалога, запишите свой голос на микрофон и сравните звучание.</p>
+
+                <div class="bg-[#f8fafc] rounded-2xl p-5 border-2 border-sky-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <span id="shadow-speaker" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-xs font-extrabold">Olivia</span>
+                        <span id="shadow-counter" class="text-xs font-extrabold text-slate-500">Реплика 1 из 8</span>
+                    </div>
+
+                    <div id="shadow-sentence" class="text-xl sm:text-2xl font-extrabold text-slate-800 mb-4 leading-relaxed"></div>
+
+                    <div class="flex flex-wrap items-center gap-2.5 pb-5 border-b border-slate-200">
+                        <button onclick="playShadowLine(0.75)" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs sm:text-sm font-extrabold transition">
+                            🐢 Послушать медленно
+                        </button>
+                        <button onclick="playShadowLine(1.0)" class="px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 text-xs sm:text-sm font-extrabold transition">
+                            ▶️ Послушать обычно
+                        </button>
+                    </div>
+
+                    <div class="pt-5">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button id="rec-start-btn" onclick="startVoiceRecording()" class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-extrabold shadow-xs transition">
+                                ● Записать свой голос
+                            </button>
+                            <button id="rec-stop-btn" onclick="stopVoiceRecording()" class="hidden px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-extrabold animate-pulse transition">
+                                ⏹️ Остановить запись
+                            </button>
+                            <audio id="rec-player" controls class="hidden h-10 rounded-xl"></audio>
+                        </div>
+                        <p id="rec-msg" class="text-xs text-slate-500 mt-2">
+                            Нажмите «Записать свой голос», прочитайте реплику вслух, а затем прослушайте свою запись.
+                        </p>
+                    </div>
+
+                    <div class="flex items-center justify-between mt-6 pt-4 border-t border-slate-200">
+                        <button id="shadow-prev" onclick="moveShadow(-1)" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 disabled:opacity-40 text-sm font-extrabold text-slate-700 transition">
+                            ← Назад
+                        </button>
+                        <button id="shadow-next" onclick="moveShadow(1)" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-sm font-extrabold text-white transition">
+                            Далее →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. ТОЧНЫЙ ТЕКСТ ДИАЛОГА (24 РЕПЛИКИ)
+        // =========================================================================
+        const dialogueLines = [
+            { id: 1, speaker: "Olivia", text: "Hello, Jenny!" },
+            { id: 2, speaker: "Jenny", text: "I heard that you have a new neighbor! Who is he?" },
+            { id: 3, speaker: "Olivia", text: "Oh, his name is Stephen. He is 32 and he’s a digital marketer." },
+            { id: 4, speaker: "Jenny", text: "Nice! What is he like?" },
+            { id: 5, speaker: "Olivia", text: "He’s very nice and kind." },
+            { id: 6, speaker: "Jenny", text: "What does he do in his free time?" },
+            { id: 7, speaker: "Olivia", text: "In his free time he watches TV and plays video games." },
+            { id: 8, speaker: "Jenny", text: "That’s all? Does he do anything else?" },
+            { id: 9, speaker: "Olivia", text: "Yes, he does! He also goes to the gym and he plays football every Sunday." },
+            { id: 10, speaker: "Jenny", text: "Wow, he is so athletic! Does he like music?" },
+            { id: 11, speaker: "Olivia", text: "Yes, he does. He told me that he loves rock music." },
+            { id: 12, speaker: "Jenny", text: "Me too! Does he like animals?" },
+            { id: 13, speaker: "Olivia", text: "Yes, he does. He’s got a dog and a tank with fish." },
+            { id: 14, speaker: "Jenny", text: "Does he like walking his dog in the evenings? We can walk together!" },
+            { id: 15, speaker: "Olivia", text: "No, he doesn’t. He likes walking his dog in the mornings." },
+            { id: 16, speaker: "Jenny", text: "Hmm, alright. Oh, does he like shopping?" },
+            { id: 17, speaker: "Olivia", text: "Why do you need to know?" },
+            { id: 18, speaker: "Jenny", text: "Just tell me! I am going shopping this Sunday. I think I can ask him to join me." },
+            { id: 19, speaker: "Olivia", text: "This is a bad idea, Jenny." },
+            { id: 20, speaker: "Jenny", text: "Why is that?" },
+            { id: 21, speaker: "Olivia", text: "Well, first of all, he hates shopping for clothes. And…" },
+            { id: 22, speaker: "Jenny", text: "What else?" },
+            { id: 23, speaker: "Olivia", text: "And secondly, he is married!" },
+            { id: 24, speaker: "Jenny", text: "Oh, what a bummer!" }
+        ];
+
+        // =========================================================================
+        // 2. СЛОВАРЬ ДЛЯ ТУЛТИПОВ (IPA + ПЕРЕВОД НА РУССКИЙ)
+        // =========================================================================
+        const dictionary = {
+            "hello": { ipa: "/həˈləʊ/", ru: "привет" },
+            "heard": { ipa: "/hɜːd/", ru: "слышала (прош. от hear)" },
+            "new": { ipa: "/njuː/", ru: "новый" },
+            "neighbor": { ipa: "/ˈneɪbə/", ru: "сосед" },
+            "who": { ipa: "/huː/", ru: "кто" },
+            "name": { ipa: "/neɪm/", ru: "имя" },
+            "stephen": { ipa: "/ˈstiːvən/", ru: "Стивен" },
+            "digital marketer": { ipa: "/ˌdɪdʒɪtl ˈmɑːkɪtə/", ru: "диджитал-маркетолог" },
+            "digital": { ipa: "/ˈdɪdʒɪtl/", ru: "цифровой" },
+            "marketer": { ipa: "/ˈmɑːkɪtə/", ru: "маркетолог" },
+            "nice": { ipa: "/naɪs/", ru: "милый, приятный" },
+            "what is he like": { ipa: "/ˌwɒt ɪz hi ˈlaɪk/", ru: "какой он (по характеру)?" },
+            "like": { ipa: "/laɪk/", ru: "любить; похожий" },
+            "very": { ipa: "/ˈveri/", ru: "очень" },
+            "kind": { ipa: "/kaɪnd/", ru: "добрый" },
+            "free time": { ipa: "/ˌfriː ˈtaɪm/", ru: "свободное время" },
+            "watches": { ipa: "/ˈwɒtʃɪz/", ru: "смотрит (he/she)" },
+            "plays": { ipa: "/pleɪz/", ru: "играет (he/she)" },
+            "video games": { ipa: "/ˈvɪdiəʊ ɡeɪmz/", ru: "видеоигры" },
+            "that’s all": { ipa: "/ðæts ˈɔːl/", ru: "это всё?" },
+            "anything else": { ipa: "/ˌeniθɪŋ ˈels/", ru: "что-нибудь ещё?" },
+            "also": { ipa: "/ˈɔːlsəʊ/", ru: "также" },
+            "goes to the gym": { ipa: "/ˌɡəʊz tə ðə ˈdʒɪm/", ru: "ходит в спортзал" },
+            "gym": { ipa: "/dʒɪm/", ru: "спортзал" },
+            "football": { ipa: "/ˈfʊtbɔːl/", ru: "футбол" },
+            "every sunday": { ipa: "/ˌevri ˈsʌndeɪ/", ru: "каждое воскресенье" },
+            "athletic": { ipa: "/æθˈletɪk/", ru: "спортивный, атлетичный" },
+            "music": { ipa: "/ˈmjuːzɪk/", ru: "музыка" },
+            "told": { ipa: "/təʊld/", ru: "сказал (прош. от tell)" },
+            "loves": { ipa: "/lʌvz/", ru: "обожает, очень любит" },
+            "rock music": { ipa: "/ˈrɒk ˌmjuːzɪk/", ru: "рок-музыка" },
+            "me too": { ipa: "/ˌmiː ˈtuː/", ru: "я тоже" },
+            "animals": { ipa: "/ˈænɪmlz/", ru: "животные" },
+            "he’s got": { ipa: "/hiːz ˈɡɒt/", ru: "у него есть" },
+            "dog": { ipa: "/dɒɡ/", ru: "собака" },
+            "tank with fish": { ipa: "/ˈtæŋk wɪð ˈfɪʃ/", ru: "аквариум с рыбками" },
+            "tank": { ipa: "/tæŋk/", ru: "аквариум, резервуар" },
+            "fish": { ipa: "/fɪʃ/", ru: "рыба, рыбки" },
+            "walking his dog": { ipa: "/ˈwɔːkɪŋ hɪz ˈdɒɡ/", ru: "выгуливать свою собаку" },
+            "walking": { ipa: "/ˈwɔːkɪŋ/", ru: "гулять, выгуливать" },
+            "evenings": { ipa: "/ˈiːvnɪŋz/", ru: "вечера (по вечерам)" },
+            "together": { ipa: "/təˈɡeðə/", ru: "вместе" },
+            "mornings": { ipa: "/ˈmɔːnɪŋz/", ru: "утра (по утрам)" },
+            "alright": { ipa: "/ɔːlˈraɪt/", ru: "ладно, хорошо" },
+            "shopping": { ipa: "/ˈʃɒpɪŋ/", ru: "шопинг, покупки" },
+            "need to know": { ipa: "/ˌniːd tə ˈnəʊ/", ru: "нужно знать" },
+            "just tell me": { ipa: "/ˌdʒʌst ˈtel mi/", ru: "просто скажи мне!" },
+            "this sunday": { ipa: "/ˌðɪs ˈsʌndeɪ/", ru: "в это воскресенье" },
+            "think": { ipa: "/θɪŋk/", ru: "думать" },
+            "ask": { ipa: "/ɑːsk/", ru: "попросить, пригласить" },
+            "join me": { ipa: "/ˈdʒɔɪn mi/", ru: "присоединиться ко мне" },
+            "bad idea": { ipa: "/ˌbæd aɪˈdɪə/", ru: "плохая идея" },
+            "first of all": { ipa: "/ˌfɜːst əv ˈɔːl/", ru: "прежде всего, во-первых" },
+            "hates": { ipa: "/heɪts/", ru: "ненавидит" },
+            "shopping for clothes": { ipa: "/ˈʃɒpɪŋ fə ˈkləʊðz/", ru: "покупать одежду" },
+            "clothes": { ipa: "/kləʊðz/", ru: "одежда" },
+            "what else": { ipa: "/ˌwɒt ˈels/", ru: "что ещё?" },
+            "secondly": { ipa: "/ˈsekəndli/", ru: "во-вторых" },
+            "married": { ipa: "/ˈmærid/", ru: "женат / замужем" },
+            "what a bummer": { ipa: "/ˌwɒt ə ˈbʌmə/", ru: "вот облом! / какая досада!" }
+        };
+
+        // =========================================================================
+        // 3. 20 КЛЮЧЕВЫХ СЛОВ И КОНСТРУКЦИЙ (ВКЛАДКА 2)
+        // =========================================================================
+        const vocabCards20 = [
+            { en: "neighbor", ipa: "/ˈneɪbə/", ru: "сосед" },
+            { en: "digital marketer", ipa: "/ˌdɪdʒɪtl ˈmɑːkɪtə/", ru: "диджитал-маркетолог" },
+            { en: "What is he like?", ipa: "/ˌwɒt ɪz hi ˈlaɪk/", ru: "Какой он (по характеру)?" },
+            { en: "nice and kind", ipa: "/ˌnaɪs ænd ˈkaɪnd/", ru: "милый и добрый" },
+            { en: "free time", ipa: "/ˌfriː ˈtaɪm/", ru: "свободное время" },
+            { en: "watches TV", ipa: "/ˈwɒtʃɪz ˌtiːˈviː/", ru: "смотрит телевизор" },
+            { en: "goes to the gym", ipa: "/ˌɡəʊz tə ðə ˈdʒɪm/", ru: "ходит в спортзал" },
+            { en: "athletic", ipa: "/æθˈletɪk/", ru: "спортивный, атлетичный" },
+            { en: "rock music", ipa: "/ˈrɒk ˌmjuːzɪk/", ru: "рок-музыка" },
+            { en: "a tank with fish", ipa: "/ə ˈtæŋk wɪð ˈfɪʃ/", ru: "аквариум с рыбками" },
+            { en: "walking his dog", ipa: "/ˈwɔːkɪŋ hɪz ˈdɒɡ/", ru: "выгуливать свою собаку" },
+            { en: "in the mornings / evenings", ipa: "/ɪn ðə ˈmɔːnɪŋz/", ru: "по утрам / по вечерам" },
+            { en: "shopping for clothes", ipa: "/ˈʃɒpɪŋ fə ˈkləʊðz/", ru: "покупка одежды" },
+            { en: "join me", ipa: "/ˈdʒɔɪn mi/", ru: "присоединиться ко мне" },
+            { en: "bad idea", ipa: "/ˌbæd aɪˈdɪə/", ru: "плохая идея" },
+            { en: "first of all", ipa: "/ˌfɜːst əv ˈɔːl/", ru: "прежде всего, во-первых" },
+            { en: "secondly", ipa: "/ˈsekəndli/", ru: "во-вторых" },
+            { en: "married", ipa: "/ˈmærid/", ru: "женат / замужем" },
+            { en: "What else?", ipa: "/ˌwɒt ˈels/", ru: "Что ещё?" },
+            { en: "What a bummer!", ipa: "/ˌwɒt ə ˈbʌmə/", ru: "Вот облом! / Какая досада!" }
+        ];
+
+        // =========================================================================
+        // 4. ДАНІ ДЛЯ УПРАЖНЕНИЙ A, B, C, D (ВКЛАДКА 3)
+        // =========================================================================
+        const exAData = [
+            { id: 1, text: "Stephen is 23 years old." },
+            { id: 2, text: "He is a digital marketer." },
+            { id: 3, text: "He hates football." },
+            { id: 4, text: "He has a dog and a cat." },
+            { id: 5, text: "He likes walking his dog in the evenings." },
+            { id: 6, text: "Jenny wants to invite him to go shopping." },
+            { id: 7, text: "Stephen is single." }
+        ];
+
+        const exBData = [
+            { id: 1, before: "What is he ", after: "?", options: ["like", "goes", "tank", "shopping", "all", "bummer"] },
+            { id: 2, before: "He ", after: " to the gym every week.", options: ["like", "goes", "tank", "shopping", "all", "bummer"] },
+            { id: 3, before: "He’s got a dog and a ", after: " with fish.", options: ["like", "goes", "tank", "shopping", "all", "bummer"] },
+            { id: 4, before: "He hates ", after: " for clothes.", options: ["like", "goes", "tank", "shopping", "all", "bummer"] },
+            { id: 5, before: "Well, first of ", after: ", he hates shopping.", options: ["like", "goes", "tank", "shopping", "all", "bummer"] },
+            { id: 6, before: "Oh, what a ", after: "!", options: ["like", "goes", "tank", "shopping", "all", "bummer"] }
+        ];
+
+        const exCData = [
+            { id: 1, words: ["What", "is", "he", "like?"] },
+            { id: 2, words: ["What", "does", "he", "do", "in", "his", "free", "time?"] },
+            { id: 3, words: ["Does", "he", "like", "walking", "his", "dog?"] },
+            { id: 4, words: ["I", "think", "I", "can", "ask", "him", "to", "join", "me."] },
+            { id: 5, words: ["Well,", "first", "of", "all,", "he", "hates", "shopping", "for", "clothes."] }
+        ];
+
+        const exDData = [
+            { id: 1, q: "What is he like?" },
+            { id: 2, q: "What does he do in his free time?" },
+            { id: 3, q: "Does he like music?" },
+            { id: 4, q: "Does he like walking his dog in the evenings?" },
+            { id: 5, q: "What else?" }
+        ];
+
+        const exDAnswersPool = [
+            "And secondly, he is married!",
+            "He’s very nice and kind.",
+            "Yes, he does. He told me that he loves rock music.",
+            "No, he doesn’t. He likes walking his dog in the mornings.",
+            "In his free time he watches TV and plays video games."
+        ];
+
+        // Ключевые реплики для Shadowing
+        const shadowLines = [
+            { speaker: "Jenny", text: "I heard that you have a new neighbor! Who is he?" },
+            { speaker: "Olivia", text: "Oh, his name is Stephen. He is 32 and he’s a digital marketer." },
+            { speaker: "Jenny", text: "Nice! What is he like?" },
+            { speaker: "Olivia", text: "He’s very nice and kind." },
+            { speaker: "Olivia", text: "He also goes to the gym and he plays football every Sunday." },
+            { speaker: "Olivia", text: "No, he doesn’t. He likes walking his dog in the mornings." },
+            { speaker: "Olivia", text: "Well, first of all, he hates shopping for clothes." },
+            { speaker: "Jenny", text: "Oh, what a bummer!" }
+        ];
+
+        // =========================================================================
+        // 5. СОСТОЯНИЕ И ГОЛОСОВОЙ ДВИЖОК (WEB SPEECH API)
+        // =========================================================================
+        let state = {
+            globalRate: 0.75,
+            transcriptOpen: false,
+            matchChoices: {},
+            exA: {},
+            exB: {},
+            exC: {},
+            exD: {},
+            shadowIdx: 0
+        };
+
+        let cachedVoices = [];
+        let tooltipHideTimer = null;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const v = window.speechSynthesis.getVoices();
+            if (v && v.length > 0) cachedVoices = v;
+        }
+        if ('speechSynthesis' in window) {
+            loadVoices();
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function getVoiceSettings(speaker) {
+            if (cachedVoices.length === 0) loadVoices();
+            const en = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+            if (en.length === 0) return { voice: null, pitch: speaker === 'Olivia' ? 1.08 : 0.94 };
+
+            const gb = en.find(v => v.lang.includes('GB') || v.name.includes('UK') || v.name.includes('British'));
+            const us = en.find(v => v.lang.includes('US') || v.name.includes('US') || v.name.includes('Samantha') || v.name.includes('Zira'));
+
+            if (speaker === 'Olivia') {
+                return { voice: gb || en[0], pitch: 1.06 };
+            } else {
+                const second = (us && us !== gb) ? us : (en[1] || en[0]);
+                return { voice: second, pitch: 0.94 };
+            }
+        }
+
+        function speakText(text, speaker = 'Olivia', rate = state.globalRate, onEnd = null) {
+            if (!('speechSynthesis' in window)) {
+                if (onEnd) onEnd();
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            const { voice, pitch } = getVoiceSettings(speaker);
+            if (voice) utter.voice = voice;
+            utter.lang = voice ? voice.lang : 'en-GB';
+            utter.rate = rate;
+            utter.pitch = pitch;
+            if (onEnd) {
+                utter.onend = onEnd;
+                utter.onerror = onEnd;
+            }
+            window.speechSynthesis.speak(utter);
+        }
+
+        function setGlobalRate(rate) {
+            state.globalRate = rate;
+            document.getElementById('rate-075').className = rate < 1
+                ? "px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-100 text-amber-900 transition"
+                : "px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition";
+            document.getElementById('rate-100').className = rate >= 1
+                ? "px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-100 text-amber-900 transition"
+                : "px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition";
+        }
+
+        function playFullDialogue() {
+            const bar = document.getElementById('audio-status-bar');
+            bar.classList.remove('hidden');
+
+            function playAt(i) {
+                if (i >= dialogueLines.length) {
+                    stopAllSpeech();
+                    return;
+                }
+                const line = dialogueLines[i];
+                bar.textContent = `🔊 Реплика ${line.id} из 24 — ${line.speaker} (скорость ${state.globalRate}x)...`;
+                document.querySelectorAll('.dialogue-line-row').forEach(el => el.classList.remove('active-line-card'));
+                const row = document.getElementById(`line-row-${line.id}`);
+                if (row) row.classList.add('active-line-card');
+
+                speakText(line.text, line.speaker, state.globalRate, () => playAt(i + 1));
+            }
+            playAt(0);
+        }
+
+        function stopAllSpeech() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.querySelectorAll('.dialogue-line-row').forEach(el => el.classList.remove('active-line-card'));
+            const bar = document.getElementById('audio-status-bar');
+            if (bar) bar.classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 6. ИНИЦИАЛИЗАЦИЯ И НАВИГАЦИЯ
+        // =========================================================================
+        window.onload = function() {
+            renderTranscript();
+            renderVocabCards();
+            renderVocabMatch();
+            renderExA();
+            renderExB();
+            initExC();
+            renderExD();
+            updateTeacherReport();
+            buildStoryPreview();
+            renderShadow();
+        };
+
+        function switchTab(tabId) {
+            stopAllSpeech();
+            hideTooltipNow();
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = "nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-teal-600 text-white shadow-xs";
+                } else {
+                    btn.className = "nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-white/90 hover:bg-white text-slate-700 border border-sky-200";
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // 7. ВКЛАДКА 1: ТРАНСКРИПТ, ОВЕРЛЕЙ С КРЕСТИКОМ И УМНЫЙ TOOLTIP
+        // =========================================================================
+        function hideTranscriptOverlay() {
+            state.transcriptOpen = true;
+            document.getElementById('transcript-overlay').classList.add('hidden');
+            document.getElementById('transcript-content').classList.remove('hidden');
+            document.getElementById('toggle-overlay-btn').textContent = '🙈 Скрыть транскрипт';
+        }
+
+        function toggleTranscriptOverlay() {
+            if (state.transcriptOpen) {
+                state.transcriptOpen = false;
+                document.getElementById('transcript-overlay').classList.remove('hidden');
+                document.getElementById('transcript-content').classList.add('hidden');
+                document.getElementById('toggle-overlay-btn').textContent = '👁️ Открыть транскрипт';
+                hideTooltipNow();
+            } else {
+                hideTranscriptOverlay();
+            }
+        }
+
+        function enrichWords(rawText) {
+            const keys = Object.keys(dictionary).sort((a, b) => b.length - a.length);
+            const escaped = keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+            const regex = new RegExp(`\\b(${escaped.join('|')})\\b`, 'gi');
+
+            return rawText.replace(regex, (match) => {
+                const lower = match.toLowerCase();
+                if (!dictionary[lower]) return match;
+                const safeKey = lower.replace(/'/g, "\\'");
+                return `<span class="word-token"
+                              onmouseenter="showTooltip(event, '${safeKey}')"
+                              onmouseleave="scheduleHideTooltip()"
+                              onclick="handleWordClick(event, '${safeKey}')">${match}</span>`;
+            });
+        }
+
+        function renderTranscript() {
+            const box = document.getElementById('transcript-content');
+            box.innerHTML = dialogueLines.map(line => {
+                const isOlivia = line.speaker === 'Olivia';
+                return `
+                    <div id="line-row-${line.id}" class="dialogue-line-row flex items-start justify-between gap-3 p-3.5 rounded-2xl border ${isOlivia ? 'bg-amber-50/40 border-amber-200/70' : 'bg-sky-50/40 border-sky-200/70'} transition-all">
+                        <div class="flex-1 text-base sm:text-lg leading-relaxed">
+                            <span class="text-xs font-extrabold px-2 py-0.5 rounded-md mr-2 ${isOlivia ? 'bg-amber-100 text-amber-900' : 'bg-sky-100 text-sky-900'}">
+                                ${line.id}. ${line.speaker}
+                            </span>
+                            <span class="font-bold text-slate-800">${enrichWords(line.text)}</span>
+                        </div>
+                        <button onclick="speakText('${line.text.replace(/'/g, "\\'")}', '${line.speaker}', state.globalRate)"
+                                title="Прослушать реплику"
+                                class="w-9 h-9 rounded-xl bg-white hover:bg-sky-100 border border-slate-200 text-sm flex items-center justify-center shrink-0 transition">
+                            🔊
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showTooltip(event, key) {
+            cancelHideTooltip();
+            const entry = dictionary[key];
+            if (!entry) return;
+
+            const tooltip = document.getElementById('word-tooltip');
+            document.getElementById('tt-word').textContent = key;
+            document.getElementById('tt-ipa').textContent = entry.ipa;
+            document.getElementById('tt-ru').textContent = entry.ru;
+
+            document.getElementById('tt-speak-btn').onclick = function(e) {
+                e.stopPropagation();
+                speakText(key, 'Olivia', 0.85);
+            };
+
+            tooltip.classList.remove('hidden');
+
+            const rect = event.target.getBoundingClientRect();
+            const ttRect = tooltip.getBoundingClientRect();
+            let top = rect.top - ttRect.height - 8;
+            let left = rect.left + (rect.width / 2) - (ttRect.width / 2);
+
+            if (top < 10) top = rect.bottom + 8;
+            if (left < 10) left = 10;
+            if (left + ttRect.width > window.innerWidth - 10) {
+                left = window.innerWidth - ttRect.width - 10;
+            }
+
+            tooltip.style.top = `${top}px`;
+            tooltip.style.left = `${left}px`;
+        }
+
+        function handleWordClick(event, key) {
+            event.stopPropagation();
+            showTooltip(event, key);
+            speakText(key, 'Olivia', 0.85);
+        }
+
+        function scheduleHideTooltip() {
+            cancelHideTooltip();
+            tooltipHideTimer = setTimeout(() => {
+                document.getElementById('word-tooltip').classList.add('hidden');
+            }, 220); // Даёт время спокойно навести курсор на кнопку 🔊 внутри тултипа
+        }
+
+        function cancelHideTooltip() {
+            if (tooltipHideTimer) {
+                clearTimeout(tooltipHideTimer);
+                tooltipHideTimer = null;
+            }
+        }
+
+        function hideTooltipNow() {
+            cancelHideTooltip();
+            document.getElementById('word-tooltip').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 8. ВКЛАДКА 2: СЛОВАРЬ (20 КАРТОК + СОБЕРИ ПАРЫ)
+        // =========================================================================
+        function switchVocabView(view) {
+            const c = document.getElementById('vocab-cards-section');
+            const m = document.getElementById('vocab-match-section');
+            const bc = document.getElementById('vbtn-cards');
+            const bm = document.getElementById('vbtn-match');
+            if (view === 'cards') {
+                c.classList.remove('hidden'); m.classList.add('hidden');
+                bc.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-teal-600 text-white transition";
+                bm.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-100 transition";
+            } else {
+                c.classList.add('hidden'); m.classList.remove('hidden');
+                bm.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-teal-600 text-white transition";
+                bc.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-100 transition";
+            }
+        }
+
+        function renderVocabCards() {
+            const grid = document.getElementById('vocab-cards-grid');
+            grid.innerHTML = vocabCards20.map((item, idx) => `
+                <div class="perspective-1000 h-48 cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                    <div class="card-inner relative w-full h-full transform-style-3d rounded-2xl shadow-xs">
+                        <div class="absolute inset-0 backface-hidden bg-white border-2 border-sky-100 hover:border-sky-300 rounded-2xl p-4 flex flex-col justify-between transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-400">#${idx + 1}</span>
+                                <button type="button" onclick="event.stopPropagation(); speakText('${item.en.replace(/'/g, "\\'")}', 'Olivia', 0.85)"
+                                        class="w-8 h-8 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 flex items-center justify-center transition">
+                                    🔊
+                                </button>
+                            </div>
+                            <div class="text-center my-auto">
+                                <div class="text-lg font-extrabold text-slate-800 leading-snug">${item.en}</div>
+                                <div class="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md inline-block mt-1">${item.ipa}</div>
+                            </div>
+                            <div class="text-center text-[11px] font-bold text-slate-400">Нажмите для переворота ↻</div>
+                        </div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-[#fefce8] border-2 border-amber-200 rounded-2xl p-4 flex flex-col justify-between">
+                            <div class="text-xs font-extrabold text-teal-800">${item.en}</div>
+                            <div class="text-center my-auto text-lg font-extrabold text-slate-900">${item.ru}</div>
+                            <div class="text-center text-[11px] font-bold text-amber-700">Нажмите, чтобы вернуть ↺</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function flipAllVocab(showBack) {
+            document.querySelectorAll('#vocab-cards-grid .card-inner').forEach(el => {
+                if (showBack) el.classList.add('rotate-y-180');
+                else el.classList.remove('rotate-y-180');
+            });
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        const shuffledRuOptions = shuffle(vocabCards20.map(v => v.ru));
+
+        function renderVocabMatch() {
+            const list = document.getElementById('vocab-match-list');
+            list.innerHTML = vocabCards20.map((item, idx) => {
+                const selected = state.matchChoices[idx] || '';
+                return `
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span class="font-extrabold text-sm text-slate-800">${item.en}</span>
+                        <select onchange="state.matchChoices[${idx}] = this.value;"
+                                class="px-3 py-1.5 rounded-xl border-2 border-sky-200 bg-sky-50/40 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-600 sm:max-w-[200px]">
+                            <option value="">— перевод —</option>
+                            ${shuffledRuOptions.map(ru => `<option value="${ru.replace(/"/g, '&quot;')}" ${selected === ru ? 'selected' : ''}>${ru}</option>`).join('')}
+                        </select>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function resetVocabMatch() {
+            state.matchChoices = {};
+            renderVocabMatch();
+        }
+
+        // =========================================================================
+        // 9. ВКЛАДКА 3: УПРАЖНЕНИЯ A, B, C, D И ОТЧЁТ ДЛЯ ПРЕПОДАВАТЕЛЯ
+        // =========================================================================
+        function renderExA() {
+            document.getElementById('ex-a-list').innerHTML = exAData.map(item => {
+                const val = state.exA[item.id] || '';
+                return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <span class="text-sm sm:text-base font-bold text-slate-800"><span class="text-sky-700 mr-1.5">${item.id}.</span> ${item.text}</span>
+                        <div class="flex gap-2 shrink-0">
+                            <button onclick="state.exA[${item.id}]='True'; renderExA(); updateTeacherReport();"
+                                    class="px-4 py-1.5 rounded-xl border text-xs sm:text-sm font-extrabold transition ${val === 'True' ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white hover:bg-teal-50 border-slate-300 text-slate-700'}">
+                                True
+                            </button>
+                            <button onclick="state.exA[${item.id}]='False'; renderExA(); updateTeacherReport();"
+                                    class="px-4 py-1.5 rounded-xl border text-xs sm:text-sm font-extrabold transition ${val === 'False' ? 'bg-pink-600 border-pink-600 text-white' : 'bg-white hover:bg-pink-50 border-slate-300 text-slate-700'}">
+                                False
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderExB() {
+            document.getElementById('ex-b-list').innerHTML = exBData.map(q => {
+                const val = state.exB[q.id] || '';
+                return `
+                    <div class="flex flex-wrap items-center gap-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm sm:text-base font-bold text-slate-800">
+                        <span class="text-amber-700">${q.id}.</span>
+                        <span>${q.before}</span>
+                        <select onchange="state.exB[${q.id}]=this.value; updateTeacherReport();"
+                                class="px-3 py-1.5 rounded-xl border-2 border-amber-200 bg-white text-sm font-extrabold text-amber-950 focus:outline-none focus:border-teal-600">
+                            <option value="">[ ... ]</option>
+                            ${q.options.map(opt => `<option value="${opt}" ${val === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                        </select>
+                        <span>${q.after}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function initExC() {
+            exCData.forEach(q => {
+                state.exC[q.id] = {
+                    pool: shuffle(q.words).map((w, i) => ({ uid: `${q.id}_${i}`, text: w })),
+                    built: []
+                };
+            });
+            renderExC();
+        }
+
+        function renderExC() {
+            document.getElementById('ex-c-list').innerHTML = exCData.map(q => {
+                const st = state.exC[q.id];
+                const usedUids = st.built.map(b => b.uid);
+                return `
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-extrabold text-purple-800 bg-purple-100 px-2.5 py-0.5 rounded-lg">Предложение #${q.id}</span>
+                            <button onclick="state.exC[${q.id}].built=[]; renderExC(); updateTeacherReport();" class="text-xs font-bold text-slate-500 hover:text-slate-800">↺ Очистить</button>
+                        </div>
+                        <div class="min-h-[46px] p-2.5 rounded-xl bg-white border-2 border-dashed border-purple-300 flex flex-wrap gap-2 items-center mb-3">
+                            ${st.built.length === 0 ? '<span class="text-xs text-slate-400">Нажимайте на слова ниже...</span>' : ''}
+                            ${st.built.map(w => `
+                                <button onclick="removeExCWord(${q.id}, '${w.uid}')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-sm font-bold">${w.text}</button>
+                            `).join('')}
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${st.pool.map(w => {
+                                const used = usedUids.includes(w.uid);
+                                return `<button onclick="addExCWord(${q.id}, '${w.uid}')" ${used ? 'disabled' : ''}
+                                    class="px-3 py-1.5 rounded-lg border text-sm font-bold transition ${used ? 'bg-slate-100 border-slate-200 text-slate-300 cursor-default' : 'bg-white hover:bg-purple-50 border-slate-300 text-slate-800'}">${w.text}</button>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addExCWord(qId, uid) {
+            const w = state.exC[qId].pool.find(item => item.uid === uid);
+            if (w) { state.exC[qId].built.push(w); renderExC(); updateTeacherReport(); }
+        }
+
+        function removeExCWord(qId, uid) {
+            state.exC[qId].built = state.exC[qId].built.filter(item => item.uid !== uid);
+            renderExC();
+            updateTeacherReport();
+        }
+
+        function renderExD() {
+            document.getElementById('ex-d-list').innerHTML = exDData.map(item => {
+                const val = state.exD[item.id] || '';
+                return `
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <span class="text-sm sm:text-base font-extrabold text-slate-800"><span class="text-emerald-700 mr-1">${item.id}.</span> «${item.q}»</span>
+                        <select onchange="state.exD[${item.id}]=this.value; updateTeacherReport();"
+                                class="px-3.5 py-2 rounded-xl border-2 border-emerald-200 bg-white text-xs sm:text-sm font-bold text-slate-800 md:max-w-[360px] w-full">
+                            <option value="">— Выберите ответ —</option>
+                            ${exDAnswersPool.map(ans => `<option value="${ans.replace(/"/g, '&quot;')}" ${val === ans ? 'selected' : ''}>${ans}</option>`).join('')}
+                        </select>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateTeacherReport() {
+            const name = document.getElementById('student-name').value.trim() || 'Не указано';
+            const rA = exAData.map(q => `  ${q.id}. ${q.text} -> ${state.exA[q.id] || '—'}`).join('\n');
+            const rB = exBData.map(q => `  ${q.id}. ${q.before}[${state.exB[q.id] || '___'}]${q.after}`).join('\n');
+            const rC = exCData.map(q => `  ${q.id}. ${state.exC[q.id]?.built.map(w => w.text).join(' ') || '—'}`).join('\n');
+            const rD = exDData.map(q => `  ${q.id}. "${q.q}" -> ${state.exD[q.id] || '—'}`).join('\n');
+
+            document.getElementById('teacher-report').value =
+`Урок: Meet my neighbor (Olivia & Jenny)
+Ученик: ${name}
+
+=== Задание A: True / False ===
+${rA}
+
+=== Задание B: Заполни пропуски ===
+${rB}
+
+=== Задание C: Word Order ===
+${rC}
+
+=== Задание D: Вопрос и ответ ===
+${rD}`;
+        }
+
+        function copyTeacherReport() {
+            updateTeacherReport();
+            const ta = document.getElementById('teacher-report');
+            ta.select();
+            ta.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                const al = document.getElementById('copy-alert');
+                al.classList.remove('hidden');
+                setTimeout(() => al.classList.add('hidden'), 5000);
+            } catch (e) {}
+        }
+
+        function clearAllExercises() {
+            state.exA = {}; state.exB = {}; state.exD = {};
+            renderExA(); renderExB(); initExC(); renderExD(); updateTeacherReport();
+        }
+
+        // =========================================================================
+        // 10. ВКЛАДКА 4: ПРАКТИКА РЕЧИ (РАССКАЗ + SHADOWING)
+        // =========================================================================
+        function buildStoryPreview() {
+            const name = document.getElementById('sp-name').value.trim() || "His name is Alex";
+            const job = document.getElementById('sp-job').value.trim() || "He is 28 and he's a designer";
+            const like = document.getElementById('sp-like').value.trim() || "very nice, kind and athletic";
+            const hobby = document.getElementById('sp-hobby').value.trim() || "watches TV and goes to the gym";
+            const pet = document.getElementById('sp-pet').value.trim() || "a dog and a tank with fish";
+            const lovehate = document.getElementById('sp-lovehate').value.trim() || "loves rock music and hates shopping for clothes";
+
+            document.getElementById('story-preview-text').textContent =
+                `${name}. ${job}. He/She is ${like}. In his/her free time he/she ${hobby}. He/She has got ${pet}. Also, he/she ${lovehate}.`;
+        }
+
+        function speakStoryPreview() {
+            speakText(document.getElementById('story-preview-text').textContent, 'Olivia', 0.9);
+        }
+
+        function renderShadow() {
+            const item = shadowLines[state.shadowIdx];
+            document.getElementById('shadow-speaker').textContent = item.speaker;
+            document.getElementById('shadow-counter').textContent = `Реплика ${state.shadowIdx + 1} из ${shadowLines.length}`;
+            document.getElementById('shadow-sentence').textContent = `«${item.text}»`;
+            document.getElementById('shadow-prev').disabled = (state.shadowIdx === 0);
+            document.getElementById('shadow-next').disabled = (state.shadowIdx === shadowLines.length - 1);
+            const player = document.getElementById('rec-player');
+            player.classList.add('hidden');
+            player.src = '';
+        }
+
+        function playShadowLine(rate) {
+            const item = shadowLines[state.shadowIdx];
+            speakText(item.text, item.speaker, rate);
+        }
+
+        function moveShadow(delta) {
+            const next = state.shadowIdx + delta;
+            if (next >= 0 && next < shadowLines.length) {
+                state.shadowIdx = next;
+                renderShadow();
+            }
+        }
+
+        async function startVoiceRecording() {
+            const msg = document.getElementById('rec-msg');
+            const startBtn = document.getElementById('rec-start-btn');
+            const stopBtn = document.getElementById('rec-stop-btn');
+            const player = document.getElementById('rec-player');
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                msg.textContent = "⚠️ Запись с микрофона недоступна в этом браузере. Повторяйте реплики вслух за диктором!";
+                msg.className = "text-xs text-amber-800 font-bold mt-2";
+                return;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                recordedChunks = [];
+                mediaRecorder = new MediaRecorder(stream);
+                mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+                mediaRecorder.onstop = () => {
+                    player.src = URL.createObjectURL(new Blob(recordedChunks, { type: 'audio/webm' }));
+                    player.classList.remove('hidden');
+                    stream.getTracks().forEach(t => t.stop());
+                    msg.textContent = "✅ Запись готова! Нажмите Play, чтобы прослушать себя.";
+                    msg.className = "text-xs text-emerald-700 font-extrabold mt-2";
+                };
+                mediaRecorder.start();
+                startBtn.classList.add('hidden');
+                stopBtn.classList.remove('hidden');
+                player.classList.add('hidden');
+                msg.textContent = "🔴 Идёт запись... Прочитайте реплику вслух и нажмите «Остановить запись».";
+                msg.className = "text-xs text-rose-600 font-extrabold mt-2";
+            } catch (e) {
+                msg.textContent = "⚠️ Нет доступа к микрофону. Разрешите доступ в настройках браузера.";
+                msg.className = "text-xs text-amber-800 font-bold mt-2";
+            }
+        }
+
+        function stopVoiceRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+            document.getElementById('rec-start-btn').classList.remove('hidden');
+            document.getElementById('rec-stop-btn').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
