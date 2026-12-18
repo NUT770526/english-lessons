@@ -1,0 +1,232 @@
+<title>All About Me: Listen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Layout: one calm column of word "keys" grouped by exercise; sticky control strip on top */
+:root{--bg:#F7F5F0;--card:#FFFFFF;--ink:#1E2A3A;--soft:#55606E;--line:#E3DED3;--accent:#2F6690;--key:#FFF4CF;--keyline:#F0D98A;--on:#F6C343;
+--ok:#1F6B4A;--okbg:#E3F4EA;--bad:#A3404B;--badbg:#FBE7E9;
+--display:'Rubik','Nunito',Arial,sans-serif;--body:'Nunito',Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151B24;--card:#1E2631;--ink:#E8EDF3;--soft:#A7B1BE;--line:#2E3946;--accent:#8DB8E0;--key:#2A2F38;--keyline:#4A5260;--on:#C89A1E;--ok:#8FD6B2;--okbg:#1D3A2E;--bad:#F0A3AB;--badbg:#42232A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151B24;--card:#1E2631;--ink:#E8EDF3;--soft:#A7B1BE;--line:#2E3946;--accent:#8DB8E0;--key:#2A2F38;--keyline:#4A5260;--on:#C89A1E;--ok:#8FD6B2;--okbg:#1D3A2E;--bad:#F0A3AB;--badbg:#42232A;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 60px;display:flex;flex-direction:column;gap:28px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header h1{font-family:var(--display);font-size:clamp(30px,6vw,44px);margin:0;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--soft)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--ink);font:700 15px var(--body);padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{color:var(--accent);font-weight:800;font-size:15px;text-decoration:none;padding:6px 10px;border-radius:8px}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:80px}
+.eyebrow{font:800 13px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0}
+h2{font-family:var(--display);font-size:26px;margin:0}
+.hint{margin:0;color:var(--soft)}
+.keys{display:flex;flex-wrap:wrap;gap:10px}
+.k{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--keyline);background:var(--key);color:var(--ink);font:700 18px var(--body);padding:9px 14px;border-radius:12px;cursor:pointer}
+.k svg{width:18px;height:18px;flex:none;fill:var(--accent)}
+.k.playing{background:var(--on);border-color:var(--on)}
+.group{display:flex;flex-direction:column;gap:8px}
+.group h3{margin:0;font:800 15px var(--body);color:var(--soft)}
+.all{align-self:flex-start;border:0;background:var(--accent);color:var(--bg);font:700 15px var(--display);padding:9px 18px;border-radius:999px;cursor:pointer}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.rows .k{justify-content:flex-start;font-size:20px;padding:12px 16px}
+.k .tr{font:400 15px var(--body);color:var(--soft);margin-left:auto}
+.quiz{display:flex;flex-direction:column;gap:10px}
+.q{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.q .v1{font:700 20px var(--body)}
+.q input{min-width:0;font:700 18px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--keyline);border-radius:10px;padding:8px 12px}
+.q button{border:0;background:var(--accent);color:var(--bg);font:700 15px var(--display);padding:9px 14px;border-radius:10px;cursor:pointer}
+.q .fb{grid-column:1/-1;margin:0;font-weight:700;font-size:16px}
+.q.right{background:var(--okbg);border-color:var(--ok)}.q.right .fb{color:var(--ok)}
+.q.wrong{background:var(--badbg);border-color:var(--bad)}.q.wrong .fb{color:var(--bad)}
+.score{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.score p{margin:0;font:700 18px var(--display)}
+.ghost{border:1px solid var(--accent);background:transparent;color:var(--accent);font:700 15px var(--display);padding:8px 16px;border-radius:999px;cursor:pointer}
+.rows .k{flex-wrap:wrap;text-align:left;row-gap:2px}
+.k .ipa{font:400 16px var(--body);color:var(--accent);flex-basis:100%;padding-left:26px}
+.k .bad{flex-basis:100%;padding-left:26px;font:400 15px var(--body);color:var(--soft)}
+.warn{background:var(--key);border:1px solid var(--keyline);border-radius:12px;padding:12px 16px;margin:0}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+<header>
+<h1>All About Me: Listen</h1>
+<p>Натисни на слово або речення — послухай і повтори вголос. Синім — транскрипція і підказки.</p>
+</header>
+<p class="warn" id="nosound" hidden>Цей браузер не вміє озвучувати текст. Відкрий сторінку в Chrome, Safari або Edge.</p>
+<div class="bar">
+<div class="seg" role="group" aria-label="Швидкість"><button type="button" id="sp-n" aria-pressed="true">Звичайно</button><button type="button" id="sp-s" aria-pressed="false">Повільно</button></div>
+<div class="seg" role="group" aria-label="Акцент"><button type="button" id="ac-gb" aria-pressed="true">UK</button><button type="button" id="ac-us" aria-pressed="false">US</button></div>
+<nav aria-label="Розділи"><a href="#phrases">Фрази</a><a href="#adj">Прикметники</a><a href="#words">Слова</a><a href="#likes">Likes</a><a href="#they">They / their / them</a><a href="#wh">Питальні слова</a><a href="#reading">Alex</a></nav>
+</div>
+<section id="phrases">
+<p class="eyebrow">Warm-up</p>
+<h2>Корисні фрази</h2><p class="hint">Натисни, послухай і повтори.</p>
+<div class="keys rows" data-words="I come from Ukraine.|I am from Ukraine.|It depends on the day.|Let me think.|I don’t remember.|I think so. / I don’t think so." data-ipa="|||||" data-tr="Я родом з України.|Я з України.|Це залежить від дня.|Дай мені подумати.|Я не пам’ятаю.|Думаю, що так. / Думаю, що ні."></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="adj">
+<p class="eyebrow">Express your opinion</p>
+<h2>Прикметники</h2><p class="hint">Натисни, послухай і повтори.</p>
+<div class="keys rows" data-words="exciting|fantastic|awful|delicious|great|boring|It’s exciting!|It’s delicious!|It’s boring." data-ipa="/ɪkˈsaɪtɪŋ/|/fænˈtæstɪk/|/ˈɔːfl/|/dɪˈlɪʃəs/|/ɡreɪt/|/ˈbɔːrɪŋ/|||" data-tr="захопливий|фантастичний|жахливий|дуже смачний|чудовий|нудний|Це захопливо!|Це дуже смачно!|Це нудно."></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="short">
+<p class="eyebrow">Short answers</p>
+<h2>Короткі відповіді</h2><p class="hint">Натисни, послухай і повтори.</p>
+<div class="keys rows" data-words="Yes, I do.|No, I don’t.|Yes, she does.|No, she doesn’t.|Yes, they do.|No, they don’t.|Yes, I am.|No, he isn’t." data-ipa="|||||||" data-tr="|||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="words">
+<p class="eyebrow">New vocabulary</p>
+<h2>Нові слова</h2><p class="hint">Натисни, послухай і повтори.</p>
+<div class="keys rows" data-words="forget|remember|guess|create|cure|kid|pencil case|native country|definition|refer to|principle|if|cook well|can’t stand|Don’t forget your keys!|I remember your phone number.|Guess who called me!|Artists create pictures.|This medicine can cure the infection.|The kids are in the park.|I have a new pencil case.|What is your native country?|Read the definition.|This word refers to food.|It’s an important principle.|If it rains, we stay at home.|My grandma cooks well.|I can’t stand cold weather." data-ipa="/fəˈɡet/|/rɪˈmembə/|/ɡes/|/kriˈeɪt/|/kjʊə/|/kɪd/|/ˈpensl keɪs/|/ˈneɪtɪv ˈkʌntri/|/ˌdefɪˈnɪʃn/|/rɪˈfɜː tə/|/ˈprɪnsəpl/|/ɪf/|/kʊk wel/|/kɑːnt stænd/||||||||||||||" data-tr="забувати|пам’ятати|здогадуватися, вгадувати|створювати|лікувати, виліковувати|дитина|пенал|рідна країна|визначення|стосуватися, посилатися на|принцип|якщо|добре готувати|терпіти не могти||||||||||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="likes">
+<p class="eyebrow">Likes and dislikes</p>
+<h2>Що тобі подобається?</h2><p class="hint">Натисни, послухай і повтори.</p>
+<div class="keys rows" data-words="I love|I really like|I like|I don’t mind|I don’t like|I hate|I can’t stand|I enjoy drawing.|I don’t mind cleaning.|I can’t stand getting up early.|I want to go to the cinema." data-ipa="||||||||||" data-tr="Я обожнюю|Мені дуже подобається|Мені подобається|Я не проти|Мені не подобається|Я ненавиджу|Я терпіти не можу||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="pron">
+<p class="eyebrow">Pronouns</p>
+<h2>Займенники</h2><p class="hint">Натисни, послухай і повтори.</p>
+<div class="keys rows" data-words="I, my, me|you, your, you|he, his, him|she, her, her|it, its, it|we, our, us|they, their, them|He likes football.|This is his football.|I play football with him." data-ipa="|||||||||" data-tr="|||||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="they">
+<p class="eyebrow">They, their, them</p>
+<h2>They, their чи them?</h2><p class="hint">Натисни, послухай і повтори.</p>
+<div class="keys rows" data-words="They play tennis.|They are my friends.|their dog|their house|I like their cat.|I like them.|I go with them." data-ipa="||||||" data-tr="Вони грають у теніс.|Вони мої друзі.|їхній собака|їхній будинок|Мені подобається їхній кіт.|Вони мені подобаються.|Я йду з ними."></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="wh">
+<p class="eyebrow">Question words</p>
+<h2>Питальні слова</h2><p class="hint">Натисни, послухай і повтори.</p>
+<div class="keys rows" data-words="Who?::Who|What?::What|Where?::Where|When?::When|Why?::Why|How old?::How old|How often?::How often|How much? / How many?::How much, How many|What kind of?::What kind of|Who is that girl?|What is your name?|Where is your school?|When does the film start?|Why are you sad?|How old is your dad?|How often do you swim?|How much is it? · How many friends do you have?|What kind of books do you read?" data-ipa="|||||||||||||||||" data-tr="Хто? Кого?|Що? Який?|Де? Куди?|Коли?|Чому?|Скільки років?|Як часто?|Скільки?|Який вид? Якого типу?|||||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="reading">
+<p class="eyebrow">Reading</p>
+<h2>Meet Alex</h2><p class="hint">Натисни, послухай і повтори.</p>
+<div class="keys rows" data-words="My name is Alex. I am thirteen years old. I come from Ukraine, and I live with my parents and my younger sister.|I enjoy playing computer games and creating short videos. My best friend likes computer games too. I often play with him after school.|My sister loves watching cartoons, but I think some of them are boring. I prefer exciting films. I can’t stand watching boring TV shows.|My parents cook very well. My mother makes delicious pizza, and my father makes fantastic pancakes.|I sometimes forget my homework, but I always remember my friends’ birthdays." data-ipa="||||" data-tr="||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="check5">
+<p class="eyebrow">Exercise 5</p>
+<h2>Перевір себе: change the sentences</h2><p class="hint">Спочатку виконай вправу в PDF. Потім натисни на речення — почуєш правильну відповідь.</p>
+<div class="keys rows" data-words="They play computer games. (−)::They don’t play computer games.|Do you live in a flat? (+)::You live in a flat.|She likes Japanese food. (?)::Does she like Japanese food?|He doesn’t remember my name. (+)::He remembers my name.|My parents cook well. (?)::Do my parents cook well?|We don’t watch cartoons. (+)::We watch cartoons.|Your brother speaks English. (−)::Your brother doesn’t speak English.|Does she work in a hospital? (+)::She works in a hospital.|They come from Ukraine. (?)::Do they come from Ukraine?|He creates computer games. (?)::Does he create computer games?" data-ipa="|||||||||" data-tr="|||||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="check12">
+<p class="eyebrow">Exercise 12</p>
+<h2>Перевір себе: put the words in order</h2><p class="hint">Спочатку виконай вправу в PDF. Потім натисни на речення — почуєш правильну відповідь.</p>
+<div class="keys rows" data-words="your sister / where / come / does / from / ?::Where does your sister come from?|who / you / to school / do / go / with / ?::Who do you go to school with?|your / does / where / father / work / ?::Where does your father work?|music / what kind of / listen to / you / do / ?::What kind of music do you listen to?|your / is / how old / brother / ?::How old is your brother?|this game / much / does / how / cost / ?::How much does this game cost?|remember / you / do / why / him / ?::Why do you remember him?|favourite / what / your / is / food / ?::What is your favourite food?|you / how often / English / do / study / ?::How often do you study English?|when / your / start / lessons / do / ?::When do your lessons start?" data-ipa="|||||||||" data-tr="|||||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var synth = window.speechSynthesis;
+  var rate = 0.9, lang = 'en-GB', queueId = 0;
+  var icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+
+  document.querySelectorAll('.keys').forEach(function(box){
+    var trs = (box.dataset.tr || '').split('|'); var ipas = (box.dataset.ipa || '').split('|'); var bads = (box.dataset.bad || '').split('|');
+    box.dataset.words.split('|').forEach(function(w, idx){
+      var parts = w.split('::'), label = parts[0], say = parts[1] || parts[0];
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'k'; b.dataset.say = say;
+      b.setAttribute('aria-label', 'Послухати: ' + label);
+      b.innerHTML = icon + '<span></span>';
+      b.querySelector('span').textContent = label;
+      if (trs[idx]) { var t = document.createElement('span'); t.className = 'tr'; t.textContent = trs[idx]; b.appendChild(t); }
+      if (ipas[idx]) { var ip = document.createElement('span'); ip.className = 'ipa'; ip.textContent = ipas[idx]; b.appendChild(ip); }
+      if (bads[idx]) { var bd = document.createElement('span'); bd.className = 'bad'; bd.textContent = bads[idx]; b.appendChild(bd); }
+      b.addEventListener('click', function(){ queueId++; speak([b]); });
+      box.appendChild(b);
+    });
+  });
+
+  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+    document.getElementById('nosound').hidden = false;
+    return;
+  }
+
+  function pickVoice(){
+    var vs = synth.getVoices() || [];
+    var exact = vs.filter(function(v){ return v.lang && v.lang.replace('_','-').toLowerCase() === lang.toLowerCase(); });
+    var any = vs.filter(function(v){ return v.lang && v.lang.toLowerCase().indexOf('en') === 0; });
+    var pool = exact.length ? exact : any;
+    var good = pool.filter(function(v){ return /google|natural|enhanced|premium|daniel|samantha|serena|libby|sonia/i.test(v.name); });
+    return good[0] || pool[0] || null;
+  }
+
+  function speak(buttons, pause){
+    var id = queueId; pause = pause || 450;
+    synth.cancel();
+    var i = 0;
+    (function next(){
+      if (id !== queueId || i >= buttons.length) return;
+      var b = buttons[i++];
+      var u = new SpeechSynthesisUtterance(b.dataset.say);
+      u.lang = lang; u.rate = rate;
+      var v = pickVoice(); if (v) u.voice = v;
+      b.classList.add('playing');
+      var done = function(){ b.classList.remove('playing'); setTimeout(next, pause); };
+      u.onend = done; u.onerror = done;
+      synth.speak(u);
+    })();
+  }
+
+  window.__say = function(text){
+    queueId++; synth.cancel();
+    var u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate;
+    var v = pickVoice(); if (v) u.voice = v; synth.speak(u);
+  };
+
+  document.querySelectorAll('.all').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      queueId++;
+      speak(Array.prototype.slice.call(btn.closest('section').querySelectorAll('.k')), +btn.dataset.pause || 450);
+    });
+  });
+
+  function toggle(onId, offId, fn){
+    document.getElementById(onId).addEventListener('click', function(){
+      document.getElementById(onId).setAttribute('aria-pressed','true');
+      document.getElementById(offId).setAttribute('aria-pressed','false');
+      fn();
+    });
+  }
+  toggle('sp-n','sp-s',function(){ rate = 0.9; });
+  toggle('sp-s','sp-n',function(){ rate = 0.6; });
+  toggle('ac-gb','ac-us',function(){ lang = 'en-GB'; });
+  toggle('ac-us','ac-gb',function(){ lang = 'en-US'; });
+
+  try { var s = localStorage.getItem('lr-rate'); if (s === 'slow') document.getElementById('sp-s').click(); } catch(e){}
+  ['sp-n','sp-s'].forEach(function(id){ document.getElementById(id).addEventListener('click', function(){ try{ localStorage.setItem('lr-rate', id === 'sp-s' ? 'slow' : 'normal'); }catch(e){} }); });
+
+  if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = function(){};
+
+  function goHash(){ var h = location.hash.slice(1); var el = h && document.getElementById(h); if (el) el.scrollIntoView(); }
+  window.addEventListener('hashchange', goHash); goHash();
+})();
+</script>
