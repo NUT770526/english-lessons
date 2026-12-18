@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blogging: Michelle & Yuki — Интерактивный урок (Intermediate)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Современный чистый шрифт Inter / Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #faf9f6; /* Тёплый кремовый фон */
+            color: #1e293b;
+        }
+        /* Интерактивные слова в транскрипте */
+        .word-token {
+            cursor: pointer;
+            border-radius: 5px;
+            padding: 1px 2px;
+            transition: all 0.14s ease;
+            display: inline-block;
+            border-bottom: 1.5px dotted #cbd5e1;
+        }
+        .word-token:hover {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            border-bottom-color: #0284c7;
+        }
+        /* Выделение критических слов и выражений */
+        .word-token.critical-word {
+            background-color: #fef3c7; /* Мягкий пастельно-жёлтый */
+            color: #92400e;
+            font-weight: 700;
+            border-bottom: 2px solid #f59e0b;
+            padding: 1px 4px;
+            border-radius: 6px;
+        }
+        .word-token.critical-word:hover {
+            background-color: #fde68a;
+            color: #78350f;
+        }
+        /* Подсветка активной реплики при прослушивании */
+        .active-line-card {
+            background-color: #f0f9ff !important;
+            border-color: #38bdf8 !important;
+            box-shadow: 0 4px 16px rgba(56, 189, 248, 0.18);
+        }
+        /* Оверлей скрытого транскрипта */
+        .transcript-curtain {
+            background: linear-gradient(135deg, #f3e8ff 0%, #e0f2fe 50%, #ecfdf5 100%);
+            border: 2px dashed #c4b5fd;
+        }
+        /* 3D-переворот карточек Flashcards */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.52s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        /* Плавное появление вкладок */
+        .fade-in {
+            animation: fadeIn 0.22s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Всплывающая карточка-подсказка (Tooltip) с переводом, IPA и озвучкой -->
+    <div id="word-tooltip"
+         onmouseenter="cancelHideTooltip()"
+         onmouseleave="scheduleHideTooltip()"
+         class="fixed z-50 hidden pointer-events-auto bg-white border-2 border-indigo-200 shadow-xl rounded-2xl p-3.5 max-w-[290px] transition-opacity duration-150">
+        <div class="flex items-center justify-between gap-3 mb-1">
+            <span id="tt-word" class="text-base font-extrabold text-slate-900">word</span>
+            <button id="tt-speak-btn" type="button" title="Прослушать это слово"
+                    class="w-9 h-9 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 flex items-center justify-center transition shrink-0 text-sm">
+                🔊
+            </button>
+        </div>
+        <div id="tt-ipa" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-md inline-block mb-1.5">/wɜːd/</div>
+        <div id="tt-ru" class="text-sm font-bold text-slate-800 leading-snug">перевод на русский</div>
+        <div id="tt-note" class="text-[11px] text-slate-500 mt-1 leading-snug"></div>
+        <div class="text-[10px] text-slate-400 mt-1.5 pt-1 border-t border-slate-100">Клик по слову или 🔊 — озвучить отдельно</div>
+    </div>
+
+    <!-- Шапка модуля -->
+    <header class="bg-gradient-to-r from-[#eef2ff] via-[#f0f9ff] to-[#ecfdf5] border-b border-indigo-100 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-indigo-500 text-white flex items-center justify-center text-xl shadow-xs shrink-0">
+                        🎥
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-800 tracking-tight">Blogging: Comeback &amp; Ideas</h1>
+                        <p class="text-xs sm:text-sm text-slate-600">Интерактивный модуль • Диалог Michelle &amp; Yuki • Intermediate (B1)</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 bg-white/85 px-3 py-1.5 rounded-xl border border-indigo-100 text-xs font-bold text-slate-700 self-start md:self-auto">
+                    <span class="px-2 py-0.5 rounded-md bg-pink-100 text-pink-900">Michelle</span>
+                    <span class="text-slate-400">&amp;</span>
+                    <span class="px-2 py-0.5 rounded-md bg-violet-100 text-violet-900">Yuki</span>
+                    <span class="text-slate-400 ml-1">• 16 реплик</span>
+                </div>
+            </div>
+
+            <!-- 4 вкладки навигации -->
+            <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-4">
+                <button onclick="switchTab('audio')" data-tab="audio" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-xs">
+                    <span>🎧</span>
+                    <span>1. Аудио и Транскрипт</span>
+                </button>
+                <button onclick="switchTab('vocab')" data-tab="vocab" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-white/90 hover:bg-white text-slate-700 border border-indigo-100">
+                    <span>🗂️</span>
+                    <span>2. Словарь (Flashcards &amp; Пары)</span>
+                </button>
+                <button onclick="switchTab('exercises')" data-tab="exercises" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-white/90 hover:bg-white text-slate-700 border border-indigo-100">
+                    <span>✍️</span>
+                    <span>3. Интерактивные упражнения</span>
+                </button>
+                <button onclick="switchTab('practice')" data-tab="practice" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-white/90 hover:bg-white text-slate-700 border border-indigo-100">
+                    <span>💡</span>
+                    <span>4. Понимание и практика</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 1: АУДИО И ТРАНСКРИПТ                                   -->
+        <!-- =============================================================== -->
+        <section id="tab-audio" class="tab-panel fade-in">
+            <!-- Верхняя панель плеера -->
+            <div class="bg-[#fffbeb] border border-amber-200 rounded-2xl p-5 mb-6 shadow-xs">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                            <span>🔊</span>
+                            <span>Аудиоплеер диалога (Web Speech API)</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                            Разные голоса и интонация для <strong>Michelle</strong> и <strong>Yuki</strong>. Послушайте сначала без текста, потом откройте транскрипт.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Переключатель скорости -->
+                        <div class="flex items-center bg-white rounded-xl p-1 border border-amber-200">
+                            <button id="rate-075" onclick="setGlobalRate(0.75)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
+                                0.75x Медленно
+                            </button>
+                            <button id="rate-100" onclick="setGlobalRate(1.0)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 transition">
+                                1.0x Нормально
+                            </button>
+                        </div>
+
+                        <button onclick="playFullDialogue()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+                            ▶ Слушать весь диалог
+                        </button>
+                        <button id="pause-resume-btn" onclick="togglePauseDialogue()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-900 border border-sky-200 text-xs sm:text-sm font-bold transition">
+                            ⏸ Пауза / Продолжить
+                        </button>
+                        <button onclick="stopAllSpeech()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-slate-200 text-xs sm:text-sm font-bold transition">
+                            ⏹ Стоп
+                        </button>
+                    </div>
+                </div>
+                <div id="audio-status-bar" class="hidden mt-3 px-3.5 py-2 rounded-xl bg-sky-50 border border-sky-200 text-xs font-semibold text-sky-900"></div>
+            </div>
+
+            <!-- Блок с транскриптом -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+                <!-- Шапка транскрипта -->
+                <div class="bg-slate-50/80 px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-extrabold text-slate-800 text-sm sm:text-base">📄 Транскрипт диалога</span>
+                        <span class="text-xs px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 font-semibold border border-amber-200">Жёлтым выделена ключевая лексика</span>
+                    </div>
+                    <button id="toggle-transcript-btn" onclick="toggleTranscript()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-800 transition">
+                        Открыть транскрипт
+                    </button>
+                </div>
+
+                <!-- Плашка-заглушка (скрывает текст изначально) -->
+                <div id="transcript-curtain" class="transcript-curtain p-8 sm:p-12 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-white border border-indigo-100 shadow-xs flex items-center justify-center text-2xl mx-auto mb-3">
+                        🎧
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-800 mb-2">Тренировка аудирования</h3>
+                    <p class="text-sm text-slate-600 max-w-md mx-auto mb-5 leading-relaxed">
+                        Попробуйте сначала прослушать диалог выше без опоры на текст. Когда будете готовы разобраться с новыми словами, откройте транскрипт.
+                    </p>
+                    <button onclick="openTranscript()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-xs transition">
+                        Открыть транскрипт
+                    </button>
+                </div>
+
+                <!-- Сам диалог (чат) -->
+                <div id="transcript-content" class="hidden p-4 sm:p-6 space-y-3 bg-[#fcfcfd]">
+                    <!-- Реплики рендерятся через JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 2: СЛОВАРЬ (FLASHCARDS & ПАРЫ)                          -->
+        <!-- =============================================================== -->
+        <section id="tab-vocab" class="tab-panel hidden fade-in space-y-6">
+            <div class="bg-[#eef2ff] border border-indigo-100 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-800">Словарь урока (20 ключевых выражений)</h2>
+                    <p class="text-sm text-slate-600 mt-1">Изучите карточки с примерами из диалога, а затем соедините пары в задании «Собери пары».</p>
+                </div>
+                <div class="flex gap-2 bg-white p-1 rounded-xl border border-indigo-100 self-start sm:self-center shrink-0">
+                    <button id="vbtn-cards" onclick="switchVocabView('cards')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white transition">
+                        Flashcards (20)
+                    </button>
+                    <button id="vbtn-match" onclick="switchVocabView('match')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition">
+                        Собери пары
+                    </button>
+                </div>
+            </div>
+
+            <!-- Карточки Flashcards -->
+            <div id="vocab-cards-section">
+                <div class="flex justify-end gap-2 mb-4">
+                    <button onclick="flipAllVocab(true)" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 transition">
+                        Перевернуть все
+                    </button>
+                    <button onclick="flipAllVocab(false)" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 transition">
+                        Сбросить карточки
+                    </button>
+                </div>
+                <div id="vocab-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Рендер через JS -->
+                </div>
+            </div>
+
+            <!-- Интерактивное задание Собери пары (клик по паре, без автопроверки) -->
+            <div id="vocab-match-section" class="hidden">
+                <div class="bg-[#ecfdf5] border border-emerald-200 rounded-2xl p-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p class="text-sm text-emerald-950 font-medium">
+                        Кликните сначала на <strong>английское выражение слева</strong>, а затем на <strong>подходящий перевод справа</strong>, чтобы соединить их цветом и номером пары. Автопроверки нет — ваши пары попадут в отчёт для преподавателя.
+                    </p>
+                    <button onclick="resetMatching()" class="px-4 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-300 text-xs font-bold text-emerald-900 transition shrink-0">
+                        🔄 Сбросить пары
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-2" id="match-left-col"></div>
+                    <div class="space-y-2" id="match-right-col"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 3: ИНТЕРАКТИВНЫЕ УПРАЖНЕНИЯ (БЕЗ АВТОПРОВЕРКИ)          -->
+        <!-- =============================================================== -->
+        <section id="tab-exercises" class="tab-panel hidden fade-in space-y-6">
+            <div class="bg-[#fdf2f8] border border-pink-200 rounded-2xl p-5">
+                <h2 class="text-xl font-extrabold text-slate-800">Интерактивные упражнения на лексику и грамматику</h2>
+                <p class="text-sm text-slate-600 mt-1">
+                    Выполните 4 задания ниже. Встроенных ключей и автопроверки нет — все ваши ответы автоматически собираются в отчёт во вкладке <strong>«4. Понимание и практика»</strong>.
+                </p>
+            </div>
+
+            <!-- Задание 1: Fill in the Blanks (10 предложений) -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-900 font-extrabold flex items-center justify-center text-sm">1</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Fill in the Blanks (Заполни пропуски)</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Выберите подходящее слово или выражение из выпадающего списка (слова перемешаны).</p>
+                <div id="ex1-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Задание 2: Choose the Meaning (8 вопросов) -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-violet-100 text-violet-900 font-extrabold flex items-center justify-center text-sm">2</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Choose the Meaning (Синонимы и объяснения из контекста)</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Выберите наиболее точное значение для выделенного выражения из диалога.</p>
+                <div id="ex2-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- Задание 3: Word Order (5 предложений) -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-900 font-extrabold flex items-center justify-center text-sm">3</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Word Order (Собери фразу)</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Нажимайте на слова в правильном порядке, чтобы собрать фразу. Чтобы убрать слово, кликните по нему в строке ответа.</p>
+                <div id="ex3-list" class="space-y-4"></div>
+            </div>
+
+            <!-- Задание 4: Causative (have/get something done) -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-900 font-extrabold flex items-center justify-center text-sm">4</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Конструкции Causative (have / get something done)</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">В диалоге встречаются конструкции, когда действие делает кто-то другой (или по вашей просьбе). Выберите верное объяснение или форму.</p>
+                <div id="ex4-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 4: ПОНИМАНИЕ И ПРАКТИКА + ОТЧЁТ ДЛЯ ПРЕПОДАВАТЕЛЯ       -->
+        <!-- =============================================================== -->
+        <section id="tab-practice" class="tab-panel hidden fade-in space-y-6">
+            <!-- True / False / Not Stated -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-900 font-extrabold flex items-center justify-center text-sm">A</span>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-800">True / False / Not Stated</h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Оцените 7 утверждений по содержанию диалога (без автопроверки).</p>
+                <div id="tfns-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Открытые вопросы -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-pink-100 text-pink-900 font-extrabold flex items-center justify-center text-sm">B</span>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-800">Ответь своими словами (для обсуждения)</h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Напишите короткие ответы на английском или русском — постарайтесь использовать новые слова из урока.</p>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-800 mb-1.5">1. If you started a blog or YouTube channel, what topic would you choose and how would you stand out?</label>
+                        <textarea id="open-q1" rows="3" oninput="updateTeacherReport()" placeholder="Write your answer here..."
+                                  class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50/50 text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-800 mb-1.5">2. Do you think Yuki’s idea to show the entire haircut process is cool, or would it be a pain for the hair stylist?</label>
+                        <textarea id="open-q2" rows="3" oninput="updateTeacherReport()" placeholder="Write your answer here..."
+                                  class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50/50 text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-800 mb-1.5">3. Michelle says she doesn’t have the patience to make content. Do you have the patience for it? Why / why not?</label>
+                        <textarea id="open-q3" rows="3" oninput="updateTeacherReport()" placeholder="Write your answer here..."
+                                  class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50/50 text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Блок: Отчёт для преподавателя -->
+            <div class="bg-[#eef2ff] border-2 border-indigo-200 rounded-2xl p-5 sm:p-6 shadow-xs">
+                <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                    <span>📋</span>
+                    <span>Отчёт для преподавателя</span>
+                </h3>
+                <p class="text-sm text-slate-600 mt-1 mb-4">
+                    Сюда автоматически попадают ВСЕ ваши ответы из вкладок <strong>2, 3 и 4</strong>. Введите имя, скопируйте отчёт и отправьте учителю.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-3 mb-4">
+                    <input id="student-name" type="text" oninput="updateTeacherReport()" placeholder="Ваше имя (например: Артём)"
+                           class="px-4 py-2.5 rounded-xl border border-indigo-200 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:border-indigo-500 flex-1">
+                    <button onclick="copyTeacherReport()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-xs transition shrink-0">
+                        Сформировать и скопировать отчёт
+                    </button>
+                </div>
+
+                <div id="copy-alert" class="hidden mb-3 p-3 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-950 text-sm font-bold">
+                    ✅ Отчёт скопирован в буфер обмена! Вставьте его (Ctrl+V) в чат с преподавателем.
+                </div>
+
+                <textarea id="teacher-report" readonly rows="18"
+                          class="w-full p-4 rounded-xl bg-white border border-indigo-200 text-xs sm:text-sm font-mono text-slate-800 focus:outline-none"></textarea>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. ТОЧНЫЙ ТЕКСТ ДИАЛОГА (MICHELLE & YUKI — 16 РЕПЛИК)
+        // =========================================================================
+        const dialogueLines = [
+            { id: 1, speaker: "Michelle", text: "Hey, Yuki! How’s the blogging going?" },
+            { id: 2, speaker: "Yuki", text: "I took a break from it, but I’ve got my account restored after almost a month." },
+            { id: 3, speaker: "Michelle", text: "So you’re back to blogging?" },
+            { id: 4, speaker: "Yuki", text: "Yeah. I’m having so much fun. I’ve also joined a bunch of video-sharing sites so that more people can see my content." },
+            { id: 5, speaker: "Michelle", text: "That’s a good idea. You need to put your content on many different websites. If not, then less people will see you. Are your blogs still about nightlife in the city?" },
+            { id: 6, speaker: "Yuki", text: "Nope. I’ve changed my topic to health and beauty. That’s now the hot topic in the online community. So many people are uploading and posting videos of their health and beauty tips." },
+            { id: 7, speaker: "Michelle", text: "That’s a cool idea, but won’t there be a ton of competition if everyone is posting about that?" },
+            { id: 8, speaker: "Yuki", text: "There will be, but I’m going to make myself stand out. Today, for example, I’m going to have my hair cut and post a video about that. I’m going to show the entire process." },
+            { id: 9, speaker: "Michelle", text: "So, who is going to shoot the video? Are you just going to walk into the hair salon with a selfie stick? That will make the hair stylist’s life quite a pain." },
+            { id: 10, speaker: "Yuki", text: "No! That won’t look professional at all. I got my friend to help me with the shooting for my blog. Also, I have my photos edited, so I always look amazing. If the videos and photos don’t look professional, then viewers won’t even click your videos." },
+            { id: 11, speaker: "Michelle", text: "Sounds like a lot of work, to be honest." },
+            { id: 12, speaker: "Yuki", text: "I really love it, so I find it all to be very fun. Especially since I took a month off from blogging, I feel fresh and ready to start again." },
+            { id: 13, speaker: "Michelle", text: "You got a point there. You need to have passion for what you are doing. I tried blogging once but didn’t enjoy it too much. It’s cool to see what other people post, but I don’t have the patience to make it." },
+            { id: 14, speaker: "Yuki", text: "Wow! You’ve just given me an idea! Maybe you can make a blog about the impatient blogger who isn’t into blogging!" },
+            { id: 15, speaker: "Michelle", text: "Seriously? That would bore me and everyone that checks out my blog." },
+            { id: 16, speaker: "Yuki", text: "Still, it would be unique!" }
+        ];
+
+        // =========================================================================
+        // 2. СЛОВАРЬ (КРИТИЧЕСКИЕ ВЫРАЖЕНИЯ + ОСНОВНЫЕ СЛОВА) ДЛЯ ТУЛТИПОВ
+        // =========================================================================
+        const criticalPhrases = [
+            "took a break", "take a break", "got my account restored", "a bunch of",
+            "content", "nightlife", "hot topic", "online community", "uploading",
+            "a ton of", "competition", "stand out", "entire", "shoot the video",
+            "quite a pain", "viewers", "took a month off", "got a point", "passion",
+            "patience", "impatient", "isn’t into", "checks out", "unique",
+            "have my hair cut", "have my photos edited", "got my friend to help"
+        ];
+
+        const dictionary = {
+            // Критические выражения и слова
+            "took a break": { ipa: "/tʊk ə breɪk/", ru: "сделал(а) перерыв", note: "Фраза: take a break (from something)" },
+            "got my account restored": { ipa: "/ɡɒt maɪ əˈkaʊnt rɪˈstɔːd/", ru: "добился(лась) восстановления аккаунта", note: "Causative: get + object + V3" },
+            "a bunch of": { ipa: "/ə bʌntʃ əv/", ru: "куча, множество, целый ряд", note: "Разговорный синоним «a lot of»" },
+            "content": { ipa: "/ˈkɒntent/", ru: "контент (видео, посты, фото)", note: "Неисчисляемое существительное" },
+            "nightlife": { ipa: "/ˈnaɪtlaɪf/", ru: "ночная жизнь", note: "Клубы, концерты, вечерние места" },
+            "hot topic": { ipa: "/hɒt ˈtɒpɪk/", ru: "горячая (актуальная) тема", note: "То, что сейчас все обсуждают" },
+            "online community": { ipa: "/ˌɒnlaɪn kəˈmjuːnəti/", ru: "онлайн-сообщество", note: "Люди в интернете со схожими интересами" },
+            "uploading": { ipa: "/ʌpˈləʊdɪŋ/", ru: "загрузка (файлов/видео в сеть)", note: "От глагола upload" },
+            "a ton of": { ipa: "/ə tʌn əv/", ru: "тонна, огромное количество", note: "Разговорный синоним «a lot of»" },
+            "competition": { ipa: "/ˌkɒmpəˈtɪʃn/", ru: "конкуренция", note: "Соперничество между блогерами" },
+            "stand out": { ipa: "/stænd aʊt/", ru: "выделяться (из толпы)", note: "Фразовый глагол" },
+            "entire": { ipa: "/ɪnˈtaɪə/", ru: "весь, целый, полный", note: "Синоним «whole»" },
+            "shoot the video": { ipa: "/ʃuːt ðə ˈvɪdiəʊ/", ru: "снять видео", note: "Также: film the video" },
+            "quite a pain": { ipa: "/kwaɪt ə peɪn/", ru: "большая морока / заноза", note: "Разговорное: доставит много неудобств" },
+            "viewers": { ipa: "/ˈvjuːəz/", ru: "зрители", note: "Те, кто смотрит видео" },
+            "took a month off": { ipa: "/tʊk ə mʌnθ ɒf/", ru: "взял(а) месяц отдыха", note: "Фраза: take [time] off" },
+            "got a point": { ipa: "/ɡɒt ə pɔɪnt/", ru: "в твоих словах есть смысл / ты прав(а)", note: "Разговорная конструкция: have a point" },
+            "passion": { ipa: "/ˈpæʃn/", ru: "страсть, сильное увлечение", note: "То, что ты по-настоящему любишь делать" },
+            "patience": { ipa: "/ˈpeɪʃns/", ru: "терпение", note: "Существительное (не путать с patient)" },
+            "impatient": { ipa: "/ɪmˈpeɪʃnt/", ru: "нетерпеливый", note: "Прилагательное с приставкой im-" },
+            "isn’t into": { ipa: "/ˈɪznt ˈɪntuː/", ru: "не увлекается, не фанат", note: "Фраза: be into something" },
+            "checks out": { ipa: "/tʃeks aʊt/", ru: "заходит посмотреть, оценивает", note: "Фразовый глагол: check out" },
+            "unique": { ipa: "/juːˈniːk/", ru: "уникальный, неповторимый", note: "Обратите внимание на звук /juː/" },
+            "have my hair cut": { ipa: "/hæv maɪ heə kʌt/", ru: "постричься (у мастера)", note: "Causative: have + object + V3" },
+            "have my photos edited": { ipa: "/hæv maɪ ˈfəʊtəʊz ˈedɪtɪd/", ru: "отредактировать фото (через кого-то)", note: "Causative: have + object + V3" },
+            "got my friend to help": { ipa: "/ɡɒt maɪ frend tə help/", ru: "договорился(лась) с другом помочь", note: "Causative: get + person + to V1" },
+
+            // Остальные слова диалога
+            "blogging": { ipa: "/ˈblɒɡɪŋ/", ru: "ведение блога" },
+            "account": { ipa: "/əˈkaʊnt/", ru: "аккаунт, учётная запись" },
+            "restored": { ipa: "/rɪˈstɔːd/", ru: "восстановлен" },
+            "almost": { ipa: "/ˈɔːlməʊst/", ru: "почти" },
+            "month": { ipa: "/mʌnθ/", ru: "месяц" },
+            "joined": { ipa: "/dʒɔɪnd/", ru: "присоединился(лась) к" },
+            "video-sharing": { ipa: "/ˈvɪdiəʊ ˌʃeərɪŋ/", ru: "для обмена видео (видеохостинг)" },
+            "sites": { ipa: "/saɪts/", ru: "сайты" },
+            "different": { ipa: "/ˈdɪfrənt/", ru: "разные" },
+            "websites": { ipa: "/ˈwebsaɪts/", ru: "веб-сайты" },
+            "changed": { ipa: "/tʃeɪndʒd/", ru: "изменил(а)" },
+            "topic": { ipa: "/ˈtɒpɪk/", ru: "тема" },
+            "health": { ipa: "/helθ/", ru: "здоровье" },
+            "beauty": { ipa: "/ˈbjuːti/", ru: "красота" },
+            "posting": { ipa: "/ˈpəʊstɪŋ/", ru: "публикация" },
+            "tips": { ipa: "/tɪps/", ru: "советы, лайфхаки" },
+            "process": { ipa: "/ˈprəʊses/", ru: "процесс" },
+            "salon": { ipa: "/ˈsælɒn/", ru: "салон" },
+            "selfie": { ipa: "/ˈselfi/", ru: "селфи" },
+            "stick": { ipa: "/stɪk/", ru: "палка (монопод)" },
+            "stylist": { ipa: "/ˈstaɪlɪst/", ru: "стилист, парикмахер" },
+            "professional": { ipa: "/prəˈfeʃənl/", ru: "профессионально" },
+            "shooting": { ipa: "/ˈʃuːtɪŋ/", ru: "съёмка" },
+            "amazing": { ipa: "/əˈmeɪzɪŋ/", ru: "потрясающе" },
+            "click": { ipa: "/klɪk/", ru: "кликнуть, нажать" },
+            "honest": { ipa: "/ˈɒnɪst/", ru: "честный (to be honest — честно говоря)" },
+            "especially": { ipa: "/ɪˈspeʃəli/", ru: "особенно" },
+            "fresh": { ipa: "/freʃ/", ru: "свежий, полный сил" },
+            "ready": { ipa: "/ˈredi/", ru: "готовый" },
+            "enjoy": { ipa: "/ɪnˈdʒɔɪ/", ru: "получать удовольствие" },
+            "idea": { ipa: "/aɪˈdɪə/", ru: "идея" },
+            "maybe": { ipa: "/ˈmeɪbi/", ru: "может быть" },
+            "blogger": { ipa: "/ˈblɒɡə/", ru: "блогер" },
+            "seriously": { ipa: "/ˈsɪəriəsli/", ru: "серьёзно?" },
+            "bore": { ipa: "/bɔː/", ru: "наскучить" },
+            "still": { ipa: "/stɪl/", ru: "всё равно, тем не менее" }
+        };
+
+        // =========================================================================
+        // 3. 20 FLASHCARDS ДЛЯ ВКЛАДКИ 2
+        // =========================================================================
+        const vocabCards20 = [
+            { en: "take a break", ipa: "/teɪk ə breɪk/", ru: "сделать перерыв", ex: "I took a break from it.", note: "take a break from [doing sth]" },
+            { en: "get ... restored", ipa: "/ɡet rɪˈstɔːd/", ru: "восстановить (аккаунт)", ex: "I’ve got my account restored.", note: "Causative: get + object + V3" },
+            { en: "a bunch of", ipa: "/ə bʌntʃ əv/", ru: "куча, множество", ex: "a bunch of video-sharing sites", note: "Разговорный синоним a lot of" },
+            { en: "content", ipa: "/ˈkɒntent/", ru: "контент", ex: "more people can see my content", note: "Видео, посты, статьи" },
+            { en: "nightlife", ipa: "/ˈnaɪtlaɪf/", ru: "ночная жизнь", ex: "blogs still about nightlife in the city", note: "Вечерние события, клубы" },
+            { en: "hot topic", ipa: "/hɒt ˈtɒpɪk/", ru: "горячая (актуальная) тема", ex: "That’s now the hot topic.", note: "Самая популярная тема сейчас" },
+            { en: "online community", ipa: "/ˌɒnlaɪn kəˈmjuːnəti/", ru: "онлайн-сообщество", ex: "in the online community", note: "Группа людей в интернете" },
+            { en: "upload", ipa: "/ʌpˈləʊd/", ru: "загружать в сеть", ex: "uploading and posting videos", note: "Антоним: download" },
+            { en: "a ton of", ipa: "/ə tʌn əv/", ru: "огромное количество", ex: "a ton of competition", note: "Разговорный усилитель" },
+            { en: "competition", ipa: "/ˌkɒmpəˈtɪʃn/", ru: "конкуренция", ex: "won’t there be a ton of competition?", note: "Борьба за зрителей" },
+            { en: "stand out", ipa: "/stænd aʊt/", ru: "выделяться", ex: "I’m going to make myself stand out.", note: "Быть заметным среди других" },
+            { en: "entire", ipa: "/ɪnˈtaɪə/", ru: "весь, целый", ex: "show the entire process", note: "От начала и до конца" },
+            { en: "shoot the video", ipa: "/ʃuːt ðə ˈvɪdiəʊ/", ru: "снять видео", ex: "who is going to shoot the video?", note: "Синоним: film" },
+            { en: "quite a pain", ipa: "/kwaɪt ə peɪn/", ru: "большая морока / неудобство", ex: "make the stylist’s life quite a pain", note: "Очень раздражающая ситуация" },
+            { en: "viewers", ipa: "/ˈvjuːəz/", ru: "зрители", ex: "viewers won’t even click your videos", note: "Аудитория канала" },
+            { en: "have a point", ipa: "/hæv ə pɔɪnt/", ru: "быть правым (есть смысл)", ex: "You got a point there.", note: "Хороший аргумент" },
+            { en: "passion", ipa: "/ˈpæʃn/", ru: "страсть, увлечённость", ex: "have passion for what you are doing", note: "Сильный интерес к делу" },
+            { en: "patience / impatient", ipa: "/ˈpeɪʃns/ • /ɪmˈpeɪʃnt/", ru: "терпение / нетерпеливый", ex: "I don’t have the patience...", note: "Существительное и прилагательное" },
+            { en: "check out", ipa: "/tʃek aʊt/", ru: "посмотреть, заценить", ex: "everyone that checks out my blog", note: "Фразовый глагол" },
+            { en: "unique", ipa: "/juːˈniːk/", ru: "уникальный", ex: "Still, it would be unique!", note: "Единственный в своём роде" }
+        ];
+
+        // =========================================================================
+        // 4. ДАННЫЕ ДЛЯ УПРАЖНЕНИЙ (ВКЛАДКИ 3 И 4)
+        // =========================================================================
+        const fillBankWords = [
+            "stand out", "competition", "entire", "passion", "patience",
+            "upload", "viewers", "unique", "a bunch of", "check out"
+        ];
+        const ex1Sentences = [
+            { id: 1, before: "I joined ", after: " new channels to find inspiration." },
+            { id: 2, before: "It takes time to edit and ", after: " a high-quality video." },
+            { id: 3, before: "In gaming YouTube, there is a ton of ", after: " right now." },
+            { id: 4, before: "You need creative ideas to ", after: " from other bloggers." },
+            { id: 5, before: "The video shows the ", after: " process of building a PC." },
+            { id: 6, before: "If the thumbnail is boring, ", after: " won’t click on it." },
+            { id: 7, before: "You can’t do blogging well without real ", after: " for your topic." },
+            { id: 8, before: "I don’t have the ", after: " to edit three-hour streams." },
+            { id: 9, before: "Hey, ", after: " my new post when you have a minute!" },
+            { id: 10, before: "Her style is totally ", after: " — nobody else makes videos like that." }
+        ];
+
+        const ex2Questions = [
+            { id: 1, word: "stand out", opts: ["to leave the room quickly", "to be noticeably better or different from others", "to stop using social media"] },
+            { id: 2, word: "a ton of", opts: ["a very small amount of", "something very heavy", "a huge amount of"] },
+            { id: 3, word: "quite a pain", opts: ["very annoying or inconvenient", "a medical problem", "really easy to do"] },
+            { id: 4, word: "check out", opts: ["to look at or visit something", "to delete an account", "to pay money at a shop"] },
+            { id: 5, word: "got my account restored", opts: ["made a brand new account", "got my old account working again", "lost my password forever"] },
+            { id: 6, word: "impatient", opts: ["calm and relaxed", "unable to wait easily", "really creative"] },
+            { id: 7, word: "unique", opts: ["boring and ordinary", "one of a kind", "expensive"] },
+            { id: 8, word: "passion", opts: ["strong love and enthusiasm for something", "feeling tired of work", "a quick break"] }
+        ];
+
+        const ex3Sentences = [
+            { id: 1, words: ["I", "took", "a", "break", "from", "blogging."] },
+            { id: 2, words: ["I’m", "going", "to", "make", "myself", "stand", "out."] },
+            { id: 3, words: ["You", "need", "to", "have", "passion", "for", "your", "topic."] },
+            { id: 4, words: ["I", "don’t", "have", "the", "patience", "to", "make", "videos."] },
+            { id: 5, words: ["Who", "is", "going", "to", "shoot", "the", "video?"] }
+        ];
+
+        const ex4Causative = [
+            {
+                id: 1,
+                prompt: "«I’m going to have my hair cut.» Что это означает?",
+                opts: ["Я сам(а) постригу себе волосы.", "Мне постригут волосы (в салоне / мастер)."]
+            },
+            {
+                id: 2,
+                prompt: "«I have my photos edited.» Кто редактирует фотографии?",
+                opts: ["Другой человек (редактор/фрилансер).", "Yuki сама всегда редактирует их."]
+            },
+            {
+                id: 3,
+                prompt: "«I’ve got my account restored.» Выберите формулу этой конструкции:",
+                opts: ["get + object + V3 (Past Participle)", "get + person + to + V1"]
+            },
+            {
+                id: 4,
+                prompt: "«I got my friend to help me.» Кто сделал действие «help»?",
+                opts: ["Yuki помогла другу.", "Друг помог Yuki (она договорилась с ним)."]
+            }
+        ];
+
+        const tfnsStatements = [
+            { id: 1, text: "Yuki’s blogging account was blocked or inactive for almost a month." },
+            { id: 2, text: "Yuki posts her videos on only one website." },
+            { id: 3, text: "Yuki’s blog used to be about nightlife in the city." },
+            { id: 4, text: "Yuki plans to use a selfie stick inside the hair salon." },
+            { id: 5, text: "Yuki pays her friend $50 to shoot the video." },
+            { id: 6, text: "Michelle enjoys watching other people’s posts." },
+            { id: 7, text: "Michelle wants to start a blog about being an impatient blogger." }
+        ];
+
+        // =========================================================================
+        // 5. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+        // =========================================================================
+        const pairColors = [
+            "bg-sky-100 border-sky-400 text-sky-900",
+            "bg-pink-100 border-pink-400 text-pink-900",
+            "bg-emerald-100 border-emerald-400 text-emerald-900",
+            "bg-amber-100 border-amber-400 text-amber-900",
+            "bg-violet-100 border-violet-400 text-violet-900",
+            "bg-rose-100 border-rose-400 text-rose-900",
+            "bg-teal-100 border-teal-400 text-teal-900",
+            "bg-indigo-100 border-indigo-400 text-indigo-900"
+        ];
+
+        let state = {
+            globalRate: 1.0,
+            isPaused: false,
+            transcriptOpen: false,
+            matchSelectedLeft: null,
+            matchPairs: {}, // { enWord: { ru, pairNum, colorClass } }
+            ex1: {},
+            ex2: {},
+            ex3: {},
+            ex4: {},
+            tfns: {}
+        };
+
+        let cachedVoices = [];
+        let tooltipHideTimer = null;
+
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const v = window.speechSynthesis.getVoices();
+            if (v && v.length > 0) cachedVoices = v;
+        }
+        if ('speechSynthesis' in window) {
+            loadVoices();
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function getVoiceSettings(speaker) {
+            if (cachedVoices.length === 0) loadVoices();
+            const en = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+            if (en.length === 0) return { voice: null, pitch: speaker === 'Michelle' ? 1.06 : 0.94 };
+            const gb = en.find(v => v.lang.includes('GB') || v.name.includes('UK'));
+            const us = en.find(v => v.lang.includes('US') || v.name.includes('US'));
+            if (speaker === 'Michelle') {
+                return { voice: us || en[0], pitch: 1.06 };
+            } else {
+                const second = (gb && gb !== us) ? gb : (en[1] || en[0]);
+                return { voice: second, pitch: 0.94 };
+            }
+        }
+
+        function speakText(text, speaker = 'Michelle', rate = state.globalRate, onEnd = null) {
+            if (!('speechSynthesis' in window)) {
+                if (onEnd) onEnd();
+                return;
+            }
+            window.speechSynthesis.cancel();
+            state.isPaused = false;
+            const utter = new SpeechSynthesisUtterance(text);
+            const { voice, pitch } = getVoiceSettings(speaker);
+            if (voice) utter.voice = voice;
+            utter.lang = voice ? voice.lang : 'en-US';
+            utter.rate = rate;
+            utter.pitch = pitch;
+            if (onEnd) {
+                utter.onend = onEnd;
+                utter.onerror = onEnd;
+            }
+            window.speechSynthesis.speak(utter);
+        }
+
+        function setGlobalRate(rate) {
+            state.globalRate = rate;
+            document.getElementById('rate-075').className = rate < 1
+                ? "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 transition"
+                : "px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition";
+            document.getElementById('rate-100').className = rate >= 1
+                ? "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 transition"
+                : "px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition";
+        }
+
+        function playFullDialogue() {
+            const bar = document.getElementById('audio-status-bar');
+            bar.classList.remove('hidden');
+            state.isPaused = false;
+
+            function playAt(i) {
+                if (i >= dialogueLines.length) {
+                    stopAllSpeech();
+                    return;
+                }
+                const line = dialogueLines[i];
+                bar.textContent = `🔊 Реплика ${line.id} из 16 — ${line.speaker} (скорость ${state.globalRate}x)...`;
+                document.querySelectorAll('.dialogue-line-row').forEach(el => el.classList.remove('active-line-card'));
+                const row = document.getElementById(`line-row-${line.id}`);
+                if (row) row.classList.add('active-line-card');
+
+                speakText(line.text, line.speaker, state.globalRate, () => playAt(i + 1));
+            }
+            playAt(0);
+        }
+
+        function togglePauseDialogue() {
+            if (!('speechSynthesis' in window)) return;
+            const bar = document.getElementById('audio-status-bar');
+            if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+                window.speechSynthesis.pause();
+                state.isPaused = true;
+                bar.classList.remove('hidden');
+                bar.textContent = "⏸ Пауза. Нажмите «Пауза / Продолжить» снова, чтобы продолжить.";
+            } else if (window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+                state.isPaused = false;
+                bar.textContent = "▶ Продолжение воспроизведения...";
+            }
+        }
+
+        function stopAllSpeech() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            state.isPaused = false;
+            document.querySelectorAll('.dialogue-line-row').forEach(el => el.classList.remove('active-line-card'));
+            document.getElementById('audio-status-bar').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 6. ИНИЦИАЛИЗАЦИЯ И НАВИГАЦИЯ
+        // =========================================================================
+        function shuffle(arr) {
+            const c = [...arr];
+            for (let i = c.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [c[i], c[j]] = [c[j], c[i]];
+            }
+            return c;
+        }
+
+        const shuffledLeftEn = shuffle(vocabCards20.slice(0, 12).map(v => v.en));
+        const shuffledRightRu = shuffle(vocabCards20.slice(0, 12).map(v => v.ru));
+
+        window.onload = function() {
+            renderTranscript();
+            renderVocabCards();
+            renderMatching();
+            renderEx1();
+            renderEx2();
+            initEx3();
+            renderEx4();
+            renderTFNS();
+            updateTeacherReport();
+        };
+
+        function switchTab(tabId) {
+            stopAllSpeech();
+            hideTooltipNow();
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = "nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-xs";
+                } else {
+                    btn.className = "nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-white/90 hover:bg-white text-slate-700 border border-indigo-100";
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // 7. ВКЛАДКА 1: ТРАНСКРИПТ И УМНЫЙ TOOLTIP
+        // =========================================================================
+        function openTranscript() {
+            state.transcriptOpen = true;
+            document.getElementById('transcript-curtain').classList.add('hidden');
+            document.getElementById('transcript-content').classList.remove('hidden');
+            document.getElementById('toggle-transcript-btn').textContent = 'Скрыть транскрипт';
+        }
+
+        function toggleTranscript() {
+            if (state.transcriptOpen) {
+                state.transcriptOpen = false;
+                document.getElementById('transcript-curtain').classList.remove('hidden');
+                document.getElementById('transcript-content').classList.add('hidden');
+                document.getElementById('toggle-transcript-btn').textContent = 'Открыть транскрипт';
+                hideTooltipNow();
+            } else {
+                openTranscript();
+            }
+        }
+
+        function enrichWords(rawText) {
+            const keys = Object.keys(dictionary).sort((a, b) => b.length - a.length);
+            const escaped = keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+            const regex = new RegExp(`\\b(${escaped.join('|')})\\b`, 'gi');
+
+            return rawText.replace(regex, (match) => {
+                const lower = match.toLowerCase();
+                if (!dictionary[lower]) return match;
+                const isCrit = criticalPhrases.includes(lower);
+                const safeKey = lower.replace(/'/g, "\\'");
+                return `<span class="word-token ${isCrit ? 'critical-word' : ''}"
+                              onmouseenter="showTooltip(event, '${safeKey}')"
+                              onmouseleave="scheduleHideTooltip()"
+                              onclick="handleWordClick(event, '${safeKey}')">${match}</span>`;
+            });
+        }
+
+        function renderTranscript() {
+            document.getElementById('transcript-content').innerHTML = dialogueLines.map(line => {
+                const isM = line.speaker === 'Michelle';
+                return `
+                    <div id="line-row-${line.id}" class="dialogue-line-row flex items-start justify-between gap-3 p-3.5 rounded-2xl border ${isM ? 'bg-pink-50/40 border-pink-100' : 'bg-violet-50/40 border-violet-100'} transition-all">
+                        <div class="flex-1 text-sm sm:text-base leading-relaxed">
+                            <span class="text-xs font-extrabold px-2 py-0.5 rounded-md mr-2 ${isM ? 'bg-pink-100 text-pink-900' : 'bg-violet-100 text-violet-900'}">
+                                ${line.id}. ${line.speaker}
+                            </span>
+                            <span class="text-slate-800">${enrichWords(line.text)}</span>
+                        </div>
+                        <button onclick="speakText('${line.text.replace(/'/g, "\\'")}', '${line.speaker}', state.globalRate)"
+                                title="Прослушать реплику"
+                                class="w-8 h-8 rounded-xl bg-white hover:bg-sky-100 border border-slate-200 text-xs flex items-center justify-center shrink-0 transition">
+                            🔊
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showTooltip(event, key) {
+            cancelHideTooltip();
+            const entry = dictionary[key];
+            if (!entry) return;
+            const tt = document.getElementById('word-tooltip');
+            document.getElementById('tt-word').textContent = key;
+            document.getElementById('tt-ipa').textContent = entry.ipa;
+            document.getElementById('tt-ru').textContent = entry.ru;
+            document.getElementById('tt-note').textContent = entry.note || '';
+            document.getElementById('tt-speak-btn').onclick = e => {
+                e.stopPropagation();
+                speakText(key, 'Michelle', 0.9);
+            };
+            tt.classList.remove('hidden');
+
+            const rect = event.target.getBoundingClientRect();
+            const ttRect = tt.getBoundingClientRect();
+            let top = rect.top - ttRect.height - 8;
+            let left = rect.left + (rect.width / 2) - (ttRect.width / 2);
+            if (top < 10) top = rect.bottom + 8;
+            if (left < 10) left = 10;
+            if (left + ttRect.width > window.innerWidth - 10) left = window.innerWidth - ttRect.width - 10;
+            tt.style.top = `${top}px`;
+            tt.style.left = `${left}px`;
+        }
+
+        function handleWordClick(event, key) {
+            event.stopPropagation();
+            showTooltip(event, key);
+            speakText(key, 'Michelle', 0.9);
+        }
+
+        function scheduleHideTooltip() {
+            cancelHideTooltip();
+            tooltipHideTimer = setTimeout(() => document.getElementById('word-tooltip').classList.add('hidden'), 220);
+        }
+        function cancelHideTooltip() {
+            if (tooltipHideTimer) { clearTimeout(tooltipHideTimer); tooltipHideTimer = null; }
+        }
+        function hideTooltipNow() {
+            cancelHideTooltip();
+            document.getElementById('word-tooltip').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 8. ВКЛАДКА 2: FLASHCARDS & MATCHING
+        // =========================================================================
+        function switchVocabView(view) {
+            const c = document.getElementById('vocab-cards-section');
+            const m = document.getElementById('vocab-match-section');
+            const bc = document.getElementById('vbtn-cards');
+            const bm = document.getElementById('vbtn-match');
+            if (view === 'cards') {
+                c.classList.remove('hidden'); m.classList.add('hidden');
+                bc.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white transition";
+                bm.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition";
+            } else {
+                c.classList.add('hidden'); m.classList.remove('hidden');
+                bm.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white transition";
+                bc.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition";
+            }
+        }
+
+        function renderVocabCards() {
+            document.getElementById('vocab-cards-grid').innerHTML = vocabCards20.map((item, i) => `
+                <div class="perspective-1000 h-52 cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                    <div class="card-inner relative w-full h-full transform-style-3d rounded-2xl shadow-xs">
+                        <div class="absolute inset-0 backface-hidden bg-white border-2 border-indigo-100 hover:border-indigo-300 rounded-2xl p-4 flex flex-col justify-between transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-400">#${i + 1}</span>
+                                <button type="button" onclick="event.stopPropagation(); speakText('${item.en.replace(/'/g, "\\'")}', 'Michelle', 0.9)"
+                                        class="w-8 h-8 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 flex items-center justify-center transition">🔊</button>
+                            </div>
+                            <div class="text-center my-auto">
+                                <div class="text-base sm:text-lg font-extrabold text-slate-800">${item.en}</div>
+                                <div class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md inline-block mt-1">${item.ipa}</div>
+                            </div>
+                            <div class="text-center text-[11px] font-semibold text-slate-400">Нажмите для переворота ↻</div>
+                        </div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-[#fffbeb] border-2 border-amber-200 rounded-2xl p-4 flex flex-col justify-between">
+                            <div class="text-xs font-extrabold text-indigo-700">${item.en}</div>
+                            <div class="text-center my-auto">
+                                <div class="text-base font-extrabold text-slate-900 mb-1">${item.ru}</div>
+                                <div class="text-xs italic text-slate-600">«${item.ex}»</div>
+                                <div class="text-[11px] text-amber-800 font-semibold mt-1">${item.note}</div>
+                            </div>
+                            <div class="text-center text-[10px] font-bold text-amber-700">Вернуть ↺</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function flipAllVocab(show) {
+            document.querySelectorAll('#vocab-cards-grid .card-inner').forEach(el => {
+                if (show) el.classList.add('rotate-y-180');
+                else el.classList.remove('rotate-y-180');
+            });
+        }
+
+        function renderMatching() {
+            const left = document.getElementById('match-left-col');
+            const right = document.getElementById('match-right-col');
+
+            left.innerHTML = shuffledLeftEn.map(en => {
+                const pair = state.matchPairs[en];
+                const isSelected = state.matchSelectedLeft === en;
+                let cls = "w-full text-left px-4 py-3 rounded-xl border-2 text-sm font-bold transition flex items-center justify-between ";
+                if (pair) cls += pair.colorClass;
+                else if (isSelected) cls += "bg-indigo-100 border-indigo-500 text-indigo-900 ring-2 ring-indigo-200";
+                else cls += "bg-white hover:bg-slate-50 border-slate-200 text-slate-800";
+                return `<button onclick="clickMatchLeft('${en.replace(/'/g, "\\'")}')" class="${cls}">
+                    <span>${en}</span>
+                    ${pair ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-white/80">#${pair.pairNum}</span>` : ''}
+                </button>`;
+            }).join('');
+
+            right.innerHTML = shuffledRightRu.map(ru => {
+                const entry = Object.entries(state.matchPairs).find(([k, v]) => v.ru === ru);
+                const pair = entry ? entry[1] : null;
+                let cls = "w-full text-left px-4 py-3 rounded-xl border-2 text-sm font-semibold transition flex items-center justify-between ";
+                if (pair) cls += pair.colorClass;
+                else cls += "bg-white hover:bg-slate-50 border-slate-200 text-slate-700";
+                return `<button onclick="clickMatchRight('${ru.replace(/'/g, "\\'")}')" class="${cls}">
+                    <span>${ru}</span>
+                    ${pair ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-white/80">#${pair.pairNum}</span>` : ''}
+                </button>`;
+            }).join('');
+        }
+
+        function clickMatchLeft(en) {
+            state.matchSelectedLeft = (state.matchSelectedLeft === en) ? null : en;
+            renderMatching();
+        }
+
+        function clickMatchRight(ru) {
+            if (!state.matchSelectedLeft) return;
+            const en = state.matchSelectedLeft;
+            // Если это значение уже использовано в другой паре — освободим
+            Object.keys(state.matchPairs).forEach(k => {
+                if (state.matchPairs[k].ru === ru) delete state.matchPairs[k];
+            });
+            const existingCount = Object.keys(state.matchPairs).length;
+            const pairNum = state.matchPairs[en] ? state.matchPairs[en].pairNum : existingCount + 1;
+            const colorClass = pairColors[(pairNum - 1) % pairColors.length];
+            state.matchPairs[en] = { ru, pairNum, colorClass };
+            state.matchSelectedLeft = null;
+            renderMatching();
+            updateTeacherReport();
+        }
+
+        function resetMatching() {
+            state.matchSelectedLeft = null;
+            state.matchPairs = {};
+            renderMatching();
+            updateTeacherReport();
+        }
+
+        // =========================================================================
+        // 9. ВКЛАДКА 3: УПРАЖНЕНИЯ 1, 2, 3, 4
+        // =========================================================================
+        const shuffledFillBank = shuffle(fillBankWords);
+
+        function renderEx1() {
+            document.getElementById('ex1-list').innerHTML = ex1Sentences.map(q => {
+                const val = state.ex1[q.id] || '';
+                return `<div class="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800">
+                    <span class="font-extrabold text-sky-700">${q.id}.</span>
+                    <span>${q.before}</span>
+                    <select onchange="state.ex1[${q.id}]=this.value; updateTeacherReport();"
+                            class="px-3 py-1 rounded-lg border-2 border-sky-200 bg-white text-sm font-bold text-sky-900 focus:outline-none focus:border-indigo-500">
+                        <option value="">[ ... ]</option>
+                        ${shuffledFillBank.map(w => `<option value="${w}" ${val === w ? 'selected' : ''}>${w}</option>`).join('')}
+                    </select>
+                    <span>${q.after}</span>
+                </div>`;
+            }).join('');
+        }
+
+        function renderEx2() {
+            document.getElementById('ex2-list').innerHTML = ex2Questions.map(q => {
+                const val = state.ex2[q.id] || '';
+                return `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="text-sm font-extrabold text-slate-800 mb-2">${q.id}. What does «<span class="text-violet-700">${q.word}</span>» mean?</div>
+                    <div class="space-y-1.5">
+                        ${q.opts.map(opt => `
+                            <button onclick="state.ex2[${q.id}]='${opt.replace(/'/g, "\\'")}'; renderEx2(); updateTeacherReport();"
+                                    class="w-full text-left px-3 py-2 rounded-lg border text-xs sm:text-sm font-medium transition ${val === opt ? 'bg-violet-600 border-violet-600 text-white' : 'bg-white hover:bg-violet-50 border-slate-200 text-slate-700'}">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function initEx3() {
+            ex3Sentences.forEach(q => {
+                state.ex3[q.id] = {
+                    pool: shuffle(q.words).map((w, i) => ({ uid: `${q.id}_${i}`, text: w })),
+                    built: []
+                };
+            });
+            renderEx3();
+        }
+
+        function renderEx3() {
+            document.getElementById('ex3-list').innerHTML = ex3Sentences.map(q => {
+                const st = state.ex3[q.id];
+                const used = st.built.map(b => b.uid);
+                return `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-extrabold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-lg">Фраза #${q.id}</span>
+                        <button onclick="state.ex3[${q.id}].built=[]; renderEx3(); updateTeacherReport();" class="text-xs font-bold text-slate-500 hover:text-slate-800">↺ Сбросить</button>
+                    </div>
+                    <div class="min-h-[44px] p-2 rounded-xl bg-white border-2 border-dashed border-amber-300 flex flex-wrap gap-2 items-center mb-3">
+                        ${st.built.length === 0 ? '<span class="text-xs text-slate-400">Кликайте на слова ниже...</span>' : ''}
+                        ${st.built.map(w => `<button onclick="removeEx3Word(${q.id}, '${w.uid}')" class="px-3 py-1 rounded-lg bg-slate-800 text-white text-sm font-bold">${w.text}</button>`).join('')}
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        ${st.pool.map(w => {
+                            const isUsed = used.includes(w.uid);
+                            return `<button onclick="addEx3Word(${q.id}, '${w.uid}')" ${isUsed ? 'disabled' : ''}
+                                class="px-3 py-1 rounded-lg border text-sm font-semibold transition ${isUsed ? 'bg-slate-100 border-slate-200 text-slate-300' : 'bg-white hover:bg-amber-50 border-slate-300 text-slate-800'}">${w.text}</button>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function addEx3Word(id, uid) {
+            const w = state.ex3[id].pool.find(x => x.uid === uid);
+            if (w) { state.ex3[id].built.push(w); renderEx3(); updateTeacherReport(); }
+        }
+        function removeEx3Word(id, uid) {
+            state.ex3[id].built = state.ex3[id].built.filter(x => x.uid !== uid);
+            renderEx3(); updateTeacherReport();
+        }
+
+        function renderEx4() {
+            document.getElementById('ex4-list').innerHTML = ex4Causative.map(q => {
+                const val = state.ex4[q.id] || '';
+                return `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="text-sm font-bold text-slate-800">${q.id}. ${q.prompt}</div>
+                    <div class="flex flex-wrap gap-2 shrink-0">
+                        ${q.opts.map(opt => `
+                            <button onclick="state.ex4[${q.id}]='${opt.replace(/'/g, "\\'")}'; renderEx4(); updateTeacherReport();"
+                                    class="px-3 py-1.5 rounded-lg border text-xs font-bold transition ${val === opt ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white hover:bg-emerald-50 border-slate-300 text-slate-700'}">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 10. ВКЛАДКА 4: TRUE / FALSE / NOT STATED И ОТЧЁТ
+        // =========================================================================
+        function renderTFNS() {
+            document.getElementById('tfns-list').innerHTML = tfnsStatements.map(q => {
+                const val = state.tfns[q.id] || '';
+                return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <span class="text-sm font-semibold text-slate-800"><span class="font-extrabold text-sky-700 mr-1">${q.id}.</span> ${q.text}</span>
+                    <div class="flex gap-1.5 shrink-0">
+                        ${["True", "False", "Not Stated"].map(label => `
+                            <button onclick="state.tfns[${q.id}]='${label}'; renderTFNS(); updateTeacherReport();"
+                                    class="px-3 py-1.5 rounded-lg border text-xs font-bold transition ${val === label ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white hover:bg-indigo-50 border-slate-300 text-slate-700'}">
+                                ${label}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function updateTeacherReport() {
+            const name = document.getElementById('student-name').value.trim() || 'Не указано';
+            const pairsText = Object.entries(state.matchPairs).map(([en, v]) => `  - ${en} = ${v.ru}`).join('\n') || '  (пока не выбрано)';
+            const r1 = ex1Sentences.map(q => `  ${q.id}. ${q.before}[${state.ex1[q.id] || '___'}]${q.after}`).join('\n');
+            const r2 = ex2Questions.map(q => `  ${q.id}. ${q.word} -> ${state.ex2[q.id] || '—'}`).join('\n');
+            const r3 = ex3Sentences.map(q => `  ${q.id}. ${state.ex3[q.id]?.built.map(w => w.text).join(' ') || '—'}`).join('\n');
+            const r4 = ex4Causative.map(q => `  ${q.id}. ${q.prompt} -> ${state.ex4[q.id] || '—'}`).join('\n');
+            const rTF = tfnsStatements.map(q => `  ${q.id}. ${q.text} -> ${state.tfns[q.id] || '—'}`).join('\n');
+            const q1 = document.getElementById('open-q1')?.value.trim() || '—';
+            const q2 = document.getElementById('open-q2')?.value.trim() || '—';
+            const q3 = document.getElementById('open-q3')?.value.trim() || '—';
+
+            document.getElementById('teacher-report').value =
+`Урок: Blogging (Michelle & Yuki — Intermediate)
+Ученик: ${name}
+
+=== Вкладка 2: Собери пары ===
+${pairsText}
+
+=== Вкладка 3.1: Fill in the Blanks ===
+${r1}
+
+=== Вкладка 3.2: Choose the Meaning ===
+${r2}
+
+=== Вкладка 3.3: Word Order ===
+${r3}
+
+=== Вкладка 3.4: Causative ===
+${r4}
+
+=== Вкладка 4.A: True / False / Not Stated ===
+${rTF}
+
+=== Вкладка 4.B: Открытые вопросы ===
+1. ${q1}
+2. ${q2}
+3. ${q3}`;
+        }
+
+        function copyTeacherReport() {
+            updateTeacherReport();
+            const ta = document.getElementById('teacher-report');
+            ta.select();
+            ta.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                const al = document.getElementById('copy-alert');
+                al.classList.remove('hidden');
+                setTimeout(() => al.classList.add('hidden'), 5000);
+            } catch (e) {}
+        }
+    </script>
+</body>
+</html>
