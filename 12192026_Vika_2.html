@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Hippo in the Savannah — Интерактивный урок (5 класс)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Дружелюбный шрифт -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #fef9e7; /* Мягкий кремово-жёлтый фон */
+            color: #1e293b;
+        }
+        /* Интерактивные слова в транскрипте */
+        .word-token {
+            cursor: pointer;
+            border-radius: 6px;
+            padding: 1px 4px;
+            transition: all 0.14s ease;
+            display: inline-block;
+            border-bottom: 1.5px dashed #cbd5e1;
+        }
+        .word-token:hover {
+            background-color: #eaf4fb; /* Нежно-голубой */
+            color: #0369a1;
+            border-bottom-color: #38bdf8;
+        }
+        /* Подсветка активной реплики при прослушивании */
+        .active-line-card {
+            background-color: #eaf7f0 !important; /* Светлая мята */
+            border-color: #6ee7b7 !important;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.14);
+        }
+        /* Шторка для транскрипта */
+        .transcript-curtain {
+            background: linear-gradient(135deg, #fdf0f5 0%, #eaf4fb 50%, #eaf7f0 100%);
+            border: 2px dashed #bae6fd;
+        }
+        /* 3D-переворот карточек */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.52s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        /* Плавное появление вкладок */
+        .fade-in {
+            animation: fadeIn 0.22s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Зона перетаскивания локального видео */
+        .dropzone-active {
+            border-color: #0284c7 !important;
+            background-color: #e0f2fe !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Всплывающая подсказка (Tooltip) с переводом, IPA и озвучкой слова -->
+    <div id="word-tooltip"
+         onmouseenter="cancelHideTooltip()"
+         onmouseleave="scheduleHideTooltip()"
+         class="fixed z-50 hidden pointer-events-auto bg-white border-2 border-sky-200 shadow-xl rounded-2xl p-3.5 max-w-[270px] transition-opacity duration-150">
+        <div class="flex items-center justify-between gap-3 mb-1">
+            <span id="tt-word" class="text-lg font-extrabold text-slate-900">word</span>
+            <button id="tt-speak-btn" type="button" title="Прослушать слово"
+                    class="w-9 h-9 rounded-xl bg-[#eaf4fb] hover:bg-sky-200 text-sky-900 flex items-center justify-center transition shrink-0 text-sm">
+                🔊
+            </button>
+        </div>
+        <div id="tt-ipa" class="text-xs font-bold text-emerald-700 bg-[#eaf7f0] px-2.5 py-0.5 rounded-md inline-block mb-1.5">/wɜːd/</div>
+        <div id="tt-ru" class="text-sm font-extrabold text-slate-800 leading-snug">перевод</div>
+        <div class="text-[11px] text-slate-400 mt-1.5 pt-1 border-t border-slate-100">Нажми на слово или 🔊, чтобы услышать</div>
+    </div>
+
+    <!-- Шапка урока -->
+    <header class="bg-white/95 border-b border-amber-200/80 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-5xl mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-[#eaf7f0] border border-emerald-200 text-2xl flex items-center justify-center shadow-xs shrink-0">
+                        🦛
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">The Hippo in the Savannah</h1>
+                        <p class="text-xs sm:text-sm text-slate-600 font-semibold">Интерактивный урок английского • 5 класс • A1–A2</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 bg-[#eaf4fb] px-3.5 py-1.5 rounded-xl border border-sky-200 text-xs font-extrabold text-sky-900 self-start md:self-auto">
+                    <span>🌿 Органы чувств</span>
+                    <span class="text-sky-400">•</span>
+                    <span>can &amp; has got</span>
+                </div>
+            </div>
+
+            <!-- 4 вкладки навигации -->
+            <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-4">
+                <button onclick="switchTab('audio')" data-tab="audio" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-emerald-500 text-white shadow-xs">
+                    <span>🎧</span>
+                    <span>1. Аудирование и текст</span>
+                </button>
+                <button onclick="switchTab('vocab')" data-tab="vocab" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-[#eaf4fb] hover:bg-sky-100 text-slate-700 border border-sky-200">
+                    <span>📚</span>
+                    <span>2. Карточки слов</span>
+                </button>
+                <button onclick="switchTab('exercises')" data-tab="exercises" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-[#fdf0f5] hover:bg-pink-100 text-slate-700 border border-pink-200">
+                    <span>✏️</span>
+                    <span>3. Упражнения (1–6)</span>
+                </button>
+                <button onclick="switchTab('report')" data-tab="report" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-[#fef9e7] hover:bg-amber-100 text-slate-700 border border-amber-200">
+                    <span>📋</span>
+                    <span>4. Отчёт для преподавателя</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 1: АУДИРОВАНИЕ И ТЕКСТ                                   -->
+        <!-- =============================================================== -->
+        <section id="tab-audio" class="tab-panel fade-in space-y-6">
+            <!-- Новый блок: Видео к уроку (Google Drive + локальный HTML5 <video> плеер) -->
+            <div class="bg-[#eaf4fb] border border-sky-200 rounded-3xl p-5 sm:p-6 shadow-xs space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-white border border-sky-200 flex items-center justify-center text-xl shrink-0">
+                            🎬
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-extrabold text-slate-800">Видео к уроку</h2>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                                Откройте оригинал на Google Диске или перетащите сюда локальный файл <strong>12192026_4,2.mp4</strong> (либо выберите его кнопкой ниже), чтобы смотреть видео прямо в уроке.
+                            </p>
+                        </div>
+                    </div>
+                    <a href="https://drive.google.com/file/d/17gcLOug5I2EeyBDWRd5WeHdy1m1mBuno/view?usp=sharing"
+                       target="_blank" rel="noopener noreferrer"
+                       class="px-5 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white text-sm font-extrabold shadow-xs transition text-center shrink-0">
+                        ▶️ Открыть на Google Диске
+                    </a>
+                </div>
+
+                <!-- Зона выбора / перетаскивания видеофайла -->
+                <div id="video-dropzone"
+                     ondragover="handleVideoDragOver(event)"
+                     ondragleave="handleVideoDragLeave(event)"
+                     ondrop="handleVideoDrop(event)"
+                     class="bg-white/90 border-2 border-dashed border-sky-300 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 transition">
+                    <div class="text-xs sm:text-sm text-slate-700 font-semibold text-center sm:text-left">
+                        <span class="font-extrabold text-sky-900">Локальный плеер:</span> перетащите <code class="px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200">12192026_4,2.mp4</code> сюда или выберите файл с компьютера.
+                        <span id="video-file-name" class="block text-[11px] text-emerald-700 font-bold mt-0.5"></span>
+                    </div>
+                    <label class="px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-sky-900 border border-sky-300 text-xs sm:text-sm font-extrabold cursor-pointer transition shrink-0">
+                        📁 Выбрать видео
+                        <input id="local-video-input" type="file" accept="video/*" onchange="handleVideoInputChange(event)" class="hidden">
+                    </label>
+                </div>
+
+                <!-- Контейнер HTML5 <video> плеера -->
+                <div id="local-video-wrapper" class="hidden rounded-2xl overflow-hidden bg-slate-900 border border-sky-200 shadow-xs">
+                    <video id="local-video-player" controls playsinline class="w-full max-h-[420px] object-contain bg-slate-950"></video>
+                </div>
+            </div>
+
+            <!-- Аудиоплеер -->
+            <div class="bg-[#eaf7f0] border border-emerald-200 rounded-3xl p-5 sm:p-6 shadow-xs">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                            <span>🔊</span>
+                            <span>Шаг 1: Прослушай диалог о бегемоте</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                            Сначала послушай без текста, а затем нажми <strong>«Открыть транскрипт»</strong> и наведи курсор на любое слово.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Выбор скорости -->
+                        <div class="flex items-center bg-white rounded-xl p-1 border border-emerald-200">
+                            <button id="rate-075" onclick="setGlobalRate(0.75)" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-900 transition">
+                                🐢 0.75x Медленно
+                            </button>
+                            <button id="rate-100" onclick="setGlobalRate(1.0)" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition">
+                                ▶️ 1.0x Обычная
+                            </button>
+                        </div>
+
+                        <button onclick="playFullDialogue()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
+                            ▶ Слушать весь текст
+                        </button>
+                        <button onclick="togglePauseDialogue()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-sky-900 border border-slate-200 text-xs sm:text-sm font-extrabold transition">
+                            ⏸ Пауза
+                        </button>
+                        <button onclick="stopAllSpeech()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-slate-200 text-xs sm:text-sm font-extrabold transition">
+                            ⏹ Стоп
+                        </button>
+                    </div>
+                </div>
+                <div id="audio-status-bar" class="hidden mt-3 px-3.5 py-2 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-emerald-900"></div>
+            </div>
+
+            <!-- Блок транскрипта со шторкой -->
+            <div class="bg-white rounded-3xl border-2 border-sky-100 shadow-xs overflow-hidden">
+                <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-extrabold text-slate-800 text-sm sm:text-base">📄 Транскрипт диалога</span>
+                        <span class="text-xs text-slate-500 font-semibold">— наведение/клик по слову: перевод, IPA и звук</span>
+                    </div>
+                    <button id="toggle-transcript-btn" onclick="toggleTranscript()" class="px-4 py-1.5 rounded-xl bg-white hover:bg-[#eaf4fb] border border-sky-200 text-xs font-extrabold text-sky-800 transition">
+                        Открыть транскрипт
+                    </button>
+                </div>
+
+                <!-- Шторка (изначально закрыта) -->
+                <div id="transcript-curtain" class="transcript-curtain p-8 sm:p-12 text-center">
+                    <div class="w-16 h-16 rounded-2xl bg-white border border-sky-200 shadow-xs flex items-center justify-center text-3xl mx-auto mb-3">
+                        🙉
+                    </div>
+                    <h3 class="text-xl font-extrabold text-slate-800 mb-2">Сначала потренируй слух!</h3>
+                    <p class="text-sm text-slate-600 max-w-md mx-auto mb-5 leading-relaxed">
+                        Послушай реплики выше, а когда будешь готов проверить себя и разобрать каждое слово — нажми «Открыть транскрипт».
+                    </p>
+                    <button onclick="openTranscript()" class="px-6 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm shadow-xs transition">
+                        Открыть транскрипт
+                    </button>
+                </div>
+
+                <!-- Текст диалога -->
+                <div id="transcript-content" class="hidden p-4 sm:p-6 space-y-3 bg-[#fcfcfd]"></div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 2: КАРТОЧКИ СЛОВ                                         -->
+        <!-- =============================================================== -->
+        <section id="tab-vocab" class="tab-panel hidden fade-in space-y-6">
+            <div class="bg-[#eaf4fb] border border-sky-200 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-800">Карточки слов (12 ключевых единиц)</h2>
+                    <p class="text-sm text-slate-600 mt-1">Нажми на карточку, чтобы перевернуть её и увидеть перевод и пример из текста. Кнопка 🔊 озвучит слово.</p>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                    <button onclick="flipAllVocab(true)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-xs font-extrabold text-slate-700 transition">
+                        Открыть все
+                    </button>
+                    <button onclick="flipAllVocab(false)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-xs font-extrabold text-slate-700 transition">
+                        Скрыть все
+                    </button>
+                </div>
+            </div>
+
+            <div id="vocab-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 3: ИНТЕРАКТИВНЫЕ УПРАЖНЕНИЯ (1–6)                        -->
+        <!-- =============================================================== -->
+        <section id="tab-exercises" class="tab-panel hidden fade-in space-y-6">
+            <div class="bg-[#fdf0f5] border border-pink-200 rounded-3xl p-5">
+                <h2 class="text-xl font-extrabold text-slate-800">Интерактивные упражнения (1–6)</h2>
+                <p class="text-sm text-slate-600 mt-1">
+                    Автопроверки и ключей нет — все ответы сохраняются и собираются во вкладке <strong>«4. Отчёт для преподавателя»</strong>.
+                </p>
+            </div>
+
+            <!-- Упражнение 1: Верно / Неверно -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-pink-100 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-[#fdf0f5] text-pink-800 font-black flex items-center justify-center text-sm">1</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Верно / Неверно (True / False)</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Отметь, соответствует ли утверждение тексту о бегемоте.</p>
+                <div id="ex1-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Упражнение 2: Органы чувств и глаголы -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sky-100 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-[#eaf4fb] text-sky-800 font-black flex items-center justify-center text-sm">2</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Органы чувств и глаголы (hear, see, smell, touch, feel)</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Соотнеси глагол действия с подходящим объектом или ощущением из диалога.</p>
+                <div id="ex2-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+
+            <!-- Упражнение 3: Заполни пропуски -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-emerald-100 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-[#eaf7f0] text-emerald-800 font-black flex items-center justify-center text-sm">3</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Заполни пропуски в репликах</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Выбери подходящее слово из банка слов.</p>
+                <div id="ex3-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Упражнение 4: Word Order -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-amber-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-[#fef9e7] text-amber-800 font-black flex items-center justify-center text-sm">4</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Собери предложение (Word Order)</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Нажимай на слова в нужном порядке. Чтобы убрать слово — нажми на него в строке ответа.</p>
+                <div id="ex4-list" class="space-y-4"></div>
+            </div>
+
+            <!-- Упражнение 5: Трансформация (can и has got) -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sky-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-[#eaf4fb] text-sky-800 font-black flex items-center justify-center text-sm">5</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Трансформация (утверждение / отрицание / вопрос с can и has got)</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Напиши преобразованную фразу по образцу задания.</p>
+                <div id="ex5-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Упражнение 6: Перевод и мини-рассказ -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-pink-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-[#fdf0f5] text-pink-800 font-black flex items-center justify-center text-sm">6</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Перевод и мини-рассказ о животном</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Собери мини-рассказ из конструктора и допиши свой перевод или пару предложений о любом животном.</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                    <div class="p-3 rounded-2xl bg-[#eaf4fb] border border-sky-100">
+                        <label class="block text-xs font-extrabold text-sky-900 mb-1">Животное и размер</label>
+                        <select id="s-animal" onchange="buildAnimalStory()" class="w-full px-2.5 py-2 rounded-xl border border-sky-200 bg-white text-sm font-bold">
+                            <option value="a hippo with big legs">a hippo with big legs</option>
+                            <option value="an elephant with big ears">an elephant with big ears</option>
+                            <option value="a giraffe with a long neck">a giraffe with a long neck</option>
+                        </select>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-[#eaf7f0] border border-emerald-100">
+                        <label class="block text-xs font-extrabold text-emerald-900 mb-1">Что умеет (can)</label>
+                        <select id="s-can" onchange="buildAnimalStory()" class="w-full px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-sm font-bold">
+                            <option value="run fast and smell fruit">run fast and smell fruit</option>
+                            <option value="hear the noise in the savannah">hear the noise in the savannah</option>
+                            <option value="walk near the river">walk near the river</option>
+                        </select>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-[#fef9e7] border border-amber-200">
+                        <label class="block text-xs font-extrabold text-amber-900 mb-1">Оценка (dangerous / not dangerous)</label>
+                        <select id="s-feel" onchange="buildAnimalStory()" class="w-full px-2.5 py-2 rounded-xl border border-amber-200 bg-white text-sm font-bold">
+                            <option value="not dangerous. I can feel it with my heart.">not dangerous. I can feel it with my heart.</option>
+                            <option value="dangerous. Don't touch it with your hand!">dangerous. Don't touch it with your hand!</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-[#fef9e7] border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <p id="animal-story-out" class="text-base font-extrabold text-slate-800"></p>
+                    <button onclick="speakAnimalStory()" class="px-4 py-2 rounded-xl bg-amber-200/80 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition shrink-0">
+                        🔊 Озвучить рассказ
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 mb-1">Переведи на английский: «Я слышу шум и чувствую запах фруктов.»</label>
+                        <input id="ex6-tr" type="text" oninput="updateTeacherReport()" placeholder="I can hear..."
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/60 text-sm font-semibold focus:outline-none focus:border-emerald-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 mb-1">Свой мини-рассказ (2–3 фразы)</label>
+                        <input id="ex6-free" type="text" oninput="updateTeacherReport()" placeholder="I think..."
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/60 text-sm font-semibold focus:outline-none focus:border-emerald-500 focus:bg-white">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 4: ОТЧЁТ ДЛЯ ПРЕПОДАВАТЕЛЯ                              -->
+        <!-- =============================================================== -->
+        <section id="tab-report" class="tab-panel hidden fade-in">
+            <div class="bg-[#eaf4fb] border-2 border-sky-300 rounded-3xl p-5 sm:p-6 shadow-xs">
+                <h2 class="text-xl font-extrabold text-slate-800 flex items-center gap-2">
+                    <span>📋</span>
+                    <span>Отчёт для преподавателя</span>
+                </h2>
+                <p class="text-sm text-slate-600 mt-1 mb-4">
+                    Введи имя ученика, нажми <strong>«Скопировать отчёт»</strong> и отправь текст преподавателю.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-3 mb-4">
+                    <input id="student-name" type="text" oninput="updateTeacherReport()" placeholder="Имя ученика (например: Максим)"
+                           class="px-4 py-2.5 rounded-xl border border-sky-300 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-500 flex-1">
+                    <button onclick="copyTeacherReport()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm shadow-xs transition shrink-0">
+                        📋 Скопировать отчёт
+                    </button>
+                </div>
+
+                <div id="copy-alert" class="hidden mb-3 p-3 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-950 text-sm font-extrabold">
+                    ✅ Отчёт скопирован в буфер обмена! Вставь его (Ctrl+V) в сообщение преподавателю.
+                </div>
+
+                <textarea id="teacher-report" readonly rows="20"
+                          class="w-full p-4 rounded-xl bg-white border border-sky-200 text-xs sm:text-sm font-mono text-slate-800 focus:outline-none"></textarea>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. ТЕКСТ ДИАЛОГА (THE HIPPO IN THE SAVANNAH)
+        // =========================================================================
+        const dialogueLines = [
+            { id: 1, speaker: "Boy", text: "I can hear the noise. What is it? I can see a hippo." },
+            { id: 2, speaker: "Girl", text: "He's got big legs. He can run. What does he want? He can smell our fruit." },
+            { id: 3, speaker: "Boy", text: "I can touch him with my hand. It is dangerous." },
+            { id: 4, speaker: "Girl", text: "I think the hippo is not dangerous. Yes, I can feel it with my heart." }
+        ];
+
+        // =========================================================================
+        // 2. СЛОВАРЬ ДЛЯ ТУЛТИПОВ (РУССКИЙ + IPA)
+        // =========================================================================
+        const dictionary = {
+            "hear": { ipa: "/hɪə/", ru: "слышать" },
+            "noise": { ipa: "/nɔɪz/", ru: "шум" },
+            "what": { ipa: "/wɒt/", ru: "что" },
+            "see": { ipa: "/siː/", ru: "видеть" },
+            "hippo": { ipa: "/ˈhɪpəʊ/", ru: "бегемот" },
+            "he's got": { ipa: "/hiːz ɡɒt/", ru: "у него есть" },
+            "big": { ipa: "/bɪɡ/", ru: "большой" },
+            "legs": { ipa: "/leɡz/", ru: "ноги" },
+            "run": { ipa: "/rʌn/", ru: "бегать" },
+            "want": { ipa: "/wɒnt/", ru: "хотеть" },
+            "smell": { ipa: "/smel/", ru: "чувствовать запах / нюхать" },
+            "our": { ipa: "/ˈaʊə/", ru: "наш" },
+            "fruit": { ipa: "/fruːt/", ru: "фрукты" },
+            "touch": { ipa: "/tʌtʃ/", ru: "трогать, касаться" },
+            "hand": { ipa: "/hænd/", ru: "рука, кисть" },
+            "dangerous": { ipa: "/ˈdeɪndʒərəs/", ru: "опасный" },
+            "think": { ipa: "/θɪŋk/", ru: "думать" },
+            "feel": { ipa: "/fiːl/", ru: "чувствовать" },
+            "heart": { ipa: "/hɑːt/", ru: "сердце" },
+            "can": { ipa: "/kæn/", ru: "мочь, уметь" }
+        };
+
+        // =========================================================================
+        // 3. 12 КАРТОЧЕК СЛОВ
+        // =========================================================================
+        const vocabCards12 = [
+            { en: "hear", ipa: "/hɪə/", ru: "слышать", ex: "I can hear the noise." },
+            { en: "noise", ipa: "/nɔɪz/", ru: "шум", ex: "I can hear the noise." },
+            { en: "see", ipa: "/siː/", ru: "видеть", ex: "I can see a hippo." },
+            { en: "hippo", ipa: "/ˈhɪpəʊ/", ru: "бегемот", ex: "I can see a hippo." },
+            { en: "big legs", ipa: "/bɪɡ leɡz/", ru: "большие ноги", ex: "He's got big legs." },
+            { en: "run", ipa: "/rʌn/", ru: "бегать", ex: "He can run." },
+            { en: "smell", ipa: "/smel/", ru: "чувствовать запах", ex: "He can smell our fruit." },
+            { en: "fruit", ipa: "/fruːt/", ru: "фрукты", ex: "He can smell our fruit." },
+            { en: "touch", ipa: "/tʌtʃ/", ru: "трогать", ex: "I can touch him with my hand." },
+            { en: "hand", ipa: "/hænd/", ru: "рука", ex: "I can touch him with my hand." },
+            { en: "dangerous", ipa: "/ˈdeɪndʒərəs/", ru: "опасный", ex: "It is dangerous." },
+            { en: "feel / heart", ipa: "/fiːl/ • /hɑːt/", ru: "чувствовать / сердце", ex: "I can feel it with my heart." }
+        ];
+
+        // =========================================================================
+        // 4. ДАННЫЕ ДЛЯ УПРАЖНЕНИЙ 1–5
+        // =========================================================================
+        const ex1Items = [
+            { id: 1, text: "Герои слышат шум и видят бегемота." },
+            { id: 2, text: "У бегемота маленькие ноги, поэтому он не может бегать." },
+            { id: 3, text: "Бегемот чувствует запах фруктов." },
+            { id: 4, text: "В диалоге говорится, что бегемот опасен." },
+            { id: 5, text: "Девочка чувствует это сердцем." }
+        ];
+
+        const ex2Pairs = [
+            { id: "hear", verb: "hear (слышать)", opts: ["the noise", "a hippo", "our fruit", "with my hand", "with my heart"] },
+            { id: "see", verb: "see (видеть)", opts: ["the noise", "a hippo", "our fruit", "with my hand", "with my heart"] },
+            { id: "smell", verb: "smell (чувствовать запах)", opts: ["the noise", "a hippo", "our fruit", "with my hand", "with my heart"] },
+            { id: "touch", verb: "touch (трогать)", opts: ["the noise", "a hippo", "our fruit", "with my hand", "with my heart"] },
+            { id: "feel", verb: "feel (чувствовать)", opts: ["the noise", "a hippo", "our fruit", "with my hand", "with my heart"] }
+        ];
+
+        const ex3Bank = ["hear", "see", "run", "smell", "touch", "dangerous", "feel"];
+        const ex3Items = [
+            { id: 1, before: "I can ", after: " the noise.", key: "hear" },
+            { id: 2, before: "I can ", after: " a hippo.", key: "see" },
+            { id: 3, before: "He's got big legs. He can ", after: ".", key: "run" },
+            { id: 4, before: "He can ", after: " our fruit.", key: "smell" },
+            { id: 5, before: "I can ", after: " him with my hand.", key: "touch" },
+            { id: 6, before: "It is ", after: ".", key: "dangerous" },
+            { id: 7, before: "Yes, I can ", after: " it with my heart.", key: "feel" }
+        ];
+
+        const ex4Items = [
+            { id: 1, words: ["I", "can", "hear", "the", "noise."] },
+            { id: 2, words: ["He's", "got", "big", "legs."] },
+            { id: 3, words: ["He", "can", "smell", "our", "fruit."] },
+            { id: 4, words: ["I", "can", "feel", "it", "with", "my", "heart."] }
+        ];
+
+        const ex5Items = [
+            { id: 1, task: "Отрицание (can't): «He can run.»" },
+            { id: 2, task: "Вопрос (Can...?): «I can see a hippo.»" },
+            { id: 3, task: "Вопрос (Has he got...?): «He's got big legs.»" },
+            { id: 4, task: "Отрицание (is not): «It is dangerous.»" }
+        ];
+
+        // =========================================================================
+        // 5. СОСТОЯНИЕ И ОЗВУЧКА
+        // =========================================================================
+        let state = {
+            globalRate: 0.75,
+            transcriptOpen: false,
+            ex1: {},
+            ex2: {},
+            ex3: {},
+            ex4: {},
+            ex5: {}
+        };
+
+        let cachedVoices = [];
+        let tooltipHideTimer = null;
+
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const v = window.speechSynthesis.getVoices();
+            if (v && v.length > 0) cachedVoices = v;
+        }
+        if ('speechSynthesis' in window) {
+            loadVoices();
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function getVoiceSettings(speaker) {
+            if (cachedVoices.length === 0) loadVoices();
+            const en = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+            if (en.length === 0) return { voice: null, pitch: speaker === 'Girl' ? 1.12 : 0.92 };
+            const gb = en.find(v => v.lang.includes('GB') || v.name.includes('UK'));
+            const us = en.find(v => v.lang.includes('US') || v.name.includes('US'));
+            if (speaker === 'Girl') return { voice: us || en[0], pitch: 1.12 };
+            return { voice: gb || en[1] || en[0], pitch: 0.92 };
+        }
+
+        function speakText(text, speaker = 'Boy', rate = state.globalRate, onEnd = null) {
+            if (!('speechSynthesis' in window)) {
+                if (onEnd) onEnd();
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            const { voice, pitch } = getVoiceSettings(speaker);
+            if (voice) utter.voice = voice;
+            utter.lang = voice ? voice.lang : 'en-GB';
+            utter.rate = rate;
+            utter.pitch = pitch;
+            if (onEnd) { utter.onend = onEnd; utter.onerror = onEnd; }
+            window.speechSynthesis.speak(utter);
+        }
+
+        function setGlobalRate(rate) {
+            state.globalRate = rate;
+            document.getElementById('rate-075').className = rate < 1
+                ? "px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-900 transition"
+                : "px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition";
+            document.getElementById('rate-100').className = rate >= 1
+                ? "px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-900 transition"
+                : "px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition";
+        }
+
+        function playFullDialogue() {
+            stopLocalVideo();
+            const bar = document.getElementById('audio-status-bar');
+            bar.classList.remove('hidden');
+
+            function playAt(i) {
+                if (i >= dialogueLines.length) {
+                    stopAllSpeech();
+                    return;
+                }
+                const line = dialogueLines[i];
+                bar.textContent = `🔊 Реплика ${line.id} из 4 — ${line.speaker} (${state.globalRate}x)...`;
+                document.querySelectorAll('.dialogue-line-row').forEach(el => el.classList.remove('active-line-card'));
+                const row = document.getElementById(`line-row-${line.id}`);
+                if (row) row.classList.add('active-line-card');
+                speakText(line.text, line.speaker, state.globalRate, () => playAt(i + 1));
+            }
+            playAt(0);
+        }
+
+        function togglePauseDialogue() {
+            if (!('speechSynthesis' in window)) return;
+            const bar = document.getElementById('audio-status-bar');
+            if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+                window.speechSynthesis.pause();
+                bar.classList.remove('hidden');
+                bar.textContent = '⏸ Пауза. Нажмите «Пауза» ещё раз, чтобы продолжить.';
+            } else if (window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+                bar.textContent = '▶️ Продолжение воспроизведения...';
+            }
+        }
+
+        function stopAllSpeech() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.querySelectorAll('.dialogue-line-row').forEach(el => el.classList.remove('active-line-card'));
+            document.getElementById('audio-status-bar').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 5B. ЛОКАЛЬНЫЙ HTML5 <video> ПЛЕЕР И DRAG-AND-DROP
+        // =========================================================================
+        let currentLocalVideoUrl = null;
+
+        function stopLocalVideo() {
+            const player = document.getElementById('local-video-player');
+            if (player && !player.paused) player.pause();
+        }
+
+        function loadLocalVideoFile(file) {
+            if (!file || !file.type.startsWith('video/')) return;
+            stopAllSpeech();
+            const player = document.getElementById('local-video-player');
+            const wrapper = document.getElementById('local-video-wrapper');
+            const nameEl = document.getElementById('video-file-name');
+
+            if (currentLocalVideoUrl) URL.revokeObjectURL(currentLocalVideoUrl);
+            currentLocalVideoUrl = URL.createObjectURL(file);
+            player.src = currentLocalVideoUrl;
+            wrapper.classList.remove('hidden');
+            nameEl.textContent = `Загружено: ${file.name}`;
+            player.play().catch(() => {});
+        }
+
+        function handleVideoInputChange(event) {
+            const file = event.target.files && event.target.files[0];
+            loadLocalVideoFile(file);
+        }
+
+        function handleVideoDragOver(event) {
+            event.preventDefault();
+            document.getElementById('video-dropzone')?.classList.add('dropzone-active');
+        }
+
+        function handleVideoDragLeave(event) {
+            event.preventDefault();
+            document.getElementById('video-dropzone')?.classList.remove('dropzone-active');
+        }
+
+        function handleVideoDrop(event) {
+            event.preventDefault();
+            document.getElementById('video-dropzone')?.classList.remove('dropzone-active');
+            const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+            loadLocalVideoFile(file);
+        }
+
+        // =========================================================================
+        // 6. ИНИЦИАЛИЗАЦИЯ И НАВИГАЦИЯ
+        // =========================================================================
+        function shuffle(arr) {
+            const c = [...arr];
+            for (let i = c.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [c[i], c[j]] = [c[j], c[i]];
+            }
+            return c;
+        }
+
+        window.onload = function() {
+            renderTranscript();
+            renderVocabCards();
+            renderEx1();
+            renderEx2();
+            renderEx3();
+            initEx4();
+            renderEx5();
+            buildAnimalStory();
+            updateTeacherReport();
+        };
+
+        function switchTab(tabId) {
+            stopAllSpeech();
+            stopLocalVideo();
+            hideTooltipNow();
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            const styles = {
+                audio: "bg-[#eaf7f0] hover:bg-emerald-100 text-slate-700 border border-emerald-200",
+                vocab: "bg-[#eaf4fb] hover:bg-sky-100 text-slate-700 border border-sky-200",
+                exercises: "bg-[#fdf0f5] hover:bg-pink-100 text-slate-700 border border-pink-200",
+                report: "bg-[#fef9e7] hover:bg-amber-100 text-slate-700 border border-amber-200"
+            };
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const t = btn.dataset.tab;
+                if (t === tabId) {
+                    btn.className = "nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-emerald-500 text-white shadow-xs";
+                } else {
+                    btn.className = `nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 ${styles[t]}`;
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // 7. ТРАНСКРИПТ И TOOLTIP
+        // =========================================================================
+        function openTranscript() {
+            state.transcriptOpen = true;
+            document.getElementById('transcript-curtain').classList.add('hidden');
+            document.getElementById('transcript-content').classList.remove('hidden');
+            document.getElementById('toggle-transcript-btn').textContent = 'Скрыть транскрипт';
+        }
+
+        function toggleTranscript() {
+            if (state.transcriptOpen) {
+                state.transcriptOpen = false;
+                document.getElementById('transcript-curtain').classList.remove('hidden');
+                document.getElementById('transcript-content').classList.add('hidden');
+                document.getElementById('toggle-transcript-btn').textContent = 'Открыть транскрипт';
+                hideTooltipNow();
+            } else {
+                openTranscript();
+            }
+        }
+
+        function enrichWords(rawText) {
+            const keys = Object.keys(dictionary).sort((a, b) => b.length - a.length);
+            const escaped = keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+            const regex = new RegExp(`\\b(${escaped.join('|')})\\b`, 'gi');
+            return rawText.replace(regex, (match) => {
+                const lower = match.toLowerCase();
+                if (!dictionary[lower]) return match;
+                const safeKey = lower.replace(/'/g, "\\'");
+                return `<span class="word-token"
+                              onmouseenter="showTooltip(event, '${safeKey}')"
+                              onmouseleave="scheduleHideTooltip()"
+                              onclick="handleWordClick(event, '${safeKey}')">${match}</span>`;
+            });
+        }
+
+        function renderTranscript() {
+            document.getElementById('transcript-content').innerHTML = dialogueLines.map(line => {
+                const isGirl = line.speaker === 'Girl';
+                return `
+                    <div id="line-row-${line.id}" class="dialogue-line-row flex items-start justify-between gap-3 p-3.5 rounded-2xl border ${isGirl ? 'bg-[#fdf0f5] border-pink-200/80' : 'bg-[#eaf4fb] border-sky-200/80'} transition-all">
+                        <div class="flex-1 text-base sm:text-lg leading-relaxed">
+                            <span class="text-xs font-extrabold px-2 py-0.5 rounded-md mr-2 ${isGirl ? 'bg-pink-200/80 text-pink-900' : 'bg-sky-200/80 text-sky-900'}">
+                                ${line.id}. ${isGirl ? '👧 Girl' : '👦 Boy'}
+                            </span>
+                            <span class="font-bold text-slate-800">${enrichWords(line.text)}</span>
+                        </div>
+                        <button onclick="speakText('${line.text.replace(/'/g, "\\'")}', '${line.speaker}', state.globalRate)"
+                                title="Прослушать реплику"
+                                class="w-9 h-9 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 text-sm flex items-center justify-center shrink-0 transition">
+                            🔊
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showTooltip(event, key) {
+            cancelHideTooltip();
+            const entry = dictionary[key];
+            if (!entry) return;
+            const tt = document.getElementById('word-tooltip');
+            document.getElementById('tt-word').textContent = key;
+            document.getElementById('tt-ipa').textContent = entry.ipa;
+            document.getElementById('tt-ru').textContent = entry.ru;
+            document.getElementById('tt-speak-btn').onclick = e => {
+                e.stopPropagation();
+                speakText(key, 'Boy', 0.85);
+            };
+            tt.classList.remove('hidden');
+
+            const rect = event.target.getBoundingClientRect();
+            const ttRect = tt.getBoundingClientRect();
+            let top = rect.top - ttRect.height - 8;
+            let left = rect.left + (rect.width / 2) - (ttRect.width / 2);
+            if (top < 10) top = rect.bottom + 8;
+            if (left < 10) left = 10;
+            if (left + ttRect.width > window.innerWidth - 10) left = window.innerWidth - ttRect.width - 10;
+            tt.style.top = `${top}px`;
+            tt.style.left = `${left}px`;
+        }
+
+        function handleWordClick(event, key) {
+            event.stopPropagation();
+            showTooltip(event, key);
+            speakText(key, 'Boy', 0.85);
+        }
+
+        function scheduleHideTooltip() {
+            cancelHideTooltip();
+            tooltipHideTimer = setTimeout(() => document.getElementById('word-tooltip').classList.add('hidden'), 220);
+        }
+        function cancelHideTooltip() {
+            if (tooltipHideTimer) { clearTimeout(tooltipHideTimer); tooltipHideTimer = null; }
+        }
+        function hideTooltipNow() {
+            cancelHideTooltip();
+            document.getElementById('word-tooltip').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 8. КАРТОЧКИ СЛОВ
+        // =========================================================================
+        function renderVocabCards() {
+            document.getElementById('vocab-cards-grid').innerHTML = vocabCards12.map((item, i) => `
+                <div class="perspective-1000 h-48 cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                    <div class="card-inner relative w-full h-full transform-style-3d rounded-2xl shadow-xs">
+                        <div class="absolute inset-0 backface-hidden bg-white border-2 border-sky-100 hover:border-sky-300 rounded-2xl p-4 flex flex-col justify-between transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-400">#${i + 1}</span>
+                                <button type="button" onclick="event.stopPropagation(); speakText('${item.en.split('/')[0].trim()}', 'Boy', 0.85)"
+                                        class="w-8 h-8 rounded-xl bg-[#eaf4fb] hover:bg-sky-200 text-sky-900 flex items-center justify-center transition">🔊</button>
+                            </div>
+                            <div class="text-center my-auto">
+                                <div class="text-xl font-black text-slate-800">${item.en}</div>
+                                <div class="text-xs font-bold text-emerald-700 bg-[#eaf7f0] px-2.5 py-0.5 rounded-md inline-block mt-1">${item.ipa}</div>
+                            </div>
+                            <div class="text-center text-[11px] font-bold text-slate-400">Нажми, чтобы перевернуть ↻</div>
+                        </div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-[#fef9e7] border-2 border-amber-200 rounded-2xl p-4 flex flex-col justify-between">
+                            <div class="text-xs font-extrabold text-sky-800">${item.en}</div>
+                            <div class="text-center my-auto">
+                                <div class="text-lg font-black text-slate-900 mb-1">${item.ru}</div>
+                                <div class="text-xs italic text-slate-600">«${item.ex}»</div>
+                            </div>
+                            <div class="text-center text-[10px] font-bold text-amber-700">Вернуть ↺</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function flipAllVocab(show) {
+            document.querySelectorAll('#vocab-cards-grid .card-inner').forEach(el => {
+                if (show) el.classList.add('rotate-y-180');
+                else el.classList.remove('rotate-y-180');
+            });
+        }
+
+        // =========================================================================
+        // 9. УПРАЖНЕНИЯ 1–6
+        // =========================================================================
+        function renderEx1() {
+            document.getElementById('ex1-list').innerHTML = ex1Items.map(item => {
+                const val = state.ex1[item.id] || '';
+                return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <span class="text-sm sm:text-base font-bold text-slate-800"><span class="text-pink-600 mr-1.5">${item.id}.</span> ${item.text}</span>
+                    <div class="flex gap-2 shrink-0">
+                        <button onclick="state.ex1[${item.id}]='Верно'; renderEx1(); updateTeacherReport();"
+                                class="px-4 py-1.5 rounded-xl border text-xs sm:text-sm font-extrabold transition ${val === 'Верно' ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-white hover:bg-emerald-50 border-slate-300 text-slate-700'}">Верно</button>
+                        <button onclick="state.ex1[${item.id}]='Неверно'; renderEx1(); updateTeacherReport();"
+                                class="px-4 py-1.5 rounded-xl border text-xs sm:text-sm font-extrabold transition ${val === 'Неверно' ? 'bg-pink-500 border-pink-500 text-white' : 'bg-white hover:bg-pink-50 border-slate-300 text-slate-700'}">Неверно</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderEx2() {
+            document.getElementById('ex2-list').innerHTML = ex2Pairs.map(p => {
+                const val = state.ex2[p.id] || '';
+                return `<div class="p-3.5 rounded-2xl bg-[#eaf4fb]/50 border border-sky-200 flex items-center justify-between gap-2">
+                    <span class="text-sm font-extrabold text-slate-800">${p.verb}</span>
+                    <select onchange="state.ex2['${p.id}']=this.value; updateTeacherReport();"
+                            class="px-3 py-1.5 rounded-xl border border-sky-300 bg-white text-xs sm:text-sm font-bold text-sky-900 focus:outline-none">
+                        <option value="">— объект —</option>
+                        ${p.opts.map(o => `<option value="${o}" ${val === o ? 'selected' : ''}>${o}</option>`).join('')}
+                    </select>
+                </div>`;
+            }).join('');
+        }
+
+        function renderEx3() {
+            document.getElementById('ex3-list').innerHTML = ex3Items.map(q => {
+                const val = state.ex3[q.id] || '';
+                return `<div class="flex flex-wrap items-center gap-2 p-3.5 rounded-2xl bg-[#eaf7f0]/60 border border-emerald-200 text-sm sm:text-base font-bold text-slate-800">
+                    <span class="text-emerald-700">${q.id}.</span>
+                    <span>${q.before}</span>
+                    <select onchange="state.ex3[${q.id}]=this.value; updateTeacherReport();"
+                            class="px-3 py-1 rounded-xl border-2 border-emerald-300 bg-white text-sm font-extrabold text-emerald-900 focus:outline-none">
+                        <option value="">[ ... ]</option>
+                        ${ex3Bank.map(w => `<option value="${w}" ${val === w ? 'selected' : ''}>${w}</option>`).join('')}
+                    </select>
+                    <span>${q.after}</span>
+                </div>`;
+            }).join('');
+        }
+
+        function initEx4() {
+            ex4Items.forEach(q => {
+                state.ex4[q.id] = {
+                    pool: shuffle(q.words).map((w, i) => ({ uid: `${q.id}_${i}`, text: w })),
+                    built: []
+                };
+            });
+            renderEx4();
+        }
+
+        function renderEx4() {
+            document.getElementById('ex4-list').innerHTML = ex4Items.map(q => {
+                const st = state.ex4[q.id];
+                const used = st.built.map(b => b.uid);
+                return `<div class="p-4 rounded-2xl bg-[#fef9e7]/60 border border-amber-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-extrabold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-lg">Предложение #${q.id}</span>
+                        <button onclick="state.ex4[${q.id}].built=[]; renderEx4(); updateTeacherReport();" class="text-xs font-bold text-slate-500 hover:text-slate-800">↺ Очистить</button>
+                    </div>
+                    <div class="min-h-[46px] p-2.5 rounded-xl bg-white border-2 border-dashed border-amber-300 flex flex-wrap gap-2 items-center mb-3">
+                        ${st.built.length === 0 ? '<span class="text-xs text-slate-400">Нажимай на слова ниже...</span>' : ''}
+                        ${st.built.map(w => `<button onclick="removeEx4Word(${q.id}, '${w.uid}')" class="px-3 py-1 rounded-lg bg-slate-800 text-white text-sm font-bold">${w.text}</button>`).join('')}
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        ${st.pool.map(w => {
+                            const isUsed = used.includes(w.uid);
+                            return `<button onclick="addEx4Word(${q.id}, '${w.uid}')" ${isUsed ? 'disabled' : ''}
+                                class="px-3 py-1 rounded-lg border text-sm font-bold transition ${isUsed ? 'bg-slate-100 border-slate-200 text-slate-300' : 'bg-white hover:bg-amber-50 border-slate-300 text-slate-800'}">${w.text}</button>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function addEx4Word(id, uid) {
+            const w = state.ex4[id].pool.find(x => x.uid === uid);
+            if (w) { state.ex4[id].built.push(w); renderEx4(); updateTeacherReport(); }
+        }
+        function removeEx4Word(id, uid) {
+            state.ex4[id].built = state.ex4[id].built.filter(x => x.uid !== uid);
+            renderEx4(); updateTeacherReport();
+        }
+
+        function renderEx5() {
+            document.getElementById('ex5-list').innerHTML = ex5Items.map(q => {
+                const val = state.ex5[q.id] || '';
+                return `<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <span class="text-sm font-bold text-slate-800">${q.id}. ${q.task}</span>
+                    <input type="text" value="${val.replace(/"/g, '&quot;')}" oninput="state.ex5[${q.id}]=this.value; updateTeacherReport();"
+                           placeholder="Введи вариант..."
+                           class="px-3.5 py-2 rounded-xl border border-sky-200 bg-white text-sm font-semibold sm:w-72 focus:outline-none focus:border-emerald-500">
+                </div>`;
+            }).join('');
+        }
+
+        function buildAnimalStory() {
+            const a = document.getElementById('s-animal').value;
+            const c = document.getElementById('s-can').value;
+            const f = document.getElementById('s-feel').value;
+            document.getElementById('animal-story-out').textContent =
+                `I can see ${a}. It can ${c}. I think it is ${f}`;
+            updateTeacherReport();
+        }
+
+        function speakAnimalStory() {
+            speakText(document.getElementById('animal-story-out').textContent, 'Girl', 0.85);
+        }
+
+        // =========================================================================
+        // 10. ОТЧЁТ ДЛЯ ПРЕПОДАВАТЕЛЯ
+        // =========================================================================
+        function updateTeacherReport() {
+            const name = document.getElementById('student-name')?.value.trim() || 'Не указано';
+            const r1 = ex1Items.map(q => `  ${q.id}. ${q.text} -> ${state.ex1[q.id] || '—'}`).join('\n');
+            const r2 = ex2Pairs.map(p => `  - ${p.verb} -> ${state.ex2[p.id] || '—'}`).join('\n');
+            const r3 = ex3Items.map(q => `  ${q.id}. ${q.before}[${state.ex3[q.id] || '___'}]${q.after}`).join('\n');
+            const r4 = ex4Items.map(q => `  ${q.id}. ${state.ex4[q.id]?.built?.map(w => w.text).join(' ') || '—'}`).join('\n');
+            const r5 = ex5Items.map(q => `  ${q.id}. ${q.task} -> ${state.ex5[q.id] || '—'}`).join('\n');
+            const story = document.getElementById('animal-story-out')?.textContent || '—';
+            const tr = document.getElementById('ex6-tr')?.value.trim() || '—';
+            const free = document.getElementById('ex6-free')?.value.trim() || '—';
+
+            document.getElementById('teacher-report').value =
+`Урок: The Hippo in the Savannah (5 класс)
+Ученик: ${name}
+
+=== Упражнение 1: Верно / Неверно ===
+${r1}
+
+=== Упражнение 2: Органы чувств и глаголы ===
+${r2}
+
+=== Упражнение 3: Пропуски ===
+${r3}
+
+=== Упражнение 4: Word Order ===
+${r4}
+
+=== Упражнение 5: Трансформация ===
+${r5}
+
+=== Упражнение 6: Мини-рассказ и перевод ===
+Конструктор: ${story}
+Перевод: ${tr}
+Свой рассказ: ${free}`;
+        }
+
+        function copyTeacherReport() {
+            updateTeacherReport();
+            const ta = document.getElementById('teacher-report');
+            ta.select();
+            ta.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                const al = document.getElementById('copy-alert');
+                al.classList.remove('hidden');
+                setTimeout(() => al.classList.add('hidden'), 5000);
+            } catch (e) {}
+        }
+    </script>
+</body>
+</html>
