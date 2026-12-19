@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping &amp; Retail Vocabulary — Інтерактивний тренажер</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Дружній шрифт Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-cream: #FAF8F5;
+            --pastel-blue: #E6F0FA;
+            --pastel-mint: #E6F4EA;
+            --pastel-yellow: #FFF9E6;
+            --pastel-pink: #FCEEF2;
+            --ink-slate: #2D3436;
+        }
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-cream);
+            color: var(--ink-slate);
+        }
+        .fade-in {
+            animation: fadeIn 0.22s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* 3D-переворот карток */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        /* Інтерактивні слова з підказкою */
+        .word-token {
+            cursor: pointer;
+            border-radius: 6px;
+            padding: 0 3px;
+            border-bottom: 1.5px dashed #94a3b8;
+            transition: all 0.14s ease;
+            display: inline-block;
+        }
+        .word-token:hover {
+            background-color: var(--pastel-blue);
+            color: #1e3a8a;
+            border-bottom-color: #3b82f6;
+        }
+        /* Стан самоперевірки */
+        .check-ok {
+            background-color: #E6F4EA !important;
+            border-color: #2f6f52 !important;
+            color: #1d4d37 !important;
+        }
+        .check-err {
+            background-color: #FCEEF2 !important;
+            border-color: #b84a5e !important;
+            color: #7c2637 !important;
+        }
+        .blank-slot.drag-over {
+            background-color: var(--pastel-mint);
+            border-color: #2f6f52;
+            transform: scale(1.02);
+        }
+        .pulse-rec {
+            animation: pulseRec 1.2s infinite;
+        }
+        @keyframes pulseRec {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(184, 74, 94, 0.35); }
+            50% { box-shadow: 0 0 0 10px rgba(184, 74, 94, 0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Глобальна спливаюча / закріплювана підказка (Tooltip) -->
+    <div id="word-tooltip"
+         onmouseenter="cancelHideTooltip()"
+         onmouseleave="scheduleHideTooltip()"
+         class="fixed z-50 hidden bg-white border-2 border-sky-200 shadow-xl rounded-2xl p-3.5 max-w-[280px] transition-opacity duration-150">
+        <div class="flex items-center justify-between gap-2 mb-1">
+            <span id="tt-word" class="text-base font-black text-slate-900">word</span>
+            <div class="flex items-center gap-1">
+                <button id="tt-speak-btn" type="button" title="Озвучити слово"
+                        class="w-8 h-8 rounded-xl bg-[#E6F0FA] hover:bg-sky-200 text-sky-900 flex items-center justify-center text-sm transition">
+                    🔊
+                </button>
+                <button id="tt-pin-btn" type="button" onclick="togglePinTooltip()" title="Закріпити підказку"
+                        class="px-2 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
+                    📌
+                </button>
+            </div>
+        </div>
+        <div id="tt-ipa" class="text-xs font-bold text-emerald-800 bg-[#E6F4EA] px-2.5 py-0.5 rounded-md inline-block mb-1">/wɜːd/</div>
+        <div id="tt-ua" class="text-sm font-extrabold text-slate-800 leading-snug">переклад</div>
+        <div id="tt-hint" class="text-[11px] text-slate-400 mt-1.5 pt-1 border-t border-slate-100">
+            Натисни на слово, щоб закріпити підказку
+        </div>
+    </div>
+
+    <!-- Шапка тренажера -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 shadow-2xs">
+        <div class="max-w-6xl mx-auto px-4 py-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-[#E6F0FA] border border-sky-200 flex items-center justify-center text-2xl shrink-0">
+                        🛍️
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-black text-slate-900 leading-tight">
+                            Shopping &amp; Retail Vocabulary
+                        </h1>
+                        <p class="text-xs text-slate-500 font-semibold">
+                            Інтерактивний тренажер • Вправи 2, 3, 4 • Самоперевірка та звіт
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Швидкість озвучки та загальний прогрес -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="flex items-center bg-[#FAF8F5] rounded-xl p-1 border border-slate-200">
+                        <button id="rate-10" type="button" onclick="setRate(1.0)"
+                                class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-white transition">
+                            1.0x
+                        </button>
+                        <button id="rate-075" type="button" onclick="setRate(0.75)"
+                                class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition">
+                            🐢 0.75x
+                        </button>
+                    </div>
+                    <div class="px-3 py-1.5 rounded-xl bg-[#E6F4EA] border border-emerald-200 text-xs font-extrabold text-emerald-900">
+                        Самоперевірка: <span id="total-score-badge">0 / 24</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5 вкладок -->
+            <nav class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mt-3.5">
+                <button data-tab="vocab" onclick="switchTab('vocab')" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5">
+                    <span>🃏</span><span>Словник (Картки)</span>
+                </button>
+                <button data-tab="ex2" onclick="switchTab('ex2')" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5">
+                    <span>🧩</span><span>Вправа 2. Пари</span>
+                </button>
+                <button data-tab="ex3" onclick="switchTab('ex3')" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5">
+                    <span>✏️</span><span>Вправа 3. Речення</span>
+                </button>
+                <button data-tab="ex4" onclick="switchTab('ex4')" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5">
+                    <span>🔎</span><span>Вправа 4. Визначення</span>
+                </button>
+                <button data-tab="report" onclick="switchTab('report')" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 col-span-2 sm:col-span-1">
+                    <span>📋</span><span>Звіт для викладача</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Основний контент -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 1: СЛОВНИК (15 КАРТОК)                                   -->
+        <!-- =============================================================== -->
+        <section id="tab-vocab" class="tab-panel fade-in space-y-5">
+            <div class="rounded-3xl bg-[#E6F0FA] border border-sky-200/80 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900">Словник (15 інтерактивних карток)</h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Натисни на картку, щоб перевернути її. Слухай вимову (1.0x / 0.75x) та записуй свій голос на мікрофон для самоперевірки.
+                    </p>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                    <button type="button" onclick="flipAllCards(true)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-xs font-extrabold text-sky-900 transition">
+                        Відкрити всі
+                    </button>
+                    <button type="button" onclick="flipAllCards(false)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-xs font-extrabold text-sky-900 transition">
+                        Сховати
+                    </button>
+                </div>
+            </div>
+
+            <div id="mic-alert" class="hidden rounded-2xl bg-[#FFF9E6] border border-amber-300 px-4 py-3 text-xs sm:text-sm font-bold text-amber-950"></div>
+
+            <div id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 2: ВПРАВА 2. З'ЄДНАЙ СЛОВА З ПЕРЕКЛАДОМ                  -->
+        <!-- =============================================================== -->
+        <section id="tab-ex2" class="tab-panel hidden fade-in space-y-5">
+            <div class="rounded-3xl bg-[#E6F4EA] border border-emerald-200/80 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900">Вправа 2. З’єднай слова з перекладом</h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Вибери слово (1–8) ліворуч, а потім переклад (A–H) праворуч. Повторний клік по з’єднаній парі роз’єднує її. Наведи на слово або клікни для підказки.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <div id="ex2-score" class="px-3.5 py-2 rounded-xl bg-white border border-emerald-200 text-xs sm:text-sm font-black text-emerald-900">
+                        Результат: — / 8
+                    </div>
+                    <button type="button" onclick="checkEx2()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold transition">
+                        ✓ Перевірити
+                    </button>
+                    <button type="button" onclick="resetEx2()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-extrabold text-emerald-900 transition">
+                        ↺ Скинути
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-2xs">
+                    <div class="text-xs font-black uppercase tracking-wider text-sky-800 mb-3 px-1">English (1–8)</div>
+                    <div id="ex2-left" class="space-y-2.5"></div>
+                </div>
+                <div class="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-2xs">
+                    <div class="text-xs font-black uppercase tracking-wider text-emerald-800 mb-3 px-1">Українська (A–H)</div>
+                    <div id="ex2-right" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 3: ВПРАВА 3. ВСТАВ СЛОВА З РАМКИ                        -->
+        <!-- =============================================================== -->
+        <section id="tab-ex3" class="tab-panel hidden fade-in space-y-5">
+            <div class="rounded-3xl bg-[#FFF9E6] border border-amber-200/80 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900">Вправа 3. Встав слова з рамки</h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Перетягни слово з рамки в пропуск або натисни на слово, а потім на пропуск. Можна прослухати кожне речення.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <div id="ex3-score" class="px-3.5 py-2 rounded-xl bg-white border border-amber-200 text-xs sm:text-sm font-black text-amber-900">
+                        Результат: — / 8
+                    </div>
+                    <button type="button" onclick="checkEx3()" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-extrabold transition">
+                        ✓ Перевірити
+                    </button>
+                    <button type="button" onclick="resetEx3()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-amber-50 border border-amber-200 text-xs sm:text-sm font-extrabold text-amber-900 transition">
+                        ↺ Скинути
+                    </button>
+                </div>
+            </div>
+
+            <!-- Банк слів -->
+            <div class="bg-white rounded-3xl border border-amber-200/80 p-4 shadow-2xs">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <span class="text-xs font-black uppercase tracking-wider text-amber-800">Рамка зі словами</span>
+                    <span id="ex3-selected-bank-hint" class="text-xs font-bold text-sky-800"></span>
+                </div>
+                <div id="ex3-bank" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div id="ex3-list" class="space-y-3"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 4: ВПРАВА 4. ВІДГАДАЙ СЛОВО ЗА ВИЗНАЧЕННЯМ              -->
+        <!-- =============================================================== -->
+        <section id="tab-ex4" class="tab-panel hidden fade-in space-y-5">
+            <div class="rounded-3xl bg-[#FCEEF2] border border-rose-200/80 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900">Вправа 4. Відгадай слово за визначенням</h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Впиши англійське слово або вираз за визначенням. Регістр не має значення; приймаються близькі форми (наприклад, <em>customer / customers</em>, <em>shopping mall / mall</em>).
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <div id="ex4-score" class="px-3.5 py-2 rounded-xl bg-white border border-rose-200 text-xs sm:text-sm font-black text-rose-900">
+                        Результат: — / 8
+                    </div>
+                    <button type="button" onclick="checkEx4()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold transition">
+                        ✓ Перевірити
+                    </button>
+                    <button type="button" onclick="resetEx4()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-rose-50 border border-rose-200 text-xs sm:text-sm font-extrabold text-rose-900 transition">
+                        ↺ Скинути
+                    </button>
+                </div>
+            </div>
+
+            <!-- Допоміжний банк слів (згортається, без прямого ключа) -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-2xs">
+                <button type="button" onclick="toggleHintBank()" class="w-full flex items-center justify-between text-left">
+                    <span class="text-xs sm:text-sm font-black text-slate-800">💡 Допоміжний банк слів (натисни, щоб відкрити/сховати)</span>
+                    <span id="hint-bank-toggle-label" class="text-xs font-extrabold text-sky-800">Показати</span>
+                </button>
+                <div id="ex4-hint-bank" class="hidden mt-3 pt-3 border-t border-slate-100 flex flex-wrap gap-2"></div>
+            </div>
+
+            <div id="ex4-list" class="space-y-3"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 5: ЗВІТ ДЛЯ ВИКЛАДАЧА                                  -->
+        <!-- =============================================================== -->
+        <section id="tab-report" class="tab-panel hidden fade-in">
+            <div class="rounded-3xl bg-[#E6F0FA] border-2 border-sky-200 p-5 sm:p-6 shadow-2xs space-y-4">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900">📋 Звіт для викладача</h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Впиши ім’я студентки, натисни <strong>«Скопіювати звіт»</strong> і надішли текст викладачу.
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input id="student-name" type="text" oninput="updateReport()" placeholder="Ім’я студентки (наприклад: Софія)"
+                           class="flex-1 px-4 py-2.5 rounded-xl bg-white border border-sky-300 text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-500">
+                    <button type="button" onclick="copyReport()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition shrink-0">
+                        📋 Скопіювати звіт
+                    </button>
+                </div>
+
+                <div id="copy-toast" class="hidden rounded-xl bg-[#E6F4EA] border border-emerald-300 px-4 py-2.5 text-sm font-extrabold text-emerald-950">
+                    ✅ Звіт скопійовано в буфер обміну!
+                </div>
+
+                <textarea id="report-output" readonly rows="22"
+                          class="w-full p-4 rounded-2xl bg-white border border-sky-200 text-xs sm:text-sm font-mono text-slate-800 focus:outline-none"></textarea>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =====================================================================
+        // 1. СЛОВНИК (15 КАРТОК) ТА ГЛОБАЛЬНА ПІДКАЗКА
+        // =====================================================================
+        const VOCAB_15 = [
+            { en: "receipt", ipa: "/rɪˈsiːt/", ua: "чек", ex: "Keep the receipt in case you want to return it." },
+            { en: "necessity", ipa: "/nəˈses.ə.ti/", ua: "необхідність", ex: "Buying food is a necessity." },
+            { en: "discount", ipa: "/ˈdɪs.kaʊnt/", ua: "знижка", ex: "I got a 30% discount on my new jumper." },
+            { en: "customer", ipa: "/ˈkʌs.tə.mə/", ua: "покупець, клієнт", ex: "There are many customers in this shop." },
+            { en: "price", ipa: "/praɪs/", ua: "ціна", ex: "The price of this jacket is very fair." },
+            { en: "pleasure", ipa: "/ˈpleʒ.ə/", ua: "задоволення", ex: "Shopping here is a real pleasure." },
+            { en: "wardrobe", ipa: "/ˈwɔː.drəʊb/", ua: "гардероб, шафа для одягу", ex: "My sister and I have separate wardrobes." },
+            { en: "huge", ipa: "/hjuːdʒ/", ua: "величезний", ex: "They opened a huge store in the centre." },
+            { en: "expensive", ipa: "/ɪkˈspen.sɪv/", ua: "дорогий", ex: "This dress is very modern, but it is too expensive." },
+            { en: "chain", ipa: "/tʃeɪn/", ua: "мережа (магазинів)", ex: "Silpo is a well-known supermarket chain." },
+            { en: "full of", ipa: "/ˈfʊl əv/", ua: "повний чогось", ex: "This shopping mall is full of various shops." },
+            { en: "separate", ipa: "/ˈsep.ər.ət/", ua: "окремий", ex: "My sister and I have separate wardrobes." },
+            { en: "fit", ipa: "/fɪt/", ua: "підходити за розміром", ex: "These trousers don't fit me." },
+            { en: "shopping mall", ipa: "/ˈʃɒp.ɪŋ mɔːl/", ua: "торговий центр", ex: "We met at the new shopping mall." },
+            { en: "boutique", ipa: "/buːˈtiːk/", ua: "бутик, модний магазин", ex: "She bought a scarf in a small boutique." }
+        ];
+
+        const TOOLTIP_DICT = Object.fromEntries(
+            VOCAB_15.map(item => [item.en.toLowerCase(), { ipa: item.ipa, ua: item.ua, speak: item.en }])
+        );
+        // Додаткові форми для підказок у реченнях
+        TOOLTIP_DICT["customers"] = { ipa: "/ˈkʌs.tə.məz/", ua: "покупці (множина)", speak: "customers" };
+        TOOLTIP_DICT["wardrobes"] = { ipa: "/ˈwɔː.drəʊbz/", ua: "гардероби (множина)", speak: "wardrobes" };
+        TOOLTIP_DICT["trousers"] = { ipa: "/ˈtraʊ.zəz/", ua: "штани", speak: "trousers" };
+        TOOLTIP_DICT["jumper"] = { ipa: "/ˈdʒʌm.pə/", ua: "светр / джемпер", speak: "jumper" };
+        TOOLTIP_DICT["supermarket"] = { ipa: "/ˈsuː.pəˌmɑː.kɪt/", ua: "супермаркет", speak: "supermarket" };
+
+        // =====================================================================
+        // 2. ДАНІ ВПРАВ 2, 3, 4
+        // =====================================================================
+        const EX2_EN = [
+            { num: 1, word: "Receipt", answer: "D" },
+            { num: 2, word: "Necessity", answer: "F" },
+            { num: 3, word: "Discount", answer: "A" },
+            { num: 4, word: "Customer", answer: "C" },
+            { num: 5, word: "Price", answer: "B" },
+            { num: 6, word: "Pleasure", answer: "E" },
+            { num: 7, word: "Wardrobe", answer: "H" },
+            { num: 8, word: "Huge", answer: "G" }
+        ];
+
+        const EX2_UA = [
+            { letter: "A", text: "Знижка" },
+            { letter: "B", text: "Ціна" },
+            { letter: "C", text: "Покупець" },
+            { letter: "D", text: "Чек" },
+            { letter: "E", text: "Задоволення" },
+            { letter: "F", text: "Необхідність" },
+            { letter: "G", text: "Величезний" },
+            { letter: "H", text: "Гардероб" }
+        ];
+
+        const EX3_BANK = [
+            "customers", "discount", "fit", "expensive",
+            "chain", "full of", "necessity", "separate"
+        ];
+
+        const EX3_ITEMS = [
+            { id: 1, before: "This dress is very modern, but it is too ", after: ".", answer: "expensive" },
+            { id: 2, before: "There are many ", after: " in this shop.", answer: "customers" },
+            { id: 3, before: "I got a 30% ", after: " on my new jumper.", answer: "discount" },
+            { id: 4, before: "These trousers don't ", after: " me.", answer: "fit" },
+            { id: 5, before: "This shopping mall is ", after: " various shops.", answer: "full of" },
+            { id: 6, before: "Silpo is a well-known supermarket ", after: ".", answer: "chain" },
+            { id: 7, before: "Buying food is a ", after: ".", answer: "necessity" },
+            { id: 8, before: "My sister and I have ", after: " wardrobes.", answer: "separate" }
+        ];
+
+        const EX4_ITEMS = [
+            { id: 1, def: "A piece of paper that shows what you bought.", answers: ["receipt"] },
+            { id: 2, def: "A person who buys something.", answers: ["customer", "customers"] },
+            { id: 3, def: "A place with many different shops.", answers: ["shopping mall", "mall"] },
+            { id: 4, def: "The money you pay for something.", answers: ["price"] },
+            { id: 5, def: "A reduction in the price.", answers: ["discount"] },
+            { id: 6, def: "A shop that sells fashionable clothes.", answers: ["boutique"] },
+            { id: 7, def: "Something you enjoy.", answers: ["pleasure"] },
+            { id: 8, def: "Something you really need.", answers: ["necessity"] }
+        ];
+
+        const PAIR_BADGES = [
+            "bg-[#E6F0FA] border-sky-400 text-sky-950",
+            "bg-[#E6F4EA] border-emerald-400 text-emerald-950",
+            "bg-[#FFF9E6] border-amber-400 text-amber-950",
+            "bg-[#FCEEF2] border-rose-400 text-rose-950",
+            "bg-violet-100 border-violet-400 text-violet-950",
+            "bg-teal-100 border-teal-400 text-teal-950",
+            "bg-indigo-100 border-indigo-400 text-indigo-950",
+            "bg-cyan-100 border-cyan-400 text-cyan-950"
+        ];
+
+        // =====================================================================
+        // 3. СТАН ДОДАТКУ
+        // =====================================================================
+        let activeTab = "vocab";
+        let speechRate = 1.0;
+
+        // Підказка
+        let tooltipPinned = false;
+        let tooltipHideTimer = null;
+
+        // Мікрофон
+        let recorders = {};
+
+        // Вправа 2
+        let ex2SelectedNum = null;
+        let ex2Links = {}; // num -> letter
+        let ex2Checked = false;
+        let ex2Score = null;
+
+        // Вправа 3
+        let ex3SelectedWord = null;
+        let ex3Fills = {}; // id -> word
+        let ex3Checked = false;
+        let ex3Score = null;
+
+        // Вправа 4
+        let ex4Inputs = {}; // id -> string
+        let ex4Checked = false;
+        let ex4Score = null;
+
+        // =====================================================================
+        // 4. ОЗВУЧКА (WEB SPEECH API)
+        // =====================================================================
+        function setRate(rate) {
+            speechRate = rate;
+            document.getElementById("rate-10").className = rate === 1.0
+                ? "px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-white transition"
+                : "px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition";
+            document.getElementById("rate-075").className = rate === 0.75
+                ? "px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-white transition"
+                : "px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition";
+        }
+
+        function speakEn(text) {
+            if (!("speechSynthesis" in window)) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            const voices = window.speechSynthesis.getVoices();
+            const voice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en-gb"))
+                || voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+            if (voice) utter.voice = voice;
+            utter.lang = voice ? voice.lang : "en-GB";
+            utter.rate = speechRate;
+            window.speechSynthesis.speak(utter);
+        }
+
+        // =====================================================================
+        // 5. НАВІГАЦІЯ
+        // =====================================================================
+        function switchTab(tab) {
+            activeTab = tab;
+            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+            if (!tooltipPinned) hideTooltipNow();
+            document.querySelectorAll(".tab-panel").forEach(el => el.classList.add("hidden"));
+            document.getElementById(`tab-${tab}`).classList.remove("hidden");
+            renderNav();
+            updateReport();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function renderNav() {
+            const styles = {
+                vocab: "bg-[#E6F0FA] text-sky-950 border border-sky-200 hover:bg-sky-100",
+                ex2: "bg-[#E6F4EA] text-emerald-950 border border-emerald-200 hover:bg-emerald-100",
+                ex3: "bg-[#FFF9E6] text-amber-950 border border-amber-200 hover:bg-amber-100",
+                ex4: "bg-[#FCEEF2] text-rose-950 border border-rose-200 hover:bg-rose-100",
+                report: "bg-slate-100 text-slate-800 border border-slate-200 hover:bg-slate-200"
+            };
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                const t = btn.dataset.tab;
+                const extra = t === "report" ? " col-span-2 sm:col-span-1" : "";
+                btn.className = t === activeTab
+                    ? `tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-slate-800 text-white shadow-xs${extra}`
+                    : `tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 ${styles[t]}${extra}`;
+            });
+        }
+
+        // =====================================================================
+        // 6. ГЛОБАЛЬНА ПІДКАЗКА (HOVER + CLICK-TO-PIN)
+        // =====================================================================
+        function wrapInteractiveWords(text) {
+            const keys = Object.keys(TOOLTIP_DICT).sort((a, b) => b.length - a.length);
+            const escaped = keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+            const regex = new RegExp(`\\b(${escaped.join("|")})\\b`, "gi");
+            return text.replace(regex, match => {
+                const lower = match.toLowerCase();
+                if (!TOOLTIP_DICT[lower]) return match;
+                const safe = lower.replace(/'/g, "\\'");
+                return `<span class="word-token"
+                              onmouseenter="showTooltip(event, '${safe}', false)"
+                              onmouseleave="scheduleHideTooltip()"
+                              onclick="showTooltip(event, '${safe}', true)">${match}</span>`;
+            });
+        }
+
+        function showTooltip(event, key, pin = false) {
+            event.stopPropagation();
+            cancelHideTooltip();
+            const entry = TOOLTIP_DICT[key];
+            if (!entry) return;
+            if (pin) tooltipPinned = true;
+
+            const tt = document.getElementById("word-tooltip");
+            document.getElementById("tt-word").textContent = key;
+            document.getElementById("tt-ipa").textContent = entry.ipa;
+            document.getElementById("tt-ua").textContent = entry.ua;
+            document.getElementById("tt-hint").textContent = tooltipPinned
+                ? "Закріплено 📌 (натисни поза підказкою, щоб закрити)"
+                : "Натисни на слово, щоб закріпити підказку";
+            document.getElementById("tt-pin-btn").className = tooltipPinned
+                ? "px-2 h-8 rounded-xl bg-sky-600 text-white text-xs font-extrabold transition"
+                : "px-2 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition";
+            document.getElementById("tt-speak-btn").onclick = e => {
+                e.stopPropagation();
+                speakEn(entry.speak);
+            };
+
+            tt.classList.remove("hidden");
+            const rect = event.currentTarget.getBoundingClientRect();
+            const ttRect = tt.getBoundingClientRect();
+            let top = rect.top - ttRect.height - 8;
+            let left = rect.left + (rect.width / 2) - (ttRect.width / 2);
+            if (top < 10) top = rect.bottom + 8;
+            if (left < 10) left = 10;
+            if (left + ttRect.width > window.innerWidth - 10) left = window.innerWidth - ttRect.width - 10;
+            tt.style.top = `${top}px`;
+            tt.style.left = `${left}px`;
+        }
+
+        function togglePinTooltip() {
+            tooltipPinned = !tooltipPinned;
+            document.getElementById("tt-hint").textContent = tooltipPinned
+                ? "Закріплено 📌 (натисни поза підказкою, щоб закрити)"
+                : "Натисни на слово, щоб закріпити підказку";
+            document.getElementById("tt-pin-btn").className = tooltipPinned
+                ? "px-2 h-8 rounded-xl bg-sky-600 text-white text-xs font-extrabold transition"
+                : "px-2 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition";
+        }
+
+        function scheduleHideTooltip() {
+            if (tooltipPinned) return;
+            cancelHideTooltip();
+            tooltipHideTimer = setTimeout(() => document.getElementById("word-tooltip").classList.add("hidden"), 200);
+        }
+
+        function cancelHideTooltip() {
+            if (tooltipHideTimer) { clearTimeout(tooltipHideTimer); tooltipHideTimer = null; }
+        }
+
+        function hideTooltipNow() {
+            cancelHideTooltip();
+            tooltipPinned = false;
+            document.getElementById("word-tooltip").classList.add("hidden");
+        }
+
+        document.addEventListener("click", e => {
+            const tt = document.getElementById("word-tooltip");
+            if (tooltipPinned && !tt.contains(e.target) && !e.target.classList.contains("word-token")) {
+                hideTooltipNow();
+            }
+        });
+
+        // =====================================================================
+        // 7. СЛОВНИК (15 КАРТОК) ТА МІКРОФОН
+        // =====================================================================
+        function renderVocab() {
+            const grid = document.getElementById("vocab-grid");
+            grid.innerHTML = VOCAB_15.map((item, idx) => {
+                const safeId = item.en.replace(/\s+/g, "_");
+                return `
+                    <div class="perspective-1000 h-56 cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                        <div class="card-inner relative w-full h-full transform-style-3d rounded-2xl shadow-2xs">
+                            <!-- Лицьовий бік -->
+                            <div class="absolute inset-0 backface-hidden bg-white border-2 border-sky-100 hover:border-sky-300 rounded-2xl p-4 flex flex-col justify-between transition">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-black text-slate-400">#${idx + 1}</span>
+                                    <button type="button" onclick="event.stopPropagation(); speakEn('${item.en}')"
+                                            class="w-8 h-8 rounded-xl bg-[#E6F0FA] hover:bg-sky-200 text-sky-900 flex items-center justify-center text-sm transition">🔊</button>
+                                </div>
+                                <div class="text-center my-auto">
+                                    <div class="text-xl font-black text-slate-900">${item.en}</div>
+                                    <div class="text-xs font-bold text-emerald-800 bg-[#E6F4EA] px-2.5 py-0.5 rounded-md inline-block mt-1">${item.ipa}</div>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100" onclick="event.stopPropagation()">
+                                    <button id="rec-btn-${safeId}" type="button" onclick="toggleRecord('${safeId}', '${item.en}')"
+                                            class="px-2.5 py-1 rounded-lg bg-[#FCEEF2] hover:bg-rose-100 border border-rose-200 text-rose-900 text-[11px] font-extrabold transition">
+                                        🎙️ Запис
+                                    </button>
+                                    <audio id="rec-audio-${safeId}" controls class="hidden h-7 max-w-[140px]"></audio>
+                                    <span class="text-[11px] font-bold text-slate-400">Перевернути ↻</span>
+                                </div>
+                            </div>
+                            <!-- Зворотний бік -->
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-[#FFF9E6] border-2 border-amber-200 rounded-2xl p-4 flex flex-col justify-between">
+                                <div class="text-xs font-black text-sky-900">${item.en}</div>
+                                <div class="text-center my-auto">
+                                    <div class="text-lg font-black text-slate-900 mb-1">${item.ua}</div>
+                                    <p class="text-xs italic text-slate-700 leading-snug">«${item.ex}»</p>
+                                </div>
+                                <div class="text-center text-[11px] font-bold text-amber-800">Повернути ↺</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function flipAllCards(open) {
+            document.querySelectorAll("#vocab-grid .card-inner").forEach(el => {
+                if (open) el.classList.add("rotate-y-180");
+                else el.classList.remove("rotate-y-180");
+            });
+        }
+
+        async function toggleRecord(safeId, label) {
+            const alertBox = document.getElementById("mic-alert");
+            const btn = document.getElementById(`rec-btn-${safeId}`);
+            const audio = document.getElementById(`rec-audio-${safeId}`);
+
+            if (recorders[safeId] && recorders[safeId].recorder.state === "recording") {
+                recorders[safeId].recorder.stop();
+                return;
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                alertBox.classList.remove("hidden");
+                alertBox.textContent = "Ваш браузер не підтримує запис з мікрофона. Спробуйте Chrome або Safari.";
+                return;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const chunks = [];
+                const recorder = new MediaRecorder(stream);
+                recorders[safeId] = { recorder, chunks, label };
+
+                recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+                recorder.onstop = () => {
+                    stream.getTracks().forEach(t => t.stop());
+                    const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+                    if (recorders[safeId].url) URL.revokeObjectURL(recorders[safeId].url);
+                    const url = URL.createObjectURL(blob);
+                    recorders[safeId].url = url;
+                    audio.src = url;
+                    audio.classList.remove("hidden");
+                    btn.classList.remove("pulse-rec", "bg-rose-600", "text-white");
+                    btn.classList.add("bg-[#FCEEF2]", "text-rose-900");
+                    btn.textContent = "🎙️ Ще раз";
+                    updateReport();
+                };
+                recorder.start();
+                btn.classList.remove("bg-[#FCEEF2]", "text-rose-900");
+                btn.classList.add("bg-rose-600", "text-white", "pulse-rec");
+                btn.textContent = "⏹ Стоп";
+            } catch (err) {
+                alertBox.classList.remove("hidden");
+                alertBox.textContent = "Не вдалося отримати доступ до мікрофона. Перевірте дозволи браузера.";
+            }
+        }
+
+        // =====================================================================
+        // 8. ВПРАВА 2. З'ЄДНАЙ СЛОВА З ПЕРЕКЛАДОМ
+        // =====================================================================
+        function renderEx2() {
+            const left = document.getElementById("ex2-left");
+            const right = document.getElementById("ex2-right");
+
+            left.innerHTML = EX2_EN.map((item, idx) => {
+                const letter = ex2Links[item.num];
+                const isSelected = ex2SelectedNum === item.num;
+                let cls = "w-full text-left px-4 py-3 rounded-2xl border-2 text-sm font-black transition flex items-center justify-between gap-2 ";
+
+                if (ex2Checked) {
+                    const ok = letter === item.answer;
+                    cls += ok ? "check-ok " : "check-err ";
+                } else if (letter) {
+                    cls += PAIR_BADGES[idx % PAIR_BADGES.length] + " ";
+                } else if (isSelected) {
+                    cls += "bg-[#E6F0FA] border-sky-500 text-sky-950 ring-2 ring-sky-200 ";
+                } else {
+                    cls += "bg-[#FAF8F5] hover:bg-[#E6F0FA] border-slate-200 text-slate-900 ";
+                }
+
+                const key = item.word.toLowerCase();
+                return `
+                    <div class="${cls}" onclick="clickEx2Left(${item.num})">
+                        <div class="flex items-center gap-2">
+                            <span>${item.num}.</span>
+                            <span class="word-token"
+                                  onmouseenter="showTooltip(event, '${key}', false)"
+                                  onmouseleave="scheduleHideTooltip()"
+                                  onclick="event.stopPropagation(); showTooltip(event, '${key}', true); speakEn('${item.word}');">${item.word}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="event.stopPropagation(); speakEn('${item.word}')" class="text-xs px-1.5 py-0.5 rounded bg-white/80 border border-slate-200">🔊</button>
+                            <span class="text-xs font-black px-2 py-0.5 rounded-md bg-white/90 border border-slate-200">
+                                ${letter || "—"}${ex2Checked && letter !== item.answer ? ` → ${item.answer}` : ""}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            right.innerHTML = EX2_UA.map(item => {
+                const matchedEntry = Object.entries(ex2Links).find(([, l]) => l === item.letter);
+                const num = matchedEntry ? Number(matchedEntry[0]) : null;
+                let cls = "w-full text-left px-4 py-3 rounded-2xl border-2 text-sm font-bold transition flex items-center justify-between gap-2 ";
+
+                if (ex2Checked && num) {
+                    const expectedLetter = EX2_EN.find(e => e.num === num)?.answer;
+                    cls += (expectedLetter === item.letter) ? "check-ok " : "check-err ";
+                } else if (num) {
+                    cls += PAIR_BADGES[(num - 1) % PAIR_BADGES.length] + " ";
+                } else {
+                    cls += "bg-[#FAF8F5] hover:bg-[#E6F4EA] border-slate-200 text-slate-800 ";
+                }
+
+                return `
+                    <button type="button" onclick="clickEx2Right('${item.letter}')" class="${cls}">
+                        <span><strong>${item.letter}.</strong> ${item.text}</span>
+                        <span class="text-xs font-black px-2 py-0.5 rounded-md bg-white/90 border border-slate-200">${num ? `#${num}` : ""}</span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function clickEx2Left(num) {
+            ex2Checked = false;
+            if (ex2Links[num] && ex2SelectedNum === num) {
+                delete ex2Links[num];
+                ex2SelectedNum = null;
+            } else {
+                ex2SelectedNum = (ex2SelectedNum === num) ? null : num;
+            }
+            renderEx2();
+            updateReport();
+        }
+
+        function clickEx2Right(letter) {
+            if (!ex2SelectedNum) return;
+            ex2Checked = false;
+            Object.keys(ex2Links).forEach(k => {
+                if (ex2Links[k] === letter) delete ex2Links[k];
+            });
+            ex2Links[ex2SelectedNum] = letter;
+            ex2SelectedNum = null;
+            renderEx2();
+            updateReport();
+        }
+
+        function checkEx2() {
+            let correct = 0;
+            EX2_EN.forEach(item => {
+                if (ex2Links[item.num] === item.answer) correct++;
+            });
+            ex2Checked = true;
+            ex2Score = correct;
+            document.getElementById("ex2-score").textContent = `Результат: ${correct} / 8`;
+            renderEx2();
+            updateTotalScoreBadge();
+            updateReport();
+        }
+
+        function resetEx2() {
+            ex2SelectedNum = null;
+            ex2Links = {};
+            ex2Checked = false;
+            ex2Score = null;
+            document.getElementById("ex2-score").textContent = "Результат: — / 8";
+            renderEx2();
+            updateTotalScoreBadge();
+            updateReport();
+        }
+
+        // =====================================================================
+        // 9. ВПРАВА 3. ВСТАВ СЛОВА З РАМКИ
+        // =====================================================================
+        function renderEx3Bank() {
+            const usedWords = new Set(Object.values(ex3Fills).filter(Boolean));
+            const hint = document.getElementById("ex3-selected-bank-hint");
+            hint.textContent = ex3SelectedWord ? `Обрано: «${ex3SelectedWord}» — натисни на пропуск` : "";
+
+            document.getElementById("ex3-bank").innerHTML = EX3_BANK.map(word => {
+                const isUsed = usedWords.has(word);
+                const isSelected = ex3SelectedWord === word;
+                const key = word.toLowerCase();
+                let cls = "px-3.5 py-1.5 rounded-xl border-2 text-sm font-extrabold transition flex items-center gap-1.5 ";
+                if (isUsed) cls += "bg-slate-100 border-slate-200 text-slate-400 ";
+                else if (isSelected) cls += "bg-sky-600 border-sky-600 text-white ";
+                else cls += "bg-[#FFF9E6] hover:bg-amber-100 border-amber-300 text-slate-900 ";
+
+                return `
+                    <button type="button" draggable="${!isUsed}"
+                            ondragstart="handleEx3DragStart(event, '${word}')"
+                            onclick="clickEx3BankWord('${word}', ${isUsed})"
+                            class="${cls}">
+                        <span class="word-token"
+                              onmouseenter="showTooltip(event, '${key}', false)"
+                              onmouseleave="scheduleHideTooltip()"
+                              onclick="event.stopPropagation(); showTooltip(event, '${key}', true);">${word}</span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function clickEx3BankWord(word, isUsed) {
+            if (isUsed) return;
+            ex3SelectedWord = (ex3SelectedWord === word) ? null : word;
+            renderEx3Bank();
+        }
+
+        function handleEx3DragStart(event, word) {
+            event.dataTransfer.setData("text/plain", word);
+        }
+
+        function handleEx3DragOver(event) {
+            event.preventDefault();
+            event.currentTarget.classList.add("drag-over");
+        }
+
+        function handleEx3DragLeave(event) {
+            event.currentTarget.classList.remove("drag-over");
+        }
+
+        function handleEx3Drop(event, id) {
+            event.preventDefault();
+            event.currentTarget.classList.remove("drag-over");
+            const word = event.dataTransfer.getData("text/plain");
+            if (!word) return;
+            assignEx3Word(id, word);
+        }
+
+        function assignEx3Word(id, word) {
+            ex3Checked = false;
+            Object.keys(ex3Fills).forEach(k => {
+                if (ex3Fills[k] === word) delete ex3Fills[k];
+            });
+            ex3Fills[id] = word;
+            ex3SelectedWord = null;
+            renderEx3Bank();
+            renderEx3List();
+            updateReport();
+        }
+
+        function clickEx3Slot(id) {
+            ex3Checked = false;
+            if (ex3SelectedWord) {
+                assignEx3Word(id, ex3SelectedWord);
+            } else if (ex3Fills[id]) {
+                delete ex3Fills[id];
+                renderEx3Bank();
+                renderEx3List();
+                updateReport();
+            }
+        }
+
+        function renderEx3List() {
+            document.getElementById("ex3-list").innerHTML = EX3_ITEMS.map(item => {
+                const val = ex3Fills[item.id] || "";
+                const ok = val.toLowerCase() === item.answer.toLowerCase();
+                let slotCls = "blank-slot inline-flex items-center px-3 py-0.5 rounded-xl border-2 border-dashed min-w-[110px] justify-center font-black text-sm cursor-pointer transition ";
+                if (ex3Checked) slotCls += ok ? "check-ok border-solid " : "check-err border-solid ";
+                else if (val) slotCls += "bg-[#E6F0FA] border-sky-400 border-solid text-sky-950 ";
+                else slotCls += "bg-[#FAF8F5] border-amber-300 text-slate-400 ";
+
+                const fullSentence = `${item.before}${val || item.answer}${item.after}`;
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed">
+                            <span class="text-amber-700 mr-1.5">${item.id}.</span>
+                            <span>${wrapInteractiveWords(item.before)}</span>
+                            <span ondragover="handleEx3DragOver(event)"
+                                  ondragleave="handleEx3DragLeave(event)"
+                                  ondrop="handleEx3Drop(event, ${item.id})"
+                                  onclick="clickEx3Slot(${item.id})"
+                                  class="${slotCls}">${val || "____"}</span>
+                            <span>${wrapInteractiveWords(item.after)}</span>
+                            ${ex3Checked && !ok ? `<span class="ml-2 text-xs font-black text-rose-800 bg-[#FCEEF2] px-2 py-0.5 rounded-md">Правильно: ${item.answer}</span>` : ""}
+                        </div>
+                        <button type="button" onclick="speakEn('${fullSentence.replace(/'/g, "\\'")}')"
+                                class="w-9 h-9 rounded-xl bg-[#E6F0FA] hover:bg-sky-200 text-sky-900 flex items-center justify-center text-sm shrink-0 transition">
+                            🔊
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function checkEx3() {
+            let correct = 0;
+            EX3_ITEMS.forEach(item => {
+                if ((ex3Fills[item.id] || "").toLowerCase() === item.answer.toLowerCase()) correct++;
+            });
+            ex3Checked = true;
+            ex3Score = correct;
+            document.getElementById("ex3-score").textContent = `Результат: ${correct} / 8`;
+            renderEx3List();
+            updateTotalScoreBadge();
+            updateReport();
+        }
+
+        function resetEx3() {
+            ex3SelectedWord = null;
+            ex3Fills = {};
+            ex3Checked = false;
+            ex3Score = null;
+            document.getElementById("ex3-score").textContent = "Результат: — / 8";
+            renderEx3Bank();
+            renderEx3List();
+            updateTotalScoreBadge();
+            updateReport();
+        }
+
+        // =====================================================================
+        // 10. ВПРАВА 4. ВІДГАДАЙ СЛОВО ЗА ВИЗНАЧЕННЯМ
+        // =====================================================================
+        function renderHintBank() {
+            const shuffled = [...VOCAB_15].map(v => v.en).sort((a, b) => a.localeCompare(b));
+            document.getElementById("ex4-hint-bank").innerHTML = shuffled.map(w => `
+                <span class="px-3 py-1 rounded-xl bg-[#FAF8F5] border border-slate-200 text-xs font-extrabold text-slate-700">${w}</span>
+            `).join("");
+        }
+
+        function toggleHintBank() {
+            const el = document.getElementById("ex4-hint-bank");
+            const label = document.getElementById("hint-bank-toggle-label");
+            const isHidden = el.classList.contains("hidden");
+            el.classList.toggle("hidden", !isHidden);
+            label.textContent = isHidden ? "Сховати" : "Показати";
+        }
+
+        function normalizeGuess(s) {
+            return (s || "").toLowerCase().trim().replace(/\s+/g, " ");
+        }
+
+        function renderEx4() {
+            document.getElementById("ex4-list").innerHTML = EX4_ITEMS.map(item => {
+                const val = ex4Inputs[item.id] || "";
+                const ok = item.answers.includes(normalizeGuess(val));
+                let inputCls = "w-full sm:w-64 px-3.5 py-2 rounded-xl border-2 text-sm font-extrabold focus:outline-none transition ";
+                if (ex4Checked) inputCls += ok ? "check-ok " : "check-err ";
+                else inputCls += "bg-[#FAF8F5] border-slate-300 focus:border-rose-400 focus:bg-white ";
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div class="flex items-start gap-2.5">
+                            <span class="text-sm font-black text-rose-700 mt-0.5">${item.id}.</span>
+                            <div>
+                                <p class="text-sm sm:text-base font-bold text-slate-800">${wrapInteractiveWords(item.def)}</p>
+                                ${ex4Checked && !ok ? `<p class="text-xs font-black text-rose-800 mt-1">Очікувана відповідь: ${item.answers[0]}</p>` : ""}
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button type="button" onclick="speakEn('${item.def.replace(/'/g, "\\'")}')"
+                                    class="w-9 h-9 rounded-xl bg-[#E6F0FA] hover:bg-sky-200 text-sky-900 flex items-center justify-center text-sm transition">
+                                🔊
+                            </button>
+                            <input type="text" value="${val.replace(/"/g, "&quot;")}"
+                                   oninput="ex4Checked = false; ex4Inputs[${item.id}] = this.value; updateReport();"
+                                   placeholder="Впиши слово..."
+                                   class="${inputCls}">
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function checkEx4() {
+            let correct = 0;
+            EX4_ITEMS.forEach(item => {
+                if (item.answers.includes(normalizeGuess(ex4Inputs[item.id]))) correct++;
+            });
+            ex4Checked = true;
+            ex4Score = correct;
+            document.getElementById("ex4-score").textContent = `Результат: ${correct} / 8`;
+            renderEx4();
+            updateTotalScoreBadge();
+            updateReport();
+        }
+
+        function resetEx4() {
+            ex4Inputs = {};
+            ex4Checked = false;
+            ex4Score = null;
+            document.getElementById("ex4-score").textContent = "Результат: — / 8";
+            renderEx4();
+            updateTotalScoreBadge();
+            updateReport();
+        }
+
+        // =====================================================================
+        // 11. ЗАГАЛЬНИЙ БАЛ ТА ЗВІТ ДЛЯ ВИКЛАДАЧА
+        // =====================================================================
+        function updateTotalScoreBadge() {
+            const sum = (ex2Score || 0) + (ex3Score || 0) + (ex4Score || 0);
+            document.getElementById("total-score-badge").textContent = `${sum} / 24`;
+        }
+
+        function updateReport() {
+            const name = document.getElementById("student-name")?.value.trim() || "Не вказано";
+            const s2 = ex2Score !== null ? `${ex2Score}/8` : "не перевірено";
+            const s3 = ex3Score !== null ? `${ex3Score}/8` : "не перевірено";
+            const s4 = ex4Score !== null ? `${ex4Score}/8` : "не перевірено";
+            const total = (ex2Score || 0) + (ex3Score || 0) + (ex4Score || 0);
+
+            const recList = Object.values(recorders).filter(r => r.url).map(r => r.label);
+            const recText = recList.length ? recList.join(", ") : "не записано";
+
+            const r2 = EX2_EN.map(e => `  ${e.num}. ${e.word} -> ${ex2Links[e.num] || "—"} (очікувано: ${e.answer})`).join("\n");
+            const r3 = EX3_ITEMS.map(e => `  ${e.id}. ${e.before}[${ex3Fills[e.id] || "___"}]${e.after} (очікувано: ${e.answer})`).join("\n");
+            const r4 = EX4_ITEMS.map(e => `  ${e.id}. "${ex4Inputs[e.id] || "—"}" (очікувано: ${e.answers[0]})`).join("\n");
+
+            document.getElementById("report-output").value =
+`Звіт студентки: ${name}
+Тема: Shopping & Retail Vocabulary (Вправи 2, 3, 4)
+Самоперевірка: Вправа 2 — ${s2} | Вправа 3 — ${s3} | Вправа 4 — ${s4} | Разом: ${total}/24
+Записи вимови на мікрофон: ${recText}
+
+=== Вправа 2. З'єднай слова з перекладом ===
+${r2}
+
+=== Вправа 3. Встав слова з рамки ===
+${r3}
+
+=== Вправа 4. Відгадай слово за визначенням ===
+${r4}`;
+        }
+
+        function copyReport() {
+            updateReport();
+            const ta = document.getElementById("report-output");
+            ta.select();
+            ta.setSelectionRange(0, 99999);
+            try {
+                document.execCommand("copy");
+                const toast = document.getElementById("copy-toast");
+                toast.classList.remove("hidden");
+                setTimeout(() => toast.classList.add("hidden"), 4000);
+            } catch (e) {}
+        }
+
+        // =====================================================================
+        // 12. ІНІЦІАЛІЗАЦІЯ
+        // =====================================================================
+        window.addEventListener("DOMContentLoaded", () => {
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.getVoices();
+                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+            }
+            renderNav();
+            renderVocab();
+            renderEx2();
+            renderEx3Bank();
+            renderEx3List();
+            renderHintBank();
+            renderEx4();
+            updateTotalScoreBadge();
+            updateReport();
+        });
+    </script>
+</body>
+</html>
