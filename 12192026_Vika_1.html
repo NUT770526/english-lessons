@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Monster on the Map — Інтерактивний урок (5 клас)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Сучасний дружній шрифт -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #fef9e7; /* М'який пастельно-жовтий */
+            color: #1e293b;
+        }
+        /* Інтерактивні слова в транскрипті */
+        .word-token {
+            cursor: pointer;
+            border-radius: 6px;
+            padding: 1px 4px;
+            transition: all 0.14s ease;
+            display: inline-block;
+            border-bottom: 1.5px dashed #cbd5e1;
+        }
+        .word-token:hover {
+            background-color: #eaf4fb;
+            color: #0369a1;
+            border-bottom-color: #38bdf8;
+        }
+        /* Виділена активна репліка під час озвучки */
+        .active-line-card {
+            background-color: #eaf7f0 !important;
+            border-color: #6ee7b7 !important;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.15);
+        }
+        /* Шторка для транскрипту */
+        .transcript-curtain {
+            background: linear-gradient(135deg, #fdf0f5 0%, #eaf4fb 50%, #eaf7f0 100%);
+            border: 2px dashed #bae6fd;
+        }
+        /* 3D-переворот карток */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.52s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        /* Плавна поява вкладок */
+        .fade-in {
+            animation: fadeIn 0.22s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Спливаюча підказка (Tooltip) з перекладом, IPA та озвучкою -->
+    <div id="word-tooltip"
+         onmouseenter="cancelHideTooltip()"
+         onmouseleave="scheduleHideTooltip()"
+         class="fixed z-50 hidden pointer-events-auto bg-white border-2 border-sky-200 shadow-xl rounded-2xl p-3.5 max-w-[270px] transition-opacity duration-150">
+        <div class="flex items-center justify-between gap-3 mb-1">
+            <span id="tt-word" class="text-lg font-extrabold text-slate-900">word</span>
+            <button id="tt-speak-btn" type="button" title="Прослухати слово"
+                    class="w-9 h-9 rounded-xl bg-[#eaf4fb] hover:bg-sky-200 text-sky-900 flex items-center justify-center transition shrink-0 text-sm">
+                🔊
+            </button>
+        </div>
+        <div id="tt-ipa" class="text-xs font-bold text-emerald-700 bg-[#eaf7f0] px-2.5 py-0.5 rounded-md inline-block mb-1.5">/wɜːd/</div>
+        <div id="tt-ua" class="text-sm font-extrabold text-slate-800 leading-snug">переклад</div>
+        <div class="text-[11px] text-slate-400 mt-1.5 pt-1 border-t border-slate-100">Натисни на слово або 🔊, щоб почути</div>
+    </div>
+
+    <!-- Шапка уроку -->
+    <header class="bg-white/95 border-b border-amber-200/80 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-5xl mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-[#eaf4fb] border border-sky-200 text-2xl flex items-center justify-center shadow-xs shrink-0">
+                        🗺️
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">The Monster on the Map</h1>
+                        <p class="text-xs sm:text-sm text-slate-600 font-semibold">Інтерактивний урок англійської • 5 клас • JustSchool</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 bg-[#fdf0f5] px-3.5 py-1.5 rounded-xl border border-pink-200 text-xs font-extrabold text-pink-900 self-start md:self-auto">
+                    <span>👧 Girl</span>
+                    <span class="text-pink-400">&amp;</span>
+                    <span>👦 Boy</span>
+                    <span class="text-pink-400 ml-1">• 12 реплік</span>
+                </div>
+            </div>
+
+            <!-- 4 вкладки навігації -->
+            <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-4">
+                <button onclick="switchTab('media')" data-tab="media" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-emerald-500 text-white shadow-xs">
+                    <span>🎧</span>
+                    <span>1. Відео, Аудіо та Текст</span>
+                </button>
+                <button onclick="switchTab('vocab')" data-tab="vocab" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-[#eaf4fb] hover:bg-sky-100 text-slate-700 border border-sky-200">
+                    <span>📚</span>
+                    <span>2. Словник (Картки)</span>
+                </button>
+                <button onclick="switchTab('ex13')" data-tab="ex13" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-[#fdf0f5] hover:bg-pink-100 text-slate-700 border border-pink-200">
+                    <span>✏️</span>
+                    <span>3. Вправи 1–3</span>
+                </button>
+                <button onclick="switchTab('ex46')" data-tab="ex46" class="nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-[#fef9e7] hover:bg-amber-100 text-slate-700 border border-amber-200">
+                    <span>🧩</span>
+                    <span>4. Вправи 4–6 та Звіт</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Основний вміст -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 1: ВІДЕО, АУДІО ТА ТЕКСТ                                -->
+        <!-- =============================================================== -->
+        <section id="tab-media" class="tab-panel fade-in space-y-6">
+            <!-- Кнопка-посилання на оригінальне відео -->
+            <div class="bg-[#eaf4fb] border border-sky-200 rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-white border border-sky-200 flex items-center justify-center text-xl shrink-0">
+                        🎬
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-800">Крок 1: Подивись мультфільм</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                            Відкрий оригінальне відео «The Monster on the Map» на Google Drive, подивись і послухай уважно!
+                        </p>
+                    </div>
+                </div>
+                <a href="https://drive.google.com/file/d/13CgwbO_zuFnKNdm9nlQ6W5UEDXWwIkL3/view?usp=sharing"
+                   target="_blank" rel="noopener noreferrer"
+                   class="px-5 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white text-sm font-extrabold shadow-xs transition text-center shrink-0">
+                    ▶️ Дивитись відео на Drive
+                </a>
+            </div>
+
+            <!-- Вбудований аудіоплеєр (Web Speech API) -->
+            <div class="bg-[#eaf7f0] border border-emerald-200 rounded-3xl p-5 sm:p-6 shadow-xs">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                            <span>🔊</span>
+                            <span>Крок 2: Прослухай діалог</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                            Різні голоси для <strong>Girl</strong> та <strong>Boy</strong>. Обирай зручну швидкість і слухай!
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Вибір швидкості -->
+                        <div class="flex items-center bg-white rounded-xl p-1 border border-emerald-200">
+                            <button id="rate-075" onclick="setGlobalRate(0.75)" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-900 transition">
+                                🐢 0.75x Повільно
+                            </button>
+                            <button id="rate-100" onclick="setGlobalRate(1.0)" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition">
+                                ▶️ 1.0x Звичайно
+                            </button>
+                        </div>
+
+                        <button onclick="playFullDialogue()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
+                            ▶ Слухати все
+                        </button>
+                        <button onclick="togglePauseDialogue()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-sky-900 border border-sky-200 text-xs sm:text-sm font-extrabold transition">
+                            ⏸ Пауза / Далі
+                        </button>
+                        <button onclick="stopAllSpeech()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-slate-200 text-xs sm:text-sm font-extrabold transition">
+                            ⏹ Стоп
+                        </button>
+                    </div>
+                </div>
+                <div id="audio-status-bar" class="hidden mt-3 px-3.5 py-2 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-emerald-900"></div>
+            </div>
+
+            <!-- Блок із транскриптом за шторкою -->
+            <div class="bg-white rounded-3xl border-2 border-sky-100 shadow-xs overflow-hidden">
+                <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-extrabold text-slate-800 text-sm sm:text-base">📄 Текст діалогу (Транскрипт)</span>
+                        <span class="text-xs text-slate-500 font-semibold">— наведи курсор на слово для перекладу</span>
+                    </div>
+                    <button id="toggle-transcript-btn" onclick="toggleTranscript()" class="px-4 py-1.5 rounded-xl bg-white hover:bg-[#eaf4fb] border border-sky-200 text-xs font-extrabold text-sky-800 transition">
+                        Показати транскрипт
+                    </button>
+                </div>
+
+                <!-- Шторка (текст схований спочатку) -->
+                <div id="transcript-curtain" class="transcript-curtain p-8 sm:p-12 text-center">
+                    <div class="w-16 h-16 rounded-2xl bg-white border border-sky-200 shadow-xs flex items-center justify-center text-3xl mx-auto mb-3">
+                        🙉
+                    </div>
+                    <h3 class="text-xl font-extrabold text-slate-800 mb-2">Спочатку послухай діалог без тексту!</h3>
+                    <p class="text-sm text-slate-600 max-w-md mx-auto mb-5 leading-relaxed">
+                        Спробуй вловити, про кого йде мова і скільки чого має монстр. Коли будеш готова — відкрий текст і досліджуй кожне слово!
+                    </p>
+                    <button onclick="openTranscript()" class="px-6 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm shadow-xs transition">
+                        Показати транскрипт
+                    </button>
+                </div>
+
+                <!-- Репліки діалогу -->
+                <div id="transcript-content" class="hidden p-4 sm:p-6 space-y-3 bg-[#fcfcfd]"></div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 2: СЛОВНИК (КАРТКИ)                                      -->
+        <!-- =============================================================== -->
+        <section id="tab-vocab" class="tab-panel hidden fade-in space-y-6">
+            <div class="bg-[#eaf4fb] border border-sky-200 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-800">Словник уроку (13 чарівних карток)</h2>
+                    <p class="text-sm text-slate-600 mt-1">Натисни на картку, щоб перевернути її та побачити переклад українською і приклад із діалогу!</p>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                    <button onclick="flipAllVocab(true)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-xs font-extrabold text-slate-700 transition">
+                        Показати всі переклади
+                    </button>
+                    <button onclick="flipAllVocab(false)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-xs font-extrabold text-slate-700 transition">
+                        Сховати
+                    </button>
+                </div>
+            </div>
+
+            <div id="vocab-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 3: ВПРАВИ 1–3 (БЕЗ АВТОПЕРЕВІРКИ)                        -->
+        <!-- =============================================================== -->
+        <section id="tab-ex13" class="tab-panel hidden fade-in space-y-6">
+            <div class="bg-[#fdf0f5] border border-pink-200 rounded-3xl p-5">
+                <h2 class="text-xl font-extrabold text-slate-800">Інтерактивні вправи 1–3</h2>
+                <p class="text-sm text-slate-600 mt-1">
+                    Усі твої відповіді автоматично зберігаються і потрапляють у <strong>«Звіт для вчителя»</strong> у вкладці 4. Не поспішай і думай уважно!
+                </p>
+            </div>
+
+            <!-- Вправа 1: True / False -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-pink-100 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-[#fdf0f5] text-pink-800 font-black flex items-center justify-center text-sm">1</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Правда чи неправда? (True / False)</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Обери <strong>True</strong> (правда) або <strong>False</strong> (неправда) для кожного речення.</p>
+                <div id="ex1-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Вправа 2: Скільки чого у монстра? -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sky-100 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-[#eaf4fb] text-sky-800 font-black flex items-center justify-center text-sm">2</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Скільки чого у монстра?</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Обери правильне число (або «немає / 0») зі списку для кожної частини тіла.</p>
+                <div id="ex2-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+
+            <!-- Вправа 3: Граматика has got / hasn't got / have got -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-emerald-100 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-[#eaf7f0] text-emerald-800 font-black flex items-center justify-center text-sm">3</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Граматика: has got / hasn’t got / have got</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Встав правильну граматичну форму у речення з діалогу.</p>
+                <div id="ex3-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 4: ВПРАВИ 4–6 ТА ЗВІТ ДЛЯ ВЧИТЕЛЯ                        -->
+        <!-- =============================================================== -->
+        <section id="tab-ex46" class="tab-panel hidden fade-in space-y-6">
+            <!-- Вправа 4: Word Order -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-amber-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-[#fef9e7] text-amber-800 font-black flex items-center justify-center text-sm">4</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Склади речення (Word Order)</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Натискай на слова по черзі, щоб скласти правильне речення. Щоб прибрати слово — натисни на нього вгорі.</p>
+                <div id="ex4-list" class="space-y-4"></div>
+            </div>
+
+            <!-- Вправа 5: Знайди пари -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sky-200 shadow-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-[#eaf4fb] text-sky-800 font-black flex items-center justify-center text-sm">5</span>
+                        <h3 class="text-lg font-extrabold text-slate-800">Знайди пари (Англійська ↔ Українська)</h3>
+                    </div>
+                    <button onclick="resetMatching()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700 transition self-start sm:self-auto">
+                        🔄 Скинути пари
+                    </button>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Клікни на англійське слово зліва, а потім на його переклад справа — вони з’єднаються кольором!</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div id="match-left-col" class="space-y-2"></div>
+                    <div id="match-right-col" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- Вправа 6: Створи свого монстра! -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-pink-200 shadow-xs">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-[#fdf0f5] text-pink-800 font-black flex items-center justify-center text-sm">6</span>
+                    <h3 class="text-lg font-extrabold text-slate-800">Створи свого монстра! 👾</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Обери кількість та частини тіла, щоб описати власного смішного монстрика!</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
+                    <div class="p-3 rounded-2xl bg-[#eaf4fb] border border-sky-100">
+                        <label class="block text-xs font-extrabold text-sky-900 mb-1">1. Він має (has got)...</label>
+                        <div class="flex gap-2">
+                            <select id="m-num1" onchange="buildMonsterStory()" class="px-2.5 py-1.5 rounded-xl border border-sky-200 bg-white text-sm font-bold">
+                                <option>2</option><option>3</option><option>4</option><option>5</option><option>8</option>
+                            </select>
+                            <select id="m-part1" onchange="buildMonsterStory()" class="flex-1 px-2.5 py-1.5 rounded-xl border border-sky-200 bg-white text-sm font-bold">
+                                <option value="heads">heads (голів)</option>
+                                <option value="eyes">eyes (очей)</option>
+                                <option value="necks">necks (ший)</option>
+                                <option value="shoulders">shoulders (плечей)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-2xl bg-[#eaf7f0] border border-emerald-100">
+                        <label class="block text-xs font-extrabold text-emerald-900 mb-1">2. А ще він має (has got)...</label>
+                        <div class="flex gap-2">
+                            <select id="m-num2" onchange="buildMonsterStory()" class="px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-white text-sm font-bold">
+                                <option>3</option><option>4</option><option>6</option><option>10</option><option>15</option>
+                            </select>
+                            <select id="m-part2" onchange="buildMonsterStory()" class="flex-1 px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-white text-sm font-bold">
+                                <option value="elbows">elbows (ліктів)</option>
+                                <option value="knees">knees (колін)</option>
+                                <option value="toes">toes (пальців ніг)</option>
+                                <option value="fingers">fingers (пальців рук)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-2xl bg-[#fdf0f5] border border-pink-100">
+                        <label class="block text-xs font-extrabold text-pink-900 mb-1">3. Він НЕ має (hasn’t got)...</label>
+                        <div class="flex gap-2">
+                            <select id="m-num3" onchange="buildMonsterStory()" class="px-2.5 py-1.5 rounded-xl border border-pink-200 bg-white text-sm font-bold">
+                                <option>4</option><option>2</option><option>10</option><option>20</option>
+                            </select>
+                            <select id="m-part3" onchange="buildMonsterStory()" class="flex-1 px-2.5 py-1.5 rounded-xl border border-pink-200 bg-white text-sm font-bold">
+                                <option value="hands">hands (долонь)</option>
+                                <option value="necks">necks (ший)</option>
+                                <option value="heads">heads (голів)</option>
+                                <option value="toes">toes (пальців ніг)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-[#fef9e7] border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p id="monster-story-out" class="text-base sm:text-lg font-extrabold text-slate-800"></p>
+                    <button onclick="speakMonsterStory()" class="px-4 py-2 rounded-xl bg-amber-200/80 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition shrink-0">
+                        🔊 Озвучити монстра
+                    </button>
+                </div>
+            </div>
+
+            <!-- Блок: Звіт для вчителя -->
+            <div class="bg-[#eaf4fb] border-2 border-sky-300 rounded-3xl p-5 sm:p-6 shadow-xs">
+                <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                    <span>📋</span>
+                    <span>Звіт для вчителя</span>
+                </h3>
+                <p class="text-sm text-slate-600 mt-1 mb-4">
+                    Впиши своє ім’я, натисни <strong>«Скопіювати відповіді»</strong> і надішли цей текст вчителю в чат!
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-3 mb-4">
+                    <input id="student-name" type="text" oninput="updateTeacherReport()" placeholder="Твоє ім’я (наприклад: Софія)"
+                           class="px-4 py-2.5 rounded-xl border border-sky-300 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-500 flex-1">
+                    <button onclick="copyTeacherReport()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm shadow-xs transition shrink-0">
+                        📋 Скопіювати відповіді
+                    </button>
+                </div>
+
+                <div id="copy-alert" class="hidden mb-3 p-3 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-950 text-sm font-extrabold">
+                    ✅ Відповіді скопійовано! Встав їх (Ctrl+V) у повідомлення вчителю.
+                </div>
+
+                <textarea id="teacher-report" readonly rows="17"
+                          class="w-full p-4 rounded-xl bg-white border border-sky-200 text-xs sm:text-sm font-mono text-slate-800 focus:outline-none"></textarea>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. ТОЧНИЙ ТЕКСТ ДІАЛОГУ (THE MONSTER ON THE MAP — 12 РЕПЛІК)
+        // =========================================================================
+        const dialogueLines = [
+            { id: 1, speaker: "Girl", text: "Look! I've got a map!" },
+            { id: 2, speaker: "Boy", text: "What is this?" },
+            { id: 3, speaker: "Girl", text: "This is a monster!" },
+            { id: 4, speaker: "Boy", text: "He has got 2 heads and 8 eyes." },
+            { id: 5, speaker: "Girl", text: "The monster has got 2 necks." },
+            { id: 6, speaker: "Girl", text: "And he has got 4 shoulders." },
+            { id: 7, speaker: "Girl", text: "Has he got 4 elbows?" },
+            { id: 8, speaker: "Boy", text: "Yes, he has. And he has got 3 knees." },
+            { id: 9, speaker: "Girl", text: "The monster has got 15 toes." },
+            { id: 10, speaker: "Girl", text: "He hasn't got 4 hands and 20 fingers!" },
+            { id: 11, speaker: "Girl", text: "Oh, this is not a monster!" },
+            { id: 12, speaker: "Girl", text: "These are giraffes and elephants!" }
+        ];
+
+        // =========================================================================
+        // 2. СЛОВНИК ДЛЯ ПІДКАЗОК (УКРАЇНСЬКА + IPA)
+        // =========================================================================
+        const dictionary = {
+            "look": { ipa: "/lʊk/", ua: "подивись!" },
+            "i've got": { ipa: "/aɪv ɡɒt/", ua: "у мене є" },
+            "map": { ipa: "/mæp/", ua: "карта, мапа" },
+            "what": { ipa: "/wɒt/", ua: "що" },
+            "this": { ipa: "/ðɪs/", ua: "це" },
+            "monster": { ipa: "/ˈmɒnstə/", ua: "монстр, чудовисько" },
+            "has got": { ipa: "/hæz ɡɒt/", ua: "має (у нього/неї є)" },
+            "hasn't got": { ipa: "/ˈhæznt ɡɒt/", ua: "не має (у нього/неї немає)" },
+            "heads": { ipa: "/hedz/", ua: "голови" },
+            "head": { ipa: "/hed/", ua: "голова" },
+            "eyes": { ipa: "/aɪz/", ua: "очі" },
+            "eye": { ipa: "/aɪ/", ua: "око" },
+            "necks": { ipa: "/neks/", ua: "шиї" },
+            "neck": { ipa: "/nek/", ua: "шия" },
+            "shoulders": { ipa: "/ˈʃəʊldəz/", ua: "плечі" },
+            "shoulder": { ipa: "/ˈʃəʊldə/", ua: "плече" },
+            "elbows": { ipa: "/ˈelbəʊz/", ua: "лікті" },
+            "elbow": { ipa: "/ˈelbəʊ/", ua: "лікоть" },
+            "knees": { ipa: "/niːz/", ua: "коліна" },
+            "knee": { ipa: "/niː/", ua: "коліно" },
+            "toes": { ipa: "/təʊz/", ua: "пальці на ногах" },
+            "toe": { ipa: "/təʊ/", ua: "палець на нозі" },
+            "hands": { ipa: "/hændz/", ua: "долоні / руки" },
+            "hand": { ipa: "/hænd/", ua: "долоня / рука" },
+            "fingers": { ipa: "/ˈfɪŋɡəz/", ua: "пальці на руках" },
+            "finger": { ipa: "/ˈfɪŋɡə/", ua: "палець на руці" },
+            "these": { ipa: "/ðiːz/", ua: "це (множина)" },
+            "giraffes": { ipa: "/dʒəˈrɑːfs/", ua: "жирафи" },
+            "elephants": { ipa: "/ˈelɪfənts/", ua: "слони" },
+            "yes": { ipa: "/jes/", ua: "так" },
+            "not": { ipa: "/nɒt/", ua: "не" }
+        };
+
+        // =========================================================================
+        // 3. 13 КЛЮЧОВИХ КАРТОК СЛОВНИКА
+        // =========================================================================
+        const flashcards13 = [
+            { en: "map", ipa: "/mæp/", ua: "карта, мапа", ex: "Look! I've got a map!" },
+            { en: "monster", ipa: "/ˈmɒnstə/", ua: "монстр", ex: "This is a monster!" },
+            { en: "head", ipa: "/hed/", ua: "голова", ex: "He has got 2 heads." },
+            { en: "eye", ipa: "/aɪ/", ua: "око", ex: "...and 8 eyes." },
+            { en: "neck", ipa: "/nek/", ua: "шия", ex: "The monster has got 2 necks." },
+            { en: "shoulder", ipa: "/ˈʃəʊldə/", ua: "плече", ex: "And he has got 4 shoulders." },
+            { en: "elbow", ipa: "/ˈelbəʊ/", ua: "лікоть", ex: "Has he got 4 elbows?" },
+            { en: "knee", ipa: "/niː/", ua: "коліно", ex: "And he has got 3 knees." },
+            { en: "toe", ipa: "/təʊ/", ua: "палець на нозі", ex: "The monster has got 15 toes." },
+            { en: "hand", ipa: "/hænd/", ua: "долоня / рука", ex: "He hasn't got 4 hands..." },
+            { en: "finger", ipa: "/ˈfɪŋɡə/", ua: "палець на руці", ex: "...and 20 fingers!" },
+            { en: "giraffe", ipa: "/dʒəˈrɑːf/", ua: "жирафа", ex: "These are giraffes..." },
+            { en: "elephant", ipa: "/ˈelɪfənt/", ua: "слон", ex: "...and elephants!" }
+        ];
+
+        // =========================================================================
+        // 4. ДАНІ ДЛЯ ВПРАВ 1–5
+        // =========================================================================
+        const ex1Statements = [
+            { id: 1, text: "The girl has got a map." },
+            { id: 2, text: "The monster has got 5 heads." },
+            { id: 3, text: "The monster has got 2 necks." },
+            { id: 4, text: "The monster has got 4 elbows." },
+            { id: 5, text: "The monster has got 4 hands and 20 fingers." },
+            { id: 6, text: "These are giraffes and elephants on the map!" }
+        ];
+
+        const ex2Parts = [
+            { id: "heads", label: "heads (голів)" },
+            { id: "eyes", label: "eyes (очей)" },
+            { id: "necks", label: "necks (ший)" },
+            { id: "shoulders", label: "shoulders (плечей)" },
+            { id: "elbows", label: "elbows (ліктів)" },
+            { id: "knees", label: "knees (колін)" },
+            { id: "toes", label: "toes (пальців ніг)" },
+            { id: "hands", label: "hands (долонь)" },
+            { id: "fingers", label: "fingers (пальців рук)" }
+        ];
+        const numberOptions = ["0 / немає", "2", "3", "4", "8", "15", "20"];
+
+        const ex3Grammar = [
+            { id: 1, before: "Look! I ", after: " a map!", opts: ["have got", "has got", "hasn't got"] },
+            { id: 2, before: "He ", after: " 2 heads and 8 eyes.", opts: ["have got", "has got", "hasn't got"] },
+            { id: 3, before: "The monster ", after: " 2 necks.", opts: ["have got", "has got", "hasn't got"] },
+            { id: 4, before: "And he ", after: " 4 shoulders.", opts: ["have got", "has got", "hasn't got"] },
+            { id: 5, before: "Yes, he has. And he ", after: " 3 knees.", opts: ["have got", "has got", "hasn't got"] },
+            { id: 6, before: "He ", after: " 4 hands and 20 fingers!", opts: ["have got", "has got", "hasn't got"] }
+        ];
+
+        const ex4WordOrder = [
+            { id: 1, words: ["Look!", "I've", "got", "a", "map!"] },
+            { id: 2, words: ["He", "has", "got", "2", "heads."] },
+            { id: 3, words: ["Has", "he", "got", "4", "elbows?"] },
+            { id: 4, words: ["These", "are", "giraffes", "and", "elephants!"] }
+        ];
+
+        const matchPairsData = [
+            { en: "map", ua: "карта" },
+            { en: "monster", ua: "монстр" },
+            { en: "neck", ua: "шия" },
+            { en: "shoulder", ua: "плече" },
+            { en: "elbow", ua: "лікоть" },
+            { en: "knee", ua: "коліно" },
+            { en: "toe", ua: "палець на нозі" },
+            { en: "finger", ua: "палець на руці" },
+            { en: "giraffe", ua: "жирафа" },
+            { en: "elephant", ua: "слон" }
+        ];
+
+        const pairColors = [
+            "bg-sky-100 border-sky-400 text-sky-900",
+            "bg-pink-100 border-pink-400 text-pink-900",
+            "bg-emerald-100 border-emerald-400 text-emerald-900",
+            "bg-amber-100 border-amber-400 text-amber-900",
+            "bg-violet-100 border-violet-400 text-violet-900",
+            "bg-rose-100 border-rose-400 text-rose-900",
+            "bg-teal-100 border-teal-400 text-teal-900",
+            "bg-indigo-100 border-indigo-400 text-indigo-900",
+            "bg-lime-100 border-lime-400 text-lime-900",
+            "bg-orange-100 border-orange-400 text-orange-900"
+        ];
+
+        // =========================================================================
+        // 5. СТАН ТА ОЗВУЧКА (WEB SPEECH API)
+        // =========================================================================
+        let state = {
+            globalRate: 0.75,
+            transcriptOpen: false,
+            ex1: {},
+            ex2: {},
+            ex3: {},
+            ex4: {},
+            matchSelectedLeft: null,
+            matchPairs: {}
+        };
+
+        let cachedVoices = [];
+        let tooltipHideTimer = null;
+
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const v = window.speechSynthesis.getVoices();
+            if (v && v.length > 0) cachedVoices = v;
+        }
+        if ('speechSynthesis' in window) {
+            loadVoices();
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function getVoiceSettings(speaker) {
+            if (cachedVoices.length === 0) loadVoices();
+            const en = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+            if (en.length === 0) return { voice: null, pitch: speaker === 'Girl' ? 1.15 : 0.90 };
+            const gb = en.find(v => v.lang.includes('GB') || v.name.includes('UK'));
+            const us = en.find(v => v.lang.includes('US') || v.name.includes('US'));
+            if (speaker === 'Girl') return { voice: us || en[0], pitch: 1.15 };
+            return { voice: gb || en[1] || en[0], pitch: 0.90 };
+        }
+
+        function speakText(text, speaker = 'Girl', rate = state.globalRate, onEnd = null) {
+            if (!('speechSynthesis' in window)) {
+                if (onEnd) onEnd();
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            const { voice, pitch } = getVoiceSettings(speaker);
+            if (voice) utter.voice = voice;
+            utter.lang = voice ? voice.lang : 'en-GB';
+            utter.rate = rate;
+            utter.pitch = pitch;
+            if (onEnd) { utter.onend = onEnd; utter.onerror = onEnd; }
+            window.speechSynthesis.speak(utter);
+        }
+
+        function setGlobalRate(rate) {
+            state.globalRate = rate;
+            document.getElementById('rate-075').className = rate < 1
+                ? "px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-900 transition"
+                : "px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition";
+            document.getElementById('rate-100').className = rate >= 1
+                ? "px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-900 transition"
+                : "px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition";
+        }
+
+        function playFullDialogue() {
+            const bar = document.getElementById('audio-status-bar');
+            bar.classList.remove('hidden');
+
+            function playAt(i) {
+                if (i >= dialogueLines.length) {
+                    stopAllSpeech();
+                    return;
+                }
+                const line = dialogueLines[i];
+                bar.textContent = `🔊 Репліка ${line.id} з 12 — ${line.speaker} (швидкість ${state.globalRate}x)...`;
+                document.querySelectorAll('.dialogue-line-row').forEach(el => el.classList.remove('active-line-card'));
+                const row = document.getElementById(`line-row-${line.id}`);
+                if (row) row.classList.add('active-line-card');
+
+                speakText(line.text, line.speaker, state.globalRate, () => playAt(i + 1));
+            }
+            playAt(0);
+        }
+
+        function togglePauseDialogue() {
+            if (!('speechSynthesis' in window)) return;
+            const bar = document.getElementById('audio-status-bar');
+            if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+                window.speechSynthesis.pause();
+                bar.classList.remove('hidden');
+                bar.textContent = "⏸ Пауза. Натисни «Пауза / Далі» ще раз, щоб продовжити.";
+            } else if (window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+                bar.textContent = "▶ Продовження...";
+            }
+        }
+
+        function stopAllSpeech() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.querySelectorAll('.dialogue-line-row').forEach(el => el.classList.remove('active-line-card'));
+            document.getElementById('audio-status-bar').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 6. ІНІЦІАЛІЗАЦІЯ ТА НАВІГАЦІЯ
+        // =========================================================================
+        function shuffle(arr) {
+            const c = [...arr];
+            for (let i = c.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [c[i], c[j]] = [c[j], c[i]];
+            }
+            return c;
+        }
+
+        const shuffledEx1 = shuffle(ex1Statements);
+        const shuffledMatchEn = shuffle(matchPairsData.map(p => p.en));
+        const shuffledMatchUa = shuffle(matchPairsData.map(p => p.ua));
+
+        window.onload = function() {
+            renderTranscript();
+            renderVocabCards();
+            renderEx1();
+            renderEx2();
+            renderEx3();
+            initEx4();
+            renderMatching();
+            buildMonsterStory();
+            updateTeacherReport();
+        };
+
+        function switchTab(tabId) {
+            stopAllSpeech();
+            hideTooltipNow();
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            const styles = {
+                media: "bg-[#eaf7f0] hover:bg-emerald-100 text-slate-700 border border-emerald-200",
+                vocab: "bg-[#eaf4fb] hover:bg-sky-100 text-slate-700 border border-sky-200",
+                ex13: "bg-[#fdf0f5] hover:bg-pink-100 text-slate-700 border border-pink-200",
+                ex46: "bg-[#fef9e7] hover:bg-amber-100 text-slate-700 border border-amber-200"
+            };
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const t = btn.dataset.tab;
+                if (t === tabId) {
+                    btn.className = "nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-emerald-500 text-white shadow-xs";
+                } else {
+                    btn.className = `nav-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 ${styles[t]}`;
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // 7. ТРАНСКРИПТ І TOOLTIP
+        // =========================================================================
+        function openTranscript() {
+            state.transcriptOpen = true;
+            document.getElementById('transcript-curtain').classList.add('hidden');
+            document.getElementById('transcript-content').classList.remove('hidden');
+            document.getElementById('toggle-transcript-btn').textContent = 'Сховати транскрипт';
+        }
+
+        function toggleTranscript() {
+            if (state.transcriptOpen) {
+                state.transcriptOpen = false;
+                document.getElementById('transcript-curtain').classList.remove('hidden');
+                document.getElementById('transcript-content').classList.add('hidden');
+                document.getElementById('toggle-transcript-btn').textContent = 'Показати транскрипт';
+                hideTooltipNow();
+            } else {
+                openTranscript();
+            }
+        }
+
+        function enrichWords(rawText) {
+            const keys = Object.keys(dictionary).sort((a, b) => b.length - a.length);
+            const escaped = keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+            const regex = new RegExp(`\\b(${escaped.join('|')})\\b`, 'gi');
+
+            return rawText.replace(regex, (match) => {
+                const lower = match.toLowerCase();
+                if (!dictionary[lower]) return match;
+                const safeKey = lower.replace(/'/g, "\\'");
+                return `<span class="word-token"
+                              onmouseenter="showTooltip(event, '${safeKey}')"
+                              onmouseleave="scheduleHideTooltip()"
+                              onclick="handleWordClick(event, '${safeKey}')">${match}</span>`;
+            });
+        }
+
+        function renderTranscript() {
+            document.getElementById('transcript-content').innerHTML = dialogueLines.map(line => {
+                const isGirl = line.speaker === 'Girl';
+                return `
+                    <div id="line-row-${line.id}" class="dialogue-line-row flex items-start justify-between gap-3 p-3.5 rounded-2xl border ${isGirl ? 'bg-[#fdf0f5] border-pink-200/80' : 'bg-[#eaf4fb] border-sky-200/80'} transition-all">
+                        <div class="flex-1 text-base sm:text-lg leading-relaxed">
+                            <span class="text-xs font-extrabold px-2 py-0.5 rounded-md mr-2 ${isGirl ? 'bg-pink-200/80 text-pink-900' : 'bg-sky-200/80 text-sky-900'}">
+                                ${line.id}. ${isGirl ? '👧 Girl' : '👦 Boy'}
+                            </span>
+                            <span class="font-bold text-slate-800">${enrichWords(line.text)}</span>
+                        </div>
+                        <button onclick="speakText('${line.text.replace(/'/g, "\\'")}', '${line.speaker}', state.globalRate)"
+                                title="Прослухати репліку"
+                                class="w-9 h-9 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 text-sm flex items-center justify-center shrink-0 transition">
+                            🔊
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showTooltip(event, key) {
+            cancelHideTooltip();
+            const entry = dictionary[key];
+            if (!entry) return;
+            const tt = document.getElementById('word-tooltip');
+            document.getElementById('tt-word').textContent = key;
+            document.getElementById('tt-ipa').textContent = entry.ipa;
+            document.getElementById('tt-ua').textContent = entry.ua;
+            document.getElementById('tt-speak-btn').onclick = e => {
+                e.stopPropagation();
+                speakText(key, 'Girl', 0.85);
+            };
+            tt.classList.remove('hidden');
+
+            const rect = event.target.getBoundingClientRect();
+            const ttRect = tt.getBoundingClientRect();
+            let top = rect.top - ttRect.height - 8;
+            let left = rect.left + (rect.width / 2) - (ttRect.width / 2);
+            if (top < 10) top = rect.bottom + 8;
+            if (left < 10) left = 10;
+            if (left + ttRect.width > window.innerWidth - 10) left = window.innerWidth - ttRect.width - 10;
+            tt.style.top = `${top}px`;
+            tt.style.left = `${left}px`;
+        }
+
+        function handleWordClick(event, key) {
+            event.stopPropagation();
+            showTooltip(event, key);
+            speakText(key, 'Girl', 0.85);
+        }
+
+        function scheduleHideTooltip() {
+            cancelHideTooltip();
+            tooltipHideTimer = setTimeout(() => document.getElementById('word-tooltip').classList.add('hidden'), 220);
+        }
+        function cancelHideTooltip() {
+            if (tooltipHideTimer) { clearTimeout(tooltipHideTimer); tooltipHideTimer = null; }
+        }
+        function hideTooltipNow() {
+            cancelHideTooltip();
+            document.getElementById('word-tooltip').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 8. КАРТКИ СЛОВНИКА
+        // =========================================================================
+        function renderVocabCards() {
+            document.getElementById('vocab-cards-grid').innerHTML = flashcards13.map((item, i) => `
+                <div class="perspective-1000 h-48 cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                    <div class="card-inner relative w-full h-full transform-style-3d rounded-2xl shadow-xs">
+                        <div class="absolute inset-0 backface-hidden bg-white border-2 border-sky-100 hover:border-sky-300 rounded-2xl p-4 flex flex-col justify-between transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-400">#${i + 1}</span>
+                                <button type="button" onclick="event.stopPropagation(); speakText('${item.en}', 'Girl', 0.85)"
+                                        class="w-8 h-8 rounded-xl bg-[#eaf4fb] hover:bg-sky-200 text-sky-900 flex items-center justify-center transition">🔊</button>
+                            </div>
+                            <div class="text-center my-auto">
+                                <div class="text-xl font-black text-slate-800">${item.en}</div>
+                                <div class="text-xs font-bold text-emerald-700 bg-[#eaf7f0] px-2.5 py-0.5 rounded-md inline-block mt-1">${item.ipa}</div>
+                            </div>
+                            <div class="text-center text-[11px] font-bold text-slate-400">Натисни, щоб перевернути ↻</div>
+                        </div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-[#fef9e7] border-2 border-amber-200 rounded-2xl p-4 flex flex-col justify-between">
+                            <div class="text-xs font-extrabold text-sky-800">${item.en}</div>
+                            <div class="text-center my-auto">
+                                <div class="text-lg font-black text-slate-900 mb-1">${item.ua}</div>
+                                <div class="text-xs italic text-slate-600">«${item.ex}»</div>
+                            </div>
+                            <div class="text-center text-[10px] font-bold text-amber-700">Повернути ↺</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function flipAllVocab(show) {
+            document.querySelectorAll('#vocab-cards-grid .card-inner').forEach(el => {
+                if (show) el.classList.add('rotate-y-180');
+                else el.classList.remove('rotate-y-180');
+            });
+        }
+
+        // =========================================================================
+        // 9. ВПРАВИ 1–3
+        // =========================================================================
+        function renderEx1() {
+            document.getElementById('ex1-list').innerHTML = shuffledEx1.map((item, idx) => {
+                const val = state.ex1[item.id] || '';
+                return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <span class="text-sm sm:text-base font-bold text-slate-800"><span class="text-pink-600 mr-1.5">${idx + 1}.</span> ${item.text}</span>
+                    <div class="flex gap-2 shrink-0">
+                        <button onclick="state.ex1[${item.id}]='True'; renderEx1(); updateTeacherReport();"
+                                class="px-4 py-1.5 rounded-xl border text-xs sm:text-sm font-extrabold transition ${val === 'True' ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-white hover:bg-emerald-50 border-slate-300 text-slate-700'}">True</button>
+                        <button onclick="state.ex1[${item.id}]='False'; renderEx1(); updateTeacherReport();"
+                                class="px-4 py-1.5 rounded-xl border text-xs sm:text-sm font-extrabold transition ${val === 'False' ? 'bg-pink-500 border-pink-500 text-white' : 'bg-white hover:bg-pink-50 border-slate-300 text-slate-700'}">False</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderEx2() {
+            document.getElementById('ex2-list').innerHTML = ex2Parts.map(part => {
+                const val = state.ex2[part.id] || '';
+                return `<div class="p-3.5 rounded-2xl bg-[#eaf4fb]/50 border border-sky-200 flex items-center justify-between gap-2">
+                    <span class="text-sm font-extrabold text-slate-800">${part.label}</span>
+                    <select onchange="state.ex2['${part.id}']=this.value; updateTeacherReport();"
+                            class="px-2.5 py-1.5 rounded-xl border border-sky-300 bg-white text-xs sm:text-sm font-bold text-sky-900 focus:outline-none">
+                        <option value="">—</option>
+                        ${numberOptions.map(n => `<option value="${n}" ${val === n ? 'selected' : ''}>${n}</option>`).join('')}
+                    </select>
+                </div>`;
+            }).join('');
+        }
+
+        function renderEx3() {
+            document.getElementById('ex3-list').innerHTML = ex3Grammar.map(q => {
+                const val = state.ex3[q.id] || '';
+                return `<div class="flex flex-wrap items-center gap-2 p-3.5 rounded-2xl bg-[#eaf7f0]/60 border border-emerald-200 text-sm sm:text-base font-bold text-slate-800">
+                    <span class="text-emerald-700">${q.id}.</span>
+                    <span>${q.before}</span>
+                    <select onchange="state.ex3[${q.id}]=this.value; updateTeacherReport();"
+                            class="px-3 py-1 rounded-xl border-2 border-emerald-300 bg-white text-sm font-extrabold text-emerald-900 focus:outline-none">
+                        <option value="">[ ... ]</option>
+                        ${q.opts.map(opt => `<option value="${opt.replace(/"/g, '&quot;')}" ${val === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                    </select>
+                    <span>${q.after}</span>
+                </div>`;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 10. ВПРАВИ 4–6 ТА ЗВІТ ДЛЯ ВЧИТЕЛЯ
+        // =========================================================================
+        function initEx4() {
+            ex4WordOrder.forEach(q => {
+                state.ex4[q.id] = {
+                    pool: shuffle(q.words).map((w, i) => ({ uid: `${q.id}_${i}`, text: w })),
+                    built: []
+                };
+            });
+            renderEx4();
+        }
+
+        function renderEx4() {
+            document.getElementById('ex4-list').innerHTML = ex4WordOrder.map(q => {
+                const st = state.ex4[q.id];
+                const used = st.built.map(b => b.uid);
+                return `<div class="p-4 rounded-2xl bg-[#fef9e7]/60 border border-amber-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-extrabold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-lg">Речення #${q.id}</span>
+                        <button onclick="state.ex4[${q.id}].built=[]; renderEx4(); updateTeacherReport();" class="text-xs font-bold text-slate-500 hover:text-slate-800">↺ Очистити</button>
+                    </div>
+                    <div class="min-h-[46px] p-2.5 rounded-xl bg-white border-2 border-dashed border-amber-300 flex flex-wrap gap-2 items-center mb-3">
+                        ${st.built.length === 0 ? '<span class="text-xs text-slate-400">Натискай на слова нижче...</span>' : ''}
+                        ${st.built.map(w => `<button onclick="removeEx4Word(${q.id}, '${w.uid}')" class="px-3 py-1 rounded-lg bg-slate-800 text-white text-sm font-bold">${w.text}</button>`).join('')}
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        ${st.pool.map(w => {
+                            const isUsed = used.includes(w.uid);
+                            return `<button onclick="addEx4Word(${q.id}, '${w.uid}')" ${isUsed ? 'disabled' : ''}
+                                class="px-3 py-1 rounded-lg border text-sm font-bold transition ${isUsed ? 'bg-slate-100 border-slate-200 text-slate-300' : 'bg-white hover:bg-amber-50 border-slate-300 text-slate-800'}">${w.text}</button>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function addEx4Word(id, uid) {
+            const w = state.ex4[id].pool.find(x => x.uid === uid);
+            if (w) { state.ex4[id].built.push(w); renderEx4(); updateTeacherReport(); }
+        }
+        function removeEx4Word(id, uid) {
+            state.ex4[id].built = state.ex4[id].built.filter(x => x.uid !== uid);
+            renderEx4(); updateTeacherReport();
+        }
+
+        function renderMatching() {
+            const left = document.getElementById('match-left-col');
+            const right = document.getElementById('match-right-col');
+
+            left.innerHTML = shuffledMatchEn.map(en => {
+                const pair = state.matchPairs[en];
+                const isSel = state.matchSelectedLeft === en;
+                let cls = "w-full text-left px-4 py-2.5 rounded-xl border-2 text-sm font-extrabold transition flex items-center justify-between ";
+                if (pair) cls += pair.colorClass;
+                else if (isSel) cls += "bg-sky-100 border-sky-500 text-sky-900 ring-2 ring-sky-200";
+                else cls += "bg-white hover:bg-slate-50 border-slate-200 text-slate-800";
+                return `<button onclick="clickMatchLeft('${en}')" class="${cls}">
+                    <span>${en}</span>
+                    ${pair ? `<span class="text-xs font-black px-2 py-0.5 rounded-md bg-white/80">#${pair.pairNum}</span>` : ''}
+                </button>`;
+            }).join('');
+
+            right.innerHTML = shuffledMatchUa.map(ua => {
+                const entry = Object.entries(state.matchPairs).find(([k, v]) => v.ua === ua);
+                const pair = entry ? entry[1] : null;
+                let cls = "w-full text-left px-4 py-2.5 rounded-xl border-2 text-sm font-bold transition flex items-center justify-between ";
+                if (pair) cls += pair.colorClass;
+                else cls += "bg-white hover:bg-slate-50 border-slate-200 text-slate-700";
+                return `<button onclick="clickMatchRight('${ua}')" class="${cls}">
+                    <span>${ua}</span>
+                    ${pair ? `<span class="text-xs font-black px-2 py-0.5 rounded-md bg-white/80">#${pair.pairNum}</span>` : ''}
+                </button>`;
+            }).join('');
+        }
+
+        function clickMatchLeft(en) {
+            state.matchSelectedLeft = (state.matchSelectedLeft === en) ? null : en;
+            renderMatching();
+        }
+        function clickMatchRight(ua) {
+            if (!state.matchSelectedLeft) return;
+            const en = state.matchSelectedLeft;
+            Object.keys(state.matchPairs).forEach(k => {
+                if (state.matchPairs[k].ua === ua) delete state.matchPairs[k];
+            });
+            const pairNum = state.matchPairs[en] ? state.matchPairs[en].pairNum : Object.keys(state.matchPairs).length + 1;
+            const colorClass = pairColors[(pairNum - 1) % pairColors.length];
+            state.matchPairs[en] = { ua, pairNum, colorClass };
+            state.matchSelectedLeft = null;
+            renderMatching();
+            updateTeacherReport();
+        }
+        function resetMatching() {
+            state.matchSelectedLeft = null;
+            state.matchPairs = {};
+            renderMatching();
+            updateTeacherReport();
+        }
+
+        function buildMonsterStory() {
+            const n1 = document.getElementById('m-num1').value;
+            const p1 = document.getElementById('m-part1').value;
+            const n2 = document.getElementById('m-num2').value;
+            const p2 = document.getElementById('m-part2').value;
+            const n3 = document.getElementById('m-num3').value;
+            const p3 = document.getElementById('m-part3').value;
+
+            document.getElementById('monster-story-out').textContent =
+                `My monster has got ${n1} ${p1} and ${n2} ${p2}. My monster hasn't got ${n3} ${p3}!`;
+            updateTeacherReport();
+        }
+
+        function speakMonsterStory() {
+            speakText(document.getElementById('monster-story-out').textContent, 'Girl', 0.85);
+        }
+
+        function updateTeacherReport() {
+            const name = document.getElementById('student-name')?.value.trim() || 'Не вказано';
+            const r1 = shuffledEx1.map((q, i) => `  ${i + 1}. ${q.text} -> ${state.ex1[q.id] || '—'}`).join('\n');
+            const r2 = ex2Parts.map(p => `  - ${p.label}: ${state.ex2[p.id] || '—'}`).join('\n');
+            const r3 = ex3Grammar.map(q => `  ${q.id}. ${q.before}[${state.ex3[q.id]?.built || state.ex3[q.id] || '___'}]${q.after}`).join('\n');
+            const r4 = ex4WordOrder.map(q => `  ${q.id}. ${state.ex4[q.id]?.built?.map(w => w.text).join(' ') || '—'}`).join('\n');
+            const r5 = Object.entries(state.matchPairs).map(([en, v]) => `  - ${en} = ${v.ua}`).join('\n') || '  (поки не обрано)';
+            const r6 = document.getElementById('monster-story-out')?.textContent || '—';
+
+            document.getElementById('teacher-report').value =
+`Урок: The Monster on the Map (5 клас)
+Учениця: ${name}
+
+=== Вправа 1: True / False ===
+${r1}
+
+=== Вправа 2: Скільки чого у монстра? ===
+${r2}
+
+=== Вправа 3: has got / hasn't got / have got ===
+${r3}
+
+=== Вправа 4: Word Order ===
+${r4}
+
+=== Вправа 5: Знайди пари ===
+${r5}
+
+=== Вправа 6: Мій монстр ===
+${r6}`;
+        }
+
+        function copyTeacherReport() {
+            updateTeacherReport();
+            const ta = document.getElementById('teacher-report');
+            ta.select();
+            ta.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                const al = document.getElementById('copy-alert');
+                al.classList.remove('hidden');
+                setTimeout(() => al.classList.add('hidden'), 5000);
+            } catch (e) {}
+        }
+    </script>
+</body>
+</html>
