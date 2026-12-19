@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Неправильні дієслова — Інтерактивний тренажер</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Nunito з підтримкою кирилиці та латиниці -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #fbf8f1;
+            --mint: #e8f5ee;
+            --sky: #e9f2fb;
+            --lavender: #f1ecfb;
+            --ink: #24303c;
+        }
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--cream);
+            color: var(--ink);
+        }
+        .fade-in {
+            animation: fadeIn 0.22s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .pulse-rec {
+            animation: pulseRec 1.2s infinite;
+        }
+        @keyframes pulseRec {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.35); }
+            50% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Шапка з прогрес-баром та лічильником зірок -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 shadow-2xs">
+        <div class="max-w-6xl mx-auto px-4 py-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-[#e8f5ee] border border-emerald-200 flex items-center justify-center text-2xl shrink-0">
+                        ✨
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-black text-slate-800 leading-tight">
+                            Неправильні дієслова: wear • keep • buy • give • bring
+                        </h1>
+                        <p class="text-xs text-slate-500 font-semibold">
+                            Вимова, правопис, контекст та самоперевірка українською
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Компактний прогрес-бар та зірки -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex-1 min-w-[180px] sm:w-52 bg-slate-100 rounded-full h-3 overflow-hidden border border-slate-200/70">
+                        <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-emerald-400 via-sky-400 to-violet-400 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <div class="px-3 py-1 rounded-full bg-[#fef9e7] border border-amber-200 text-xs font-extrabold text-amber-900 whitespace-nowrap">
+                        <span id="progress-label">0% виконано</span>
+                    </div>
+                    <div class="px-3 py-1 rounded-full bg-[#f1ecfb] border border-violet-200 text-xs font-extrabold text-violet-900 whitespace-nowrap">
+                        ⭐ <span id="stars-count">0</span> / <span id="stars-max">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5 вкладок -->
+            <nav class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mt-3.5">
+                <button data-tab="cards" onclick="switchTab('cards')" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5">
+                    <span>🃏</span><span>Картки та вимова</span>
+                </button>
+                <button data-tab="match" onclick="switchTab('match')" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5">
+                    <span>🧩</span><span>Гра 1: Знайди пари</span>
+                </button>
+                <button data-tab="dictation" onclick="switchTab('dictation')" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5">
+                    <span>✍️</span><span>Гра 2: Правопис і диктант</span>
+                </button>
+                <button data-tab="builder" onclick="switchTab('builder')" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5">
+                    <span>🏗️</span><span>Гра 3: Конструктор речень</span>
+                </button>
+                <button data-tab="report" onclick="switchTab('report')" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 col-span-2 sm:col-span-1">
+                    <span>📋</span><span>Звіт для викладача</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Основний контент -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 1: КАРТКИ ТА ВИМОВА                                     -->
+        <!-- =============================================================== -->
+        <section id="tab-cards" class="tab-panel fade-in space-y-5">
+            <div class="rounded-3xl bg-[#e8f5ee] border border-emerald-200/80 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-black text-slate-800">Картки та вимова (V1 — V2 — V3)</h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Слухай кожну форму окремо або всю трійку одразу, обирай швидкість (1.0x чи 0.7x) та записуй свій голос на мікрофон для самоперевірки.
+                    </p>
+                </div>
+                <div class="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-emerald-200 self-start md:self-auto">
+                    <button id="speed-10" onclick="setSpeechRate(1.0)" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500 text-white transition">
+                        1.0x Звичайно
+                    </button>
+                    <button id="speed-07" onclick="setSpeechRate(0.7)" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition">
+                        🐢 0.7x Повільно
+                    </button>
+                </div>
+            </div>
+
+            <div id="mic-notice" class="hidden rounded-2xl bg-[#fef9e7] border border-amber-200 px-4 py-3 text-xs sm:text-sm font-bold text-amber-900"></div>
+
+            <div id="verb-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 2: ГРА 1 «ЗНАЙДИ ПАРИ»                                  -->
+        <!-- =============================================================== -->
+        <section id="tab-match" class="tab-panel hidden fade-in space-y-5">
+            <div class="rounded-3xl bg-[#e9f2fb] border border-sky-200/80 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-black text-slate-800">Гра 1: Знайди пари</h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        З’єднай форму дієслова (V1, V2 або V3) з її українським перекладом. Під час кліку форма автоматично озвучується.
+                    </p>
+                </div>
+                <button onclick="resetMatchGame()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-xs sm:text-sm font-extrabold text-sky-900 transition shrink-0">
+                    🔄 Перемішати заново
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white rounded-3xl p-4 border border-sky-100 shadow-2xs">
+                    <div class="text-xs font-black uppercase tracking-wider text-sky-700 mb-3 px-1">Англійські форми (V1 / V2 / V3)</div>
+                    <div id="match-en-list" class="space-y-2.5"></div>
+                </div>
+                <div class="bg-white rounded-3xl p-4 border border-violet-100 shadow-2xs">
+                    <div class="text-xs font-black uppercase tracking-wider text-violet-700 mb-3 px-1">Український переклад</div>
+                    <div id="match-ua-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 3: ГРА 2 «ПРАВОПИС І ДИКТАНТ»                            -->
+        <!-- =============================================================== -->
+        <section id="tab-dictation" class="tab-panel hidden fade-in space-y-5">
+            <div class="rounded-3xl bg-[#f1ecfb] border border-violet-200/80 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-black text-slate-800">Гра 2: Правопис і диктант</h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Прослухай дієслово та впиши всі три форми (<strong>V1 — V2 — V3</strong>). Зверни увагу на пастку: <strong>bought</strong> (купував) і <strong>brought</strong> (приносив) — не загуби літеру <strong>r</strong>!
+                    </p>
+                </div>
+                <button onclick="resetDictation()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-violet-50 border border-violet-200 text-xs sm:text-sm font-extrabold text-violet-900 transition shrink-0">
+                    ↺ Очистити спроби
+                </button>
+            </div>
+
+            <div id="dictation-list" class="space-y-4"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 4: ГРА 3 «КОНСТРУКТОР РЕЧЕНЬ І КОНТЕКСТ»                 -->
+        <!-- =============================================================== -->
+        <section id="tab-builder" class="tab-panel hidden fade-in space-y-5">
+            <div class="rounded-3xl bg-[#fef9e7] border border-amber-200/80 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-black text-slate-800">Гра 3: Конструктор речень і контекст</h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        8 міні-завдань: обирай правильну форму в контексті або збирай речення з українського перекладу та слухай результат.
+                    </p>
+                </div>
+                <button onclick="resetBuilderGame()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-amber-50 border border-amber-200 text-xs sm:text-sm font-extrabold text-amber-900 transition shrink-0">
+                    ↺ Почати спочатку
+                </button>
+            </div>
+
+            <div id="builder-list" class="space-y-4"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ВКЛАДКА 5: ЗВІТ ДЛЯ ВИКЛАДАЧА                                  -->
+        <!-- =============================================================== -->
+        <section id="tab-report" class="tab-panel hidden fade-in">
+            <div class="rounded-3xl bg-[#e9f2fb] border-2 border-sky-200 p-5 sm:p-6 shadow-2xs space-y-4">
+                <div>
+                    <h2 class="text-xl font-black text-slate-800">📋 Звіт для викладача</h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Вкажи ім’я студентки, натисни <strong>«Скопіювати звіт»</strong> і надішли текст викладачу.
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input id="student-name" type="text" oninput="updateReport()" placeholder="Ім’я студентки (наприклад: Олена)"
+                           class="flex-1 px-4 py-2.5 rounded-xl bg-white border border-sky-300 text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-500">
+                    <button onclick="copyReport()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-extrabold transition shrink-0">
+                        📋 Скопіювати звіт
+                    </button>
+                </div>
+
+                <div id="copy-toast" class="hidden rounded-xl bg-emerald-100 border border-emerald-300 px-4 py-2.5 text-sm font-extrabold text-emerald-950">
+                    ✅ Звіт скопійовано в буфер обміну!
+                </div>
+
+                <textarea id="report-output" readonly rows="20"
+                          class="w-full p-4 rounded-2xl bg-white border border-sky-200 text-xs sm:text-sm font-mono text-slate-800 focus:outline-none"></textarea>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =====================================================================
+        // 1. ДАНІ ПРО 5 НЕПРАВИЛЬНИХ ДІЄСЛІВ
+        // =====================================================================
+        const VERBS = [
+            {
+                id: "wear",
+                v1: "wear", v2: "wore", v3: "worn",
+                ipa1: "/weə(r)/", ipa2: "/wɔː(r)/", ipa3: "/wɔːn/",
+                ua: "носити одяг / вдягати",
+                accent: "bg-[#e9f2fb] border-sky-200",
+                exampleEn: "She wore a warm coat yesterday and has worn it all winter.",
+                exampleUa: "Вона вчора одягала тепле пальто і носила його всю зиму.",
+                trap: "Підказка: V2 — wore (озвучується як war), V3 — worn (з -n на кінці)."
+            },
+            {
+                id: "keep",
+                v1: "keep", v2: "kept", v3: "kept",
+                ipa1: "/kiːp/", ipa2: "/kept/", ipa3: "/kept/",
+                ua: "тримати / зберігати / дотримуватися",
+                accent: "bg-[#e8f5ee] border-emerald-200",
+                exampleEn: "We kept our notes safe and have kept every promise.",
+                exampleUa: "Ми зберігали нотатки в безпеці й дотрималися кожної обіцянки.",
+                trap: "Підказка: голосна скорочується — /iː/ змінюється на коротке /e/ у kept."
+            },
+            {
+                id: "buy",
+                v1: "buy", v2: "bought", v3: "bought",
+                ipa1: "/baɪ/", ipa2: "/bɔːt/", ipa3: "/bɔːt/",
+                ua: "купувати",
+                accent: "bg-[#f1ecfb] border-violet-200",
+                exampleEn: "They bought fresh bread this morning and have bought tickets too.",
+                exampleUa: "Вони купили свіжий хліб цього ранку і вже купили квитки.",
+                trap: "Пастка! У bought немає літери R — це «купував/купив»."
+            },
+            {
+                id: "give",
+                v1: "give", v2: "gave", v3: "given",
+                ipa1: "/ɡɪv/", ipa2: "/ɡeɪv/", ipa3: "/ˈɡɪv.ən/",
+                ua: "давати / дарувати",
+                accent: "bg-[#fef9e7] border-amber-200",
+                exampleEn: "He gave me a book and has given great advice.",
+                exampleUa: "Він дав мені книжку і дав чудову пораду.",
+                trap: "Підказка: завжди тверде /ɡ/, а у V3 додається закінчення -en: given."
+            },
+            {
+                id: "bring",
+                v1: "bring", v2: "brought", v3: "brought",
+                ipa1: "/brɪŋ/", ipa2: "/brɔːt/", ipa3: "/brɔːt/",
+                ua: "приносити",
+                accent: "bg-[#fdf0f5] border-pink-200",
+                exampleEn: "Maya brought tea for everyone and has brought her laptop.",
+                exampleUa: "Мая принесла чай для всіх і принесла свій ноутбук.",
+                trap: "Пастка! У brought є літера R (як у bring) — це «приносив/приніс»."
+            }
+        ];
+
+        // =====================================================================
+        // 2. ДАНІ ДЛЯ ГРИ 1: ЗНАЙДИ ПАРИ (10 ПАР)
+        // =====================================================================
+        const MATCH_PAIRS = [
+            { id: "m1", en: "wear", ua: "носити одяг (V1)" },
+            { id: "m2", en: "wore", ua: "одягав / носив (V2)" },
+            { id: "m3", en: "worn", ua: "зношений / одягнений (V3)" },
+            { id: "m4", en: "keep", ua: "зберігати (V1)" },
+            { id: "m5", en: "kept", ua: "зберіг / тримав (V2/V3)" },
+            { id: "m6", en: "buy", ua: "купувати (V1)" },
+            { id: "m7", en: "bought", ua: "купив / куплений (V2/V3)" },
+            { id: "m8", en: "give", ua: "дарувати / давати (V1)" },
+            { id: "m9", en: "gave", ua: "подарував / дав (V2)" },
+            { id: "m10", en: "brought", ua: "приніс / принесений (V2/V3)" }
+        ];
+
+        const MATCH_COLORS = [
+            "bg-emerald-100 border-emerald-400 text-emerald-950",
+            "bg-sky-100 border-sky-400 text-sky-950",
+            "bg-violet-100 border-violet-400 text-violet-950",
+            "bg-amber-100 border-amber-400 text-amber-950",
+            "bg-pink-100 border-pink-400 text-pink-950",
+            "bg-teal-100 border-teal-400 text-teal-950",
+            "bg-indigo-100 border-indigo-400 text-indigo-950",
+            "bg-rose-100 border-rose-400 text-rose-950",
+            "bg-lime-100 border-lime-400 text-lime-950",
+            "bg-cyan-100 border-cyan-400 text-cyan-950"
+        ];
+
+        // =====================================================================
+        // 3. ДАНІ ДЛЯ ГРИ 3: 8 МІНІ-ЗАВДАНЬ
+        // =====================================================================
+        const BUILDER_TASKS = [
+            {
+                id: 1, type: "choice",
+                uaPrompt: "Вчора вона вдягала нову сукню.",
+                before: "Yesterday she ", after: " a new dress.",
+                options: ["wear", "wore", "worn"], answer: "wore"
+            },
+            {
+                id: 2, type: "choice",
+                uaPrompt: "Вони вже купили квитки на потяг.",
+                before: "They have ", after: " the train tickets.",
+                options: ["buy", "bought", "bring"], answer: "bought"
+            },
+            {
+                id: 3, type: "choice",
+                uaPrompt: "Він завжди дотримується свого слова.",
+                before: "He has always ", after: " his word.",
+                options: ["keep", "kept", "gave"], answer: "kept"
+            },
+            {
+                id: 4, type: "choice",
+                uaPrompt: "Хто приніс цей торт учора? (приніс — V2)",
+                before: "Who ", after: " this cake yesterday?",
+                options: ["bought", "brought", "worn"], answer: "brought"
+            },
+            {
+                id: 5, type: "assemble",
+                uaPrompt: "Збери речення: «Вона подарувала мені квіти.»",
+                words: ["She", "gave", "me", "flowers."],
+                answer: "She gave me flowers."
+            },
+            {
+                id: 6, type: "assemble",
+                uaPrompt: "Збери речення: «Він носив цей светр узимку.»",
+                words: ["He", "wore", "this", "sweater", "in", "winter."],
+                answer: "He wore this sweater in winter."
+            },
+            {
+                id: 7, type: "assemble",
+                uaPrompt: "Збери речення: «Ми принесли документи вчасно.»",
+                words: ["We", "brought", "the", "documents", "on", "time."],
+                answer: "We brought the documents on time."
+            },
+            {
+                id: 8, type: "assemble",
+                uaPrompt: "Збери речення: «Вони зберегли всі фотографії.»",
+                words: ["They", "have", "kept", "all", "the", "photos."],
+                answer: "They have kept all the photos."
+            }
+        ];
+
+        // =====================================================================
+        // 4. СТАН ДОДАТКУ
+        // =====================================================================
+        let speechRate = 1.0;
+        let activeTab = "cards";
+
+        // Гра 1
+        let matchEnOrder = [];
+        let matchUaOrder = [];
+        let selectedMatchEn = null;
+        let matchedMap = {}; // en -> ua
+
+        // Гра 2
+        let dictationAnswers = {}; // id -> { v1, v2, v3, checked, ok }
+
+        // Гра 3
+        let builderAnswers = {}; // id -> { value, assembled: [], checked, ok }
+
+        // Мікрофон (MediaRecorder)
+        let recorders = {}; // verbId -> { recorder, chunks, url }
+
+        // =====================================================================
+        // 5. ОЗВУЧКА (WEB SPEECH API)
+        // =====================================================================
+        function setSpeechRate(rate) {
+            speechRate = rate;
+            document.getElementById("speed-10").className = rate === 1.0
+                ? "px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500 text-white transition"
+                : "px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition";
+            document.getElementById("speed-07").className = rate === 0.7
+                ? "px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500 text-white transition"
+                : "px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition";
+        }
+
+        function speakEn(text, rateOverride = null, onDone = null) {
+            if (!("speechSynthesis" in window)) {
+                if (onDone) onDone();
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            const voices = window.speechSynthesis.getVoices();
+            const enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en-gb"))
+                || voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+            if (enVoice) utter.voice = enVoice;
+            utter.lang = enVoice ? enVoice.lang : "en-GB";
+            utter.rate = rateOverride !== null ? rateOverride : speechRate;
+            if (onDone) {
+                utter.onend = onDone;
+                utter.onerror = onDone;
+            }
+            window.speechSynthesis.speak(utter);
+        }
+
+        function speakTriple(verbId) {
+            const v = VERBS.find(item => item.id === verbId);
+            if (!v) return;
+            const seq = [v.v1, v.v2, v.v3];
+            let i = 0;
+            const next = () => {
+                if (i >= seq.length) return;
+                const word = seq[i++];
+                speakEn(word, speechRate, () => setTimeout(next, 240));
+            };
+            next();
+        }
+
+        // =====================================================================
+        // 6. НАВІГАЦІЯ
+        // =====================================================================
+        function switchTab(tab) {
+            activeTab = tab;
+            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+            document.querySelectorAll(".tab-panel").forEach(el => el.classList.add("hidden"));
+            document.getElementById(`tab-${tab}`).classList.remove("hidden");
+            renderTabButtons();
+            updateReport();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function renderTabButtons() {
+            const palette = {
+                cards: "bg-[#e8f5ee] text-emerald-950 border border-emerald-200 hover:bg-emerald-100",
+                match: "bg-[#e9f2fb] text-sky-950 border border-sky-200 hover:bg-sky-100",
+                dictation: "bg-[#f1ecfb] text-violet-950 border border-violet-200 hover:bg-violet-100",
+                builder: "bg-[#fef9e7] text-amber-950 border border-amber-200 hover:bg-amber-100",
+                report: "bg-slate-100 text-slate-800 border border-slate-200 hover:bg-slate-200"
+            };
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                const t = btn.dataset.tab;
+                btn.className = t === activeTab
+                    ? "tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-slate-800 text-white shadow-xs" + (t === "report" ? " col-span-2 sm:col-span-1" : "")
+                    : `tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 ${palette[t]}` + (t === "report" ? " col-span-2 sm:col-span-1" : "");
+            });
+        }
+
+        // =====================================================================
+        // 7. ВКЛАДКА 1: КАРТКИ ТА МІКРОФОН
+        // =====================================================================
+        function renderVerbCards() {
+            const grid = document.getElementById("verb-cards-grid");
+            grid.innerHTML = VERBS.map((v, idx) => `
+                <article class="rounded-3xl bg-white border-2 ${v.accent.split(" ")[1]} shadow-2xs p-5 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div>
+                                <span class="text-xs font-black uppercase tracking-wider text-slate-400">Дієслово #${idx + 1}</span>
+                                <h3 class="text-lg font-black text-slate-800">${v.ua}</h3>
+                            </div>
+                            <button onclick="speakTriple('${v.id}')" class="px-3 py-1.5 rounded-xl ${v.accent} text-xs font-extrabold text-slate-800 hover:brightness-95 transition shrink-0">
+                                🔊 Уся трійка
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            ${[
+                                { tag: "V1", word: v.v1, ipa: v.ipa1 },
+                                { tag: "V2", word: v.v2, ipa: v.ipa2 },
+                                { tag: "V3", word: v.v3, ipa: v.ipa3 }
+                            ].map(f => `
+                                <button onclick="speakEn('${f.word}')" class="p-2.5 rounded-2xl bg-slate-50 hover:bg-[#e9f2fb] border border-slate-200/80 transition text-center group">
+                                    <div class="text-[10px] font-black text-slate-400">${f.tag}</div>
+                                    <div class="text-base sm:text-lg font-black text-slate-800 group-hover:text-sky-900">${f.word}</div>
+                                    <div class="text-[11px] font-bold text-emerald-700">${f.ipa}</div>
+                                </button>
+                            `).join("")}
+                        </div>
+
+                        <div class="mt-3 p-3 rounded-2xl bg-[#fbf8f1] border border-amber-200/70">
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="text-xs sm:text-sm font-bold text-slate-800">«${v.exampleEn}»</p>
+                                <button onclick="speakEn('${v.exampleEn.replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-lg bg-white border border-amber-200 text-xs flex items-center justify-center shrink-0 hover:bg-amber-50">🔊</button>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">${v.exampleUa}</p>
+                        </div>
+
+                        <p class="text-xs text-slate-600 font-semibold mt-2.5">${v.trap}</p>
+                    </div>
+
+                    <!-- Самоперевірка на мікрофон -->
+                    <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <button id="rec-btn-${v.id}" onclick="toggleRecord('${v.id}')" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-xs font-extrabold transition">
+                                🎙️ Записати вимову
+                            </button>
+                            <audio id="rec-audio-${v.id}" controls class="hidden h-8 max-w-[180px]"></audio>
+                        </div>
+                        <span id="rec-status-${v.id}" class="text-[11px] font-bold text-slate-400">Готово до запису</span>
+                    </div>
+                </article>
+            `).join("");
+        }
+
+        async function toggleRecord(verbId) {
+            const notice = document.getElementById("mic-notice");
+            const btn = document.getElementById(`rec-btn-${verbId}`);
+            const status = document.getElementById(`rec-status-${verbId}`);
+            const audioEl = document.getElementById(`rec-audio-${verbId}`);
+
+            // Якщо вже записується — зупиняємо
+            if (recorders[verbId] && recorders[verbId].recorder.state === "recording") {
+                recorders[verbId].recorder.stop();
+                return;
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                notice.classList.remove("hidden");
+                notice.textContent = "Ваш браузер не підтримує запис з мікрофона (MediaRecorder). Спробуйте відкрити сторінку в Chrome або Safari через HTTPS/localhost.";
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const chunks = [];
+                const recorder = new MediaRecorder(stream);
+                recorders[verbId] = { recorder, chunks };
+
+                recorder.ondataavailable = e => {
+                    if (e.data && e.data.size > 0) chunks.push(e.data);
+                };
+
+                recorder.onstop = () => {
+                    stream.getTracks().forEach(t => t.stop());
+                    const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+                    if (recorders[verbId].url) URL.revokeObjectURL(recorders[verbId].url);
+                    const url = URL.createObjectURL(blob);
+                    recorders[verbId].url = url;
+                    audioEl.src = url;
+                    audioEl.classList.remove("hidden");
+                    btn.classList.remove("pulse-rec", "bg-rose-600", "text-white");
+                    btn.classList.add("bg-rose-50", "text-rose-800");
+                    btn.textContent = "🎙️ Записати ще раз";
+                    status.textContent = "Запис готовий — прослухай!";
+                    updateProgressAndStars();
+                };
+
+                recorder.start();
+                btn.classList.remove("bg-rose-50", "text-rose-800");
+                btn.classList.add("bg-rose-600", "text-white", "pulse-rec");
+                btn.textContent = "⏹ Зупинити запис";
+                status.textContent = "Запис триває...";
+            } catch (err) {
+                notice.classList.remove("hidden");
+                notice.textContent = "Не вдалося отримати доступ до мікрофона. Перевірте дозволи браузера.";
+            }
+        }
+
+        // =====================================================================
+        // 8. ГРА 1: ЗНАЙДИ ПАРИ
+        // =====================================================================
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function resetMatchGame() {
+            selectedMatchEn = null;
+            matchedMap = {};
+            matchEnOrder = shuffle(MATCH_PAIRS.map(p => p.en));
+            matchUaOrder = shuffle(MATCH_PAIRS.map(p => p.ua));
+            renderMatchGame();
+            updateProgressAndStars();
+        }
+
+        function getPairColorClass(en) {
+            const idx = MATCH_PAIRS.findIndex(p => p.en === en);
+            return MATCH_COLORS[idx % MATCH_COLORS.length];
+        }
+
+        function renderMatchGame() {
+            const enBox = document.getElementById("match-en-list");
+            const uaBox = document.getElementById("match-ua-list");
+
+            enBox.innerHTML = matchEnOrder.map(en => {
+                const pair = MATCH_PAIRS.find(p => p.en === en);
+                const isMatched = Boolean(matchedMap[en]);
+                const isSelected = selectedMatchEn === en;
+                let cls = "w-full text-left px-4 py-3 rounded-2xl border-2 text-sm font-black transition flex items-center justify-between ";
+                if (isMatched) cls += getPairColorClass(en);
+                else if (isSelected) cls += "bg-sky-100 border-sky-500 text-sky-950 ring-2 ring-sky-200";
+                else cls += "bg-slate-50 hover:bg-[#e9f2fb] border-slate-200 text-slate-800";
+
+                return `<button onclick="clickMatchEn('${en}')" class="${cls}">
+                    <span>${en}</span>
+                    <span class="text-xs font-extrabold opacity-75">${isMatched ? "✓" : "🔊"}</span>
+                </button>`;
+            }).join("");
+
+            uaBox.innerHTML = matchUaOrder.map(ua => {
+                const matchedEntry = Object.entries(matchedMap).find(([, val]) => val === ua);
+                const matchedEn = matchedEntry ? matchedEntry[0] : null;
+                let cls = "w-full text-left px-4 py-3 rounded-2xl border-2 text-sm font-bold transition flex items-center justify-between ";
+                if (matchedEn) cls += getPairColorClass(matchedEn);
+                else cls += "bg-slate-50 hover:bg-[#f1ecfb] border-slate-200 text-slate-700";
+
+                return `<button onclick="clickMatchUa('${ua.replace(/'/g, "\\'")}')" class="${cls}">
+                    <span>${ua}</span>
+                    <span class="text-xs font-black">${matchedEn ? matchedEn : ""}</span>
+                </button>`;
+            }).join("");
+        }
+
+        function clickMatchEn(en) {
+            speakEn(en);
+            if (matchedMap[en]) return;
+            selectedMatchEn = (selectedMatchEn === en) ? null : en;
+            renderMatchGame();
+        }
+
+        function clickMatchUa(ua) {
+            if (!selectedMatchEn) return;
+            const expected = MATCH_PAIRS.find(p => p.en === selectedMatchEn)?.ua;
+            if (expected === ua) {
+                matchedMap[selectedMatchEn] = ua;
+                selectedMatchEn = null;
+                renderMatchGame();
+                updateProgressAndStars();
+            } else {
+                selectedMatchEn = null;
+                renderMatchGame();
+            }
+        }
+
+        // =====================================================================
+        // 9. ГРА 2: ПРАВОПИС І ДИКТАНТ
+        // =====================================================================
+        function initDictation() {
+            VERBS.forEach(v => {
+                dictationAnswers[v.id] = { v1: "", v2: "", v3: "", checked: false, ok: false };
+            });
+            renderDictation();
+        }
+
+        function resetDictation() {
+            initDictation();
+            updateProgressAndStars();
+        }
+
+        function renderDictation() {
+            const box = document.getElementById("dictation-list");
+            box.innerHTML = VERBS.map((v, i) => {
+                const st = dictationAnswers[v.id];
+                const borderCls = st.checked
+                    ? (st.ok ? "border-emerald-300 bg-[#e8f5ee]/50" : "border-rose-300 bg-[#fdf0f5]/60")
+                    : "border-slate-200 bg-white";
+                return `
+                    <div class="rounded-3xl border-2 ${borderCls} p-5 shadow-2xs space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <span class="text-xs font-black text-violet-700 bg-[#f1ecfb] px-2.5 py-0.5 rounded-lg">Диктант #${i + 1}</span>
+                                <h3 class="text-base sm:text-lg font-black text-slate-800 mt-1">${v.ua}</h3>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="speakTriple('${v.id}')" class="px-3.5 py-2 rounded-xl bg-[#e9f2fb] hover:bg-sky-100 border border-sky-200 text-xs font-extrabold text-sky-950 transition">
+                                    🔊 Послухати слово
+                                </button>
+                                <button onclick="speakEn('${v.v1} ${v.v2} ${v.v3}', 0.7)" class="px-3.5 py-2 rounded-xl bg-[#e8f5ee] hover:bg-emerald-100 border border-emerald-200 text-xs font-extrabold text-emerald-950 transition">
+                                    🐢 Повільно
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <input type="text" value="${st.v1}" oninput="dictationAnswers['${v.id}'].v1=this.value.trim()" placeholder="V1 (наприклад: buy)"
+                                   class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-bold focus:outline-none focus:border-violet-400">
+                            <input type="text" value="${st.v2}" oninput="dictationAnswers['${v.id}'].v2=this.value.trim()" placeholder="V2 (наприклад: bought)"
+                                   class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-bold focus:outline-none focus:border-violet-400">
+                            <input type="text" value="${st.v3}" oninput="dictationAnswers['${v.id}'].v3=this.value.trim()" placeholder="V3 (наприклад: bought)"
+                                   class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-bold focus:outline-none focus:border-violet-400">
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <button onclick="checkDictation('${v.id}')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold transition">
+                                Перевірити трійку
+                            </button>
+                            ${st.checked ? (
+                                st.ok
+                                    ? `<span class="text-xs font-extrabold text-emerald-800">✅ Чудово! ${v.v1} — ${v.v2} — ${v.v3}</span>`
+                                    : `<span class="text-xs font-extrabold text-rose-800">💡 ${v.trap}</span>`
+                            ) : `<span class="text-xs text-slate-400 font-semibold">${v.trap}</span>`}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function checkDictation(verbId) {
+            const v = VERBS.find(item => item.id === verbId);
+            const st = dictationAnswers[verbId];
+            const ok = st.v1.toLowerCase() === v.v1
+                && st.v2.toLowerCase() === v.v2
+                && st.v3.toLowerCase() === v.v3;
+            st.checked = true;
+            st.ok = ok;
+            renderDictation();
+            updateProgressAndStars();
+        }
+
+        // =====================================================================
+        // 10. ГРА 3: КОНСТРУКТОР РЕЧЕНЬ І КОНТЕКСТ (8 ЗАВДАНЬ)
+        // =====================================================================
+        function initBuilderGame() {
+            BUILDER_TASKS.forEach(t => {
+                builderAnswers[t.id] = {
+                    value: "",
+                    pool: t.type === "assemble" ? shuffle(t.words.map((w, i) => ({ uid: `${t.id}_${i}`, text: w }))) : [],
+                    assembled: [],
+                    checked: false,
+                    ok: false
+                };
+            });
+            renderBuilderGame();
+        }
+
+        function resetBuilderGame() {
+            initBuilderGame();
+            updateProgressAndStars();
+        }
+
+        function renderBuilderGame() {
+            const box = document.getElementById("builder-list");
+            box.innerHTML = BUILDER_TASKS.map(t => {
+                const st = builderAnswers[t.id];
+                const sentenceToSpeak = t.type === "choice"
+                    ? `${t.before}${st.value || t.answer}${t.after}`
+                    : (st.assembled.map(x => x.text).join(" ") || t.answer);
+
+                return `
+                    <div class="rounded-3xl bg-white border-2 ${st.checked ? (st.ok ? "border-emerald-300" : "border-rose-300") : "border-amber-200/80"} p-5 shadow-2xs space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-black text-amber-800 bg-[#fef9e7] px-2.5 py-0.5 rounded-lg">Завдання #${t.id}</span>
+                                <p class="text-sm sm:text-base font-black text-slate-800 mt-1">${t.uaPrompt}</p>
+                            </div>
+                            <button onclick="speakEn('${sentenceToSpeak.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-[#e8f5ee] hover:bg-emerald-100 border border-emerald-200 text-xs font-extrabold text-emerald-950 transition">
+                                🔊 Озвучити речення
+                            </button>
+                        </div>
+
+                        ${t.type === "choice" ? `
+                            <div class="flex flex-wrap items-center gap-2 text-sm sm:text-base font-bold text-slate-800">
+                                <span>${t.before}</span>
+                                <div class="inline-flex flex-wrap gap-1.5">
+                                    ${t.options.map(opt => `
+                                        <button onclick="pickChoice(${t.id}, '${opt}')" class="px-3.5 py-1.5 rounded-xl border-2 text-sm font-extrabold transition ${st.value === opt ? "bg-sky-500 border-sky-500 text-white" : "bg-slate-50 hover:bg-[#e9f2fb] border-slate-200 text-slate-800"}">
+                                            ${opt}
+                                        </button>
+                                    `).join("")}
+                                </div>
+                                <span>${t.after}</span>
+                            </div>
+                        ` : `
+                            <div class="space-y-2.5">
+                                <div class="min-h-[46px] p-2.5 rounded-2xl bg-[#fbf8f1] border-2 border-dashed border-amber-300 flex flex-wrap gap-2 items-center">
+                                    ${st.assembled.length === 0 ? `<span class="text-xs text-slate-400 font-semibold">Натискай на слова нижче, щоб зібрати речення...</span>` : ""}
+                                    ${st.assembled.map(w => `
+                                        <button onclick="removeAssembledWord(${t.id}, '${w.uid}')" class="px-3 py-1 rounded-xl bg-slate-800 text-white text-sm font-bold">
+                                            ${w.text}
+                                        </button>
+                                    `).join("")}
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    ${st.pool.map(w => {
+                                        const used = st.assembled.some(a => a.uid === w.uid);
+                                        return `<button onclick="addAssembledWord(${t.id}, '${w.uid}')" ${used ? "disabled" : ""} class="px-3 py-1 rounded-xl border text-sm font-bold transition ${used ? "bg-slate-100 border-slate-200 text-slate-300" : "bg-white hover:bg-[#fef9e7] border-slate-300 text-slate-800"}">${w.text}</button>`;
+                                    }).join("")}
+                                </div>
+                            </div>
+                        `}
+
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <button onclick="checkBuilderTask(${t.id})" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold transition">
+                                Перевірити
+                            </button>
+                            ${st.checked ? (
+                                st.ok
+                                    ? `<span class="text-xs font-extrabold text-emerald-800">✅ Правильно!</span>`
+                                    : `<span class="text-xs font-extrabold text-rose-800">💡 Зразок: ${t.answer}</span>`
+                            ) : ""}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function pickChoice(taskId, opt) {
+            builderAnswers[taskId].value = opt;
+            builderAnswers[taskId].checked = false;
+            renderBuilderGame();
+            updateProgressAndStars();
+        }
+
+        function addAssembledWord(taskId, uid) {
+            const st = builderAnswers[taskId];
+            const word = st.pool.find(w => w.uid === uid);
+            if (!word) return;
+            st.assembled.push(word);
+            st.checked = false;
+            renderBuilderGame();
+            updateProgressAndStars();
+        }
+
+        function removeAssembledWord(taskId, uid) {
+            const st = builderAnswers[taskId];
+            st.assembled = st.assembled.filter(w => w.uid !== uid);
+            st.checked = false;
+            renderBuilderGame();
+            updateProgressAndStars();
+        }
+
+        function checkBuilderTask(taskId) {
+            const t = BUILDER_TASKS.find(item => item.id === taskId);
+            const st = builderAnswers[taskId];
+            const userStr = t.type === "choice" ? st.value : st.assembled.map(w => w.text).join(" ");
+            st.checked = true;
+            st.ok = userStr === t.answer;
+            renderBuilderGame();
+            updateProgressAndStars();
+        }
+
+        // =====================================================================
+        // 11. ПРОГРЕС, ЗІРКИ ТА ЗВІТ ДЛЯ ВИКЛАДАЧА
+        // =====================================================================
+        function updateProgressAndStars() {
+            const matchDone = Object.keys(matchedMap).length;
+            const dictStars = Object.values(dictationAnswers).filter(x => x.ok).length;
+            const buildStars = Object.values(builderAnswers).filter(x => x.ok).length;
+            const totalStars = matchDone + dictStars + buildStars;
+            const maxStars = MATCH_PAIRS.length + VERBS.length + BUILDER_TASKS.length;
+
+            const dictAttempted = Object.values(dictationAnswers).filter(x => x.checked).length;
+            const buildAttempted = Object.values(builderAnswers).filter(x => x.checked || x.value || x.assembled.length > 0).length;
+            const totalSteps = MATCH_PAIRS.length + VERBS.length + BUILDER_TASKS.length;
+            const doneSteps = matchDone + dictAttempted + buildAttempted;
+            const pct = Math.min(100, Math.round((doneSteps / totalSteps) * 100));
+
+            document.getElementById("progress-bar-fill").style.width = `${pct}%`;
+            document.getElementById("progress-label").textContent = `${pct}% виконано`;
+            document.getElementById("stars-count").textContent = String(totalStars);
+            document.getElementById("stars-max").textContent = String(maxStars);
+            updateReport();
+        }
+
+        function updateReport() {
+            const name = document.getElementById("student-name")?.value.trim() || "Не вказано";
+            const stars = document.getElementById("stars-count")?.textContent || "0";
+            const maxStars = document.getElementById("stars-max")?.textContent || "0";
+
+            const recordedVerbs = Object.keys(recorders).filter(k => recorders[k]?.url);
+            const recLine = recordedVerbs.length ? recordedVerbs.join(", ") : "не записано";
+
+            const matchLines = MATCH_PAIRS.map(p =>
+                `  - ${p.en} -> ${matchedMap[p.en] ? "З’єднано ✓" : "—"}`
+            ).join("\n");
+
+            const dictLines = VERBS.map(v => {
+                const st = dictationAnswers[v.id] || {};
+                const forms = `${st.v1 || "?"} — ${st.v2 || "?"} — ${st.v3 || "?"}`;
+                const status = st.checked ? (st.ok ? "✓" : "✗") : "не перевірено";
+                return `  - ${v.id}: ${forms} [${status}]`;
+            }).join("\n");
+
+            const buildLines = BUILDER_TASKS.map(t => {
+                const st = builderAnswers[t.id] || {};
+                const ans = t.type === "choice" ? (st.value || "—") : (st.assembled?.map(w => w.text).join(" ") || "—");
+                const status = st.checked ? (st.ok ? "✓" : "—") : "";
+                return `  ${t.id}. ${ans} ${status}`;
+            }).join("\n");
+
+            const out = document.getElementById("report-output");
+            if (out) {
+                out.value =
+`Звіт студентки: ${name}
+Тема: Неправильні дієслова (wear, keep, buy, give, bring)
+Результат: ⭐ ${stars} / ${maxStars}
+Запис вимови на мікрофон: ${recLine}
+
+=== Гра 1: Знайди пари ===
+${matchLines}
+
+=== Гра 2: Правопис і диктант ===
+${dictLines}
+
+=== Гра 3: Конструктор речень і контекст ===
+${buildLines}`;
+            }
+        }
+
+        function copyReport() {
+            updateReport();
+            const ta = document.getElementById("report-output");
+            ta.select();
+            ta.setSelectionRange(0, 99999);
+            try {
+                document.execCommand("copy");
+                const toast = document.getElementById("copy-toast");
+                toast.classList.remove("hidden");
+                setTimeout(() => toast.classList.add("hidden"), 4000);
+            } catch (e) {}
+        }
+
+        // =====================================================================
+        // 12. СТАРТ
+        // =====================================================================
+        window.addEventListener("DOMContentLoaded", () => {
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.getVoices();
+                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+            }
+            renderTabButtons();
+            renderVerbCards();
+            resetMatchGame();
+            initDictation();
+            initBuilderGame();
+            updateProgressAndStars();
+        });
+    </script>
+</body>
+</html>
