@@ -1,0 +1,239 @@
+<title>Can we meet on Monday? Listen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Layout: one calm column of word "keys" grouped by exercise; sticky control strip on top */
+:root{--bg:#F7F5F0;--card:#FFFFFF;--ink:#1E2A3A;--soft:#55606E;--line:#E3DED3;--accent:#2F6690;--key:#FFF4CF;--keyline:#F0D98A;--on:#F6C343;
+--ok:#1F6B4A;--okbg:#E3F4EA;--bad:#A3404B;--badbg:#FBE7E9;
+--display:'Rubik','Nunito',Arial,sans-serif;--body:'Nunito',Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151B24;--card:#1E2631;--ink:#E8EDF3;--soft:#A7B1BE;--line:#2E3946;--accent:#8DB8E0;--key:#2A2F38;--keyline:#4A5260;--on:#C89A1E;--ok:#8FD6B2;--okbg:#1D3A2E;--bad:#F0A3AB;--badbg:#42232A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151B24;--card:#1E2631;--ink:#E8EDF3;--soft:#A7B1BE;--line:#2E3946;--accent:#8DB8E0;--key:#2A2F38;--keyline:#4A5260;--on:#C89A1E;--ok:#8FD6B2;--okbg:#1D3A2E;--bad:#F0A3AB;--badbg:#42232A;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 60px;display:flex;flex-direction:column;gap:28px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header h1{font-family:var(--display);font-size:clamp(30px,6vw,44px);margin:0;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--soft)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--ink);font:700 15px var(--body);padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{color:var(--accent);font-weight:800;font-size:15px;text-decoration:none;padding:6px 10px;border-radius:8px}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:80px}
+.eyebrow{font:800 13px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0}
+h2{font-family:var(--display);font-size:26px;margin:0}
+.hint{margin:0;color:var(--soft)}
+.keys{display:flex;flex-wrap:wrap;gap:10px}
+.k{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--keyline);background:var(--key);color:var(--ink);font:700 18px var(--body);padding:9px 14px;border-radius:12px;cursor:pointer}
+.k svg{width:18px;height:18px;flex:none;fill:var(--accent)}
+.k.playing{background:var(--on);border-color:var(--on)}
+.group{display:flex;flex-direction:column;gap:8px}
+.group h3{margin:0;font:800 15px var(--body);color:var(--soft)}
+.all{align-self:flex-start;border:0;background:var(--accent);color:var(--bg);font:700 15px var(--display);padding:9px 18px;border-radius:999px;cursor:pointer}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.rows .k{justify-content:flex-start;font-size:20px;padding:12px 16px}
+.k .tr{font:400 15px var(--body);color:var(--soft);margin-left:auto}
+.quiz{display:flex;flex-direction:column;gap:10px}
+.q{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.q .v1{font:700 20px var(--body)}
+.q input{min-width:0;font:700 18px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--keyline);border-radius:10px;padding:8px 12px}
+.q button{border:0;background:var(--accent);color:var(--bg);font:700 15px var(--display);padding:9px 14px;border-radius:10px;cursor:pointer}
+.q .fb{grid-column:1/-1;margin:0;font-weight:700;font-size:16px}
+.q.right{background:var(--okbg);border-color:var(--ok)}.q.right .fb{color:var(--ok)}
+.q.wrong{background:var(--badbg);border-color:var(--bad)}.q.wrong .fb{color:var(--bad)}
+.score{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.score p{margin:0;font:700 18px var(--display)}
+.ghost{border:1px solid var(--accent);background:transparent;color:var(--accent);font:700 15px var(--display);padding:8px 16px;border-radius:999px;cursor:pointer}
+.rows .k{flex-wrap:wrap;text-align:left;row-gap:2px}
+.k .ipa{font:400 16px var(--body);color:var(--accent);flex-basis:100%;padding-left:26px}
+.k .bad{flex-basis:100%;padding-left:26px;font:400 15px var(--body);color:var(--soft)}
+.warn{background:var(--key);border:1px solid var(--keyline);border-radius:12px;padding:12px 16px;margin:0}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+<header>
+<h1>Can we meet on Monday? Listen</h1>
+<p>Натисніть на слово або речення — послухайте і повторіть уголос. Синім — транскрипція і підказки.</p>
+</header>
+<p class="warn" id="nosound" hidden>Цей браузер не вміє озвучувати текст. Відкрийте сторінку в Chrome, Safari або Edge.</p>
+<div class="bar">
+<div class="seg" role="group" aria-label="Швидкість"><button type="button" id="sp-n" aria-pressed="true">Звичайно</button><button type="button" id="sp-s" aria-pressed="false">Повільно</button></div>
+<div class="seg" role="group" aria-label="Акцент"><button type="button" id="ac-gb" aria-pressed="true">UK</button><button type="button" id="ac-us" aria-pressed="false">US</button></div>
+<nav aria-label="Розділи"><a href="#words">Слова</a><a href="#prep">At / on / in</a><a href="#can">Can / let’s</a><a href="#tags">Tags</a><a href="#dlg1">Діалоги</a><a href="#expr">Вирази</a><a href="#check12">Переклад</a></nav>
+</div>
+<section id="words">
+<p class="eyebrow">Vocabulary</p>
+<h2>Слова уроку</h2><p class="hint">Натисніть, послухайте і повторіть.</p>
+<div class="keys rows" data-words="convenient|a report|a meeting|a sentence|a place|at my place|in its place|be late|be busy|on time|in time|phone|find|take photos|ride a bike|a piece of cake|a holiday|closed|come|go" data-ipa="/kənˈviːniənt/|/rɪˈpɔːt/|/ˈmiːtɪŋ/|/ˈsentəns/|/pleɪs/|/ət maɪ pleɪs/|/ɪn ɪts pleɪs/|/bi leɪt/|/bi ˈbɪzi/|/ɒn taɪm/|/ɪn taɪm/|/fəʊn/|/faɪnd/|/teɪk ˈfəʊtəʊz/|/raɪd ə baɪk/|/ə piːs əv keɪk/|/ˈhɒlədeɪ/|/kləʊzd/|/kʌm/|/ɡəʊ/" data-tr="зручний|звіт|зустріч, нарада|речення|місце|у мене вдома|на своєму місці|запізнюватися|бути зайнятим|вчасно, за розкладом|вчасно, поки не пізно|телефонувати|знаходити|фотографувати|їздити на велосипеді|шматочок торта|відпустка, свято|зачинений|приходити, приїжджати|йти, їхати"></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="prep">
+<p class="eyebrow">At / on / in</p>
+<h2>Час і місце</h2><p class="hint">Натисніть, послухайте і повторіть.</p>
+<div class="keys rows" data-words="at seven|at half past eight|at work|at the hotel|on Wednesday|on 5 May|on my birthday|in July|in winter|in the morning|We meet at the hotel.|The file is in the folder.|Everything is in its place." data-ipa="||||||||||||" data-tr="||||||||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="time">
+<p class="eyebrow">On time / in time</p>
+<h2>Вчасно</h2><p class="hint">Натисніть, послухайте і повторіть.</p>
+<div class="keys rows" data-words="The train is on time.|I sent the email in time.|I have time for a meeting.|I have a report for the meeting.|Can you do it in time?|I can’t be late for the meeting." data-ipa="|||||" data-tr="Поїзд вчасно.|Я встиг вчасно надіслати лист.|У мене є час на зустріч.|У мене є звіт для зустрічі.|Ви встигнете це зробити?|Я не можу запізнитися на зустріч."></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="can">
+<p class="eyebrow">Can · Shall I · Let’s</p>
+<h2>Пропозиції</h2><p class="hint">Натисніть, послухайте і повторіть.</p>
+<div class="keys rows" data-words="I can help you.|Can you call me back?|I can’t open the file.|I can’t come today.|Shall I book a room?|Shall I make some coffee?|Let’s start.|Let’s discuss it tomorrow." data-ipa="|||||||" data-tr="Я можу Вам допомогти.|Ви можете передзвонити?|Я не можу відкрити файл.|Я не можу прийти сьогодні.|Мені забронювати кімнату?|Мені зробити каву?|Давайте почнемо.|Давайте обговоримо це завтра."></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="be">
+<p class="eyebrow">Be / Don’t be</p>
+<h2>Наказовий спосіб</h2><p class="hint">Натисніть, послухайте і повторіть.</p>
+<div class="keys rows" data-words="Be ready!|Be on time!|Don’t be late!|Don’t be nervous!|I can’t be late.|I am busy." data-ipa="|||||" data-tr="Будьте готові!|Будьте вчасно!|Не запізнюйтеся!|Не хвилюйтеся!|Я не можу запізнитися.|Я зайнятий."></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="tags">
+<p class="eyebrow">Question tags</p>
+<h2>Приєднані запитання</h2><p class="hint">Натисніть, послухайте і повторіть.</p>
+<div class="keys rows" data-words="He is at work, isn’t he?|She is a manager, isn’t she?|It is a good idea, isn’t it?|You are tired, aren’t you?|We can start, can’t we?|He isn’t at work, is he?|It isn’t expensive, is it?|We can’t start, can we?" data-ipa="|||||||" data-tr="|||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="dlg1">
+<p class="eyebrow">Dialogue 1</p>
+<h2>A business meeting</h2><p class="hint">Натисніть, послухайте і повторіть.</p>
+<div class="keys rows" data-words="A: Can you come to my office on Monday?|B: Yes, I can. What time?|A: At half past nine. It’s a convenient time, isn’t it?|B: Yes, it is. Shall I phone you?|A: No, thank you. Please don’t be late.|B: OK. See you on Monday!" data-ipa="|||||" data-tr="Ви можете прийти до мого офісу в понеділок?|Так, можу. О котрій годині?|О пів на десяту. Це зручний час, правда?|Так. Мені Вам зателефонувати?|Ні, дякую. Будь ласка, не запізнюйтеся.|Добре. Побачимося в понеділок!"></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="dlg2">
+<p class="eyebrow">Dialogue 2</p>
+<h2>Where is my report?</h2><p class="hint">Натисніть, послухайте і повторіть.</p>
+<div class="keys rows" data-words="A: I can’t find my report. It isn’t in its place.|B: Your report? It’s in my office.|A: Can I come and take it?|B: Yes, you can.|A: Shall I come at eleven?|B: Yes. It’s a convenient time.|A: Thank you. See you later!" data-ipa="||||||" data-tr="||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="dlg3">
+<p class="eyebrow">Dialogue 3</p>
+<h2>Are you busy?</h2><p class="hint">Натисніть, послухайте і повторіть.</p>
+<div class="keys rows" data-words="A: Are you busy on Monday?|B: Yes, I am. I have a meeting.|A: Can you come on Tuesday?|B: Yes, I can.|A: Let’s meet at ten.|B: OK. See you on Tuesday!" data-ipa="|||||" data-tr="|||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="expr">
+<p class="eyebrow">Everyday English</p>
+<h2>Корисні вирази</h2><p class="hint">Натисніть, послухайте і повторіть.</p>
+<div class="keys rows" data-words="Have a nice holiday!|Have a nice day!|Have a nice time!|Have a nice flight!|See you!|See you later!|See you tomorrow!|See you on Monday!|Till Monday!|Take your time!|Don’t be late!|Is it convenient for you?" data-ipa="|||||||||||" data-tr="Гарної відпустки!|Гарного дня!|Гарно проведіть час!|Гарного польоту!|Побачимося!|Побачимося пізніше!|До завтра!|Побачимося в понеділок!|До понеділка!|Не поспішайте!|Не запізнюйтеся!|Вам зручно?"></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="check12">
+<p class="eyebrow">Exercise 12</p>
+<h2>Перевірте себе: переклад</h2><p class="hint">Спочатку виконайте вправу в PDF. Потім натисніть на речення — почуєте правильну відповідь.</p>
+<div class="keys rows" data-words="Мені Вам надіслати звіт?::Shall I send you the report?|Давайте зустрінемося у вівторок.::Let’s meet on Tuesday.|Ви можете прийти о пів на десяту?::Can you come at half past nine?|Я не можу знайти свій телефон.::I can’t find my phone.|Мені зателефонувати клієнту?::Shall I phone the client?|Давайте підемо в кафе.::Let’s go to a café.|Я не можу бути зайнятим у понеділок.::I can’t be busy on Monday.|Ви можете приїхати в готель?::Can you come to the hotel?|Мені прийти в п’ятницю?::Shall I come on Friday?|Давайте сфотографуємо офіс.::Let’s take some photos of the office." data-ipa="|||||||||" data-tr="|||||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+<section id="check23">
+<p class="eyebrow">Exercise 23</p>
+<h2>Перевірте себе: що Ви скажете?</h2><p class="hint">Спочатку виконайте вправу в PDF. Потім натисніть на речення — почуєте правильну відповідь.</p>
+<div class="keys rows" data-words="Ваш колега їде у відпустку.::Have a nice holiday!|Ваш клієнт летить до Лондона.::Have a nice flight!|Ви прощаєтеся з колегою до понеділка.::See you on Monday! or Till Monday!|Ви бажаєте клієнту гарного дня.::Have a nice day!|Ви просите колегу не запізнюватися.::Don’t be late, please!|Ви запитуєте, чи зручний час для зустрічі.::Is it a convenient time for you?|Ви пропонуєте зустрітися завтра.::Let’s meet tomorrow!|Ви запитуєте, чи потрібно Вам зателефонувати.::Shall I phone you?" data-ipa="|||||||" data-tr="|||||||"></div>
+<button type="button" class="all" data-pause="2500">▶ Слухати все</button>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var synth = window.speechSynthesis;
+  var rate = 0.9, lang = 'en-GB', queueId = 0;
+  var icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+
+  document.querySelectorAll('.keys').forEach(function(box){
+    var trs = (box.dataset.tr || '').split('|'); var ipas = (box.dataset.ipa || '').split('|'); var bads = (box.dataset.bad || '').split('|');
+    box.dataset.words.split('|').forEach(function(w, idx){
+      var parts = w.split('::'), label = parts[0], say = parts[1] || parts[0];
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'k'; b.dataset.say = say;
+      b.setAttribute('aria-label', 'Послухати: ' + label);
+      b.innerHTML = icon + '<span></span>';
+      b.querySelector('span').textContent = label;
+      if (trs[idx]) { var t = document.createElement('span'); t.className = 'tr'; t.textContent = trs[idx]; b.appendChild(t); }
+      if (ipas[idx]) { var ip = document.createElement('span'); ip.className = 'ipa'; ip.textContent = ipas[idx]; b.appendChild(ip); }
+      if (bads[idx]) { var bd = document.createElement('span'); bd.className = 'bad'; bd.textContent = bads[idx]; b.appendChild(bd); }
+      b.addEventListener('click', function(){ queueId++; speak([b]); });
+      box.appendChild(b);
+    });
+  });
+
+  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+    document.getElementById('nosound').hidden = false;
+    return;
+  }
+
+  function pickVoice(){
+    var vs = synth.getVoices() || [];
+    var exact = vs.filter(function(v){ return v.lang && v.lang.replace('_','-').toLowerCase() === lang.toLowerCase(); });
+    var any = vs.filter(function(v){ return v.lang && v.lang.toLowerCase().indexOf('en') === 0; });
+    var pool = exact.length ? exact : any;
+    var good = pool.filter(function(v){ return /google|natural|enhanced|premium|daniel|samantha|serena|libby|sonia/i.test(v.name); });
+    return good[0] || pool[0] || null;
+  }
+
+  function speak(buttons, pause){
+    var id = queueId; pause = pause || 450;
+    synth.cancel();
+    var i = 0;
+    (function next(){
+      if (id !== queueId || i >= buttons.length) return;
+      var b = buttons[i++];
+      var u = new SpeechSynthesisUtterance(b.dataset.say);
+      u.lang = lang; u.rate = rate;
+      var v = pickVoice(); if (v) u.voice = v;
+      b.classList.add('playing');
+      var done = function(){ b.classList.remove('playing'); setTimeout(next, pause); };
+      u.onend = done; u.onerror = done;
+      synth.speak(u);
+    })();
+  }
+
+  window.__say = function(text){
+    queueId++; synth.cancel();
+    var u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate;
+    var v = pickVoice(); if (v) u.voice = v; synth.speak(u);
+  };
+
+  document.querySelectorAll('.all').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      queueId++;
+      speak(Array.prototype.slice.call(btn.closest('section').querySelectorAll('.k')), +btn.dataset.pause || 450);
+    });
+  });
+
+  function toggle(onId, offId, fn){
+    document.getElementById(onId).addEventListener('click', function(){
+      document.getElementById(onId).setAttribute('aria-pressed','true');
+      document.getElementById(offId).setAttribute('aria-pressed','false');
+      fn();
+    });
+  }
+  toggle('sp-n','sp-s',function(){ rate = 0.9; });
+  toggle('sp-s','sp-n',function(){ rate = 0.6; });
+  toggle('ac-gb','ac-us',function(){ lang = 'en-GB'; });
+  toggle('ac-us','ac-gb',function(){ lang = 'en-US'; });
+
+  try { var s = localStorage.getItem('lr-rate'); if (s === 'slow') document.getElementById('sp-s').click(); } catch(e){}
+  ['sp-n','sp-s'].forEach(function(id){ document.getElementById(id).addEventListener('click', function(){ try{ localStorage.setItem('lr-rate', id === 'sp-s' ? 'slow' : 'normal'); }catch(e){} }); });
+
+  if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = function(){};
+
+  function goHash(){ var h = location.hash.slice(1); var el = h && document.getElementById(h); if (el) el.scrollIntoView(); }
+  window.addEventListener('hashchange', goHash); goHash();
+})();
+</script>
