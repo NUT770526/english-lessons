@@ -1,0 +1,239 @@
+<title>Magic English Shop: Listen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Layout: one calm column of word "keys" grouped by exercise; sticky control strip on top */
+:root{--bg:#F7F5F0;--card:#FFFFFF;--ink:#1E2A3A;--soft:#55606E;--line:#E3DED3;--accent:#2F6690;--key:#FFF4CF;--keyline:#F0D98A;--on:#F6C343;
+--ok:#1F6B4A;--okbg:#E3F4EA;--bad:#A3404B;--badbg:#FBE7E9;
+--display:'Rubik','Nunito',Arial,sans-serif;--body:'Nunito',Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151B24;--card:#1E2631;--ink:#E8EDF3;--soft:#A7B1BE;--line:#2E3946;--accent:#8DB8E0;--key:#2A2F38;--keyline:#4A5260;--on:#C89A1E;--ok:#8FD6B2;--okbg:#1D3A2E;--bad:#F0A3AB;--badbg:#42232A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151B24;--card:#1E2631;--ink:#E8EDF3;--soft:#A7B1BE;--line:#2E3946;--accent:#8DB8E0;--key:#2A2F38;--keyline:#4A5260;--on:#C89A1E;--ok:#8FD6B2;--okbg:#1D3A2E;--bad:#F0A3AB;--badbg:#42232A;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 60px;display:flex;flex-direction:column;gap:28px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header h1{font-family:var(--display);font-size:clamp(30px,6vw,44px);margin:0;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--soft)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--ink);font:700 15px var(--body);padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{color:var(--accent);font-weight:800;font-size:15px;text-decoration:none;padding:6px 10px;border-radius:8px}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:80px}
+.eyebrow{font:800 13px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0}
+h2{font-family:var(--display);font-size:26px;margin:0}
+.hint{margin:0;color:var(--soft)}
+.keys{display:flex;flex-wrap:wrap;gap:10px}
+.k{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--keyline);background:var(--key);color:var(--ink);font:700 18px var(--body);padding:9px 14px;border-radius:12px;cursor:pointer}
+.k svg{width:18px;height:18px;flex:none;fill:var(--accent)}
+.k.playing{background:var(--on);border-color:var(--on)}
+.group{display:flex;flex-direction:column;gap:8px}
+.group h3{margin:0;font:800 15px var(--body);color:var(--soft)}
+.all{align-self:flex-start;border:0;background:var(--accent);color:var(--bg);font:700 15px var(--display);padding:9px 18px;border-radius:999px;cursor:pointer}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.rows .k{justify-content:flex-start;font-size:20px;padding:12px 16px}
+.k .tr{font:400 15px var(--body);color:var(--soft);margin-left:auto}
+.quiz{display:flex;flex-direction:column;gap:10px}
+.q{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.q .v1{font:700 20px var(--body)}
+.q input{min-width:0;font:700 18px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--keyline);border-radius:10px;padding:8px 12px}
+.q button{border:0;background:var(--accent);color:var(--bg);font:700 15px var(--display);padding:9px 14px;border-radius:10px;cursor:pointer}
+.q .fb{grid-column:1/-1;margin:0;font-weight:700;font-size:16px}
+.q.right{background:var(--okbg);border-color:var(--ok)}.q.right .fb{color:var(--ok)}
+.q.wrong{background:var(--badbg);border-color:var(--bad)}.q.wrong .fb{color:var(--bad)}
+.score{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.score p{margin:0;font:700 18px var(--display)}
+.ghost{border:1px solid var(--accent);background:transparent;color:var(--accent);font:700 15px var(--display);padding:8px 16px;border-radius:999px;cursor:pointer}
+.rows .k{flex-wrap:wrap;text-align:left;row-gap:2px}
+.k .ipa{font:400 16px var(--body);color:var(--accent);flex-basis:100%;padding-left:26px}
+.k .bad{flex-basis:100%;padding-left:26px;font:400 15px var(--body);color:var(--soft)}
+.warn{background:var(--key);border:1px solid var(--keyline);border-radius:12px;padding:12px 16px;margin:0}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+<header>
+<h1>Magic English Shop: Listen</h1>
+<p>Натисни на слово або речення — послухай і повтори вголос. Синім — транскрипція і підказки.</p>
+</header>
+<p class="warn" id="nosound" hidden>Цей браузер не вміє озвучувати текст. Відкрий сторінку в Chrome, Safari або Edge.</p>
+<div class="bar">
+<div class="seg" role="group" aria-label="Швидкість"><button type="button" id="sp-n" aria-pressed="true">Звичайно</button><button type="button" id="sp-s" aria-pressed="false">Повільно</button></div>
+<div class="seg" role="group" aria-label="Акцент"><button type="button" id="ac-gb" aria-pressed="true">UK</button><button type="button" id="ac-us" aria-pressed="false">US</button></div>
+<nav aria-label="Розділи"><a href="#hello">Hello</a><a href="#words">Слова</a><a href="#numbers">1–10</a><a href="#train">🚂</a><a href="#tone">↗ ↘</a><a href="#y">Y</a><a href="#please">Please</a><a href="#shop">Shop</a></nav>
+</div>
+<section id="hello">
+<p class="eyebrow">Hello!</p>
+<h2>Привіт!</h2><p class="hint">Натисни, послухай і повтори.</p>
+<div class="keys rows" data-words="Hello!|What’s your name?|My name is Teddy.|How are you?|I’m happy!" data-ipa="||||" data-tr="Привіт!|Як тебе звати?|Мене звати Тедді.|Як справи?|Я щасливий!"></div>
+<button type="button" class="all" data-pause="3000">▶ Слухати все</button>
+</section>
+
+<section id="move">
+<p class="eyebrow">Let’s move!</p>
+<h2>Рухаємося!</h2><p class="hint">Натисни, послухай і повтори.</p>
+<div class="keys rows" data-words="Jump!|Sit down!|Stand up!|Clap!" data-ipa="|||" data-tr="Стрибай!|Сідай!|Вставай!|Плескай!"></div>
+<button type="button" class="all" data-pause="3000">▶ Слухати все</button>
+</section>
+
+<section id="words">
+<p class="eyebrow">New words</p>
+<h2>Нові слова</h2><p class="hint">Натисни, послухай і повтори.</p>
+<div class="keys rows" data-words="pen|bed|tent|pet|set|step|bee|tea|meat|question|answer|teddy bear|yes|yellow|yo-yo" data-ipa="|||||||||/ˈkwestʃən/|/ˈɑːnsə/|/ˈtedi beə/|/jes/|/ˈjeləʊ/|/ˈjəʊjəʊ/" data-tr="ручка|ліжко|намет|домашній улюбленець|набір|сходинка|бджола|чай|м’ясо|запитання|відповідь|плюшевий ведмедик|так|жовтий|йо-йо"></div>
+<button type="button" class="all" data-pause="3000">▶ Слухати все</button>
+</section>
+
+<section id="numbers">
+<p class="eyebrow">Numbers</p>
+<h2>Числа 1–10</h2><p class="hint">Натисни, послухай і повтори.</p>
+<div class="keys rows" data-words="one|two|three|four|five|six|seven|eight|nine|ten" data-ipa="|||||||||" data-tr="1|2|3|4|5|6|7|8|9|10"></div>
+<button type="button" class="all" data-pause="3000">▶ Слухати все</button>
+</section>
+
+<section id="many">
+<p class="eyebrow">One or many?</p>
+<h2>Один чи багато?</h2><p class="hint">Натисни, послухай і повтори.</p>
+<div class="keys rows" data-words="a pen|three pens|a bee|two bees|a tent|three tents" data-ipa="|||||" data-tr="|||||"></div>
+<button type="button" class="all" data-pause="3000">▶ Слухати все</button>
+</section>
+
+<section id="train">
+<p class="eyebrow">Sound train</p>
+<h2>Звуковий потяг</h2><p class="hint">Спочатку повільно — окремо, потім швидко — разом.</p>
+<div class="keys rows" data-words="set … ten::set. ten.|set ten|seat … ten::seat. ten.|seat ten|best … tea::best. tea.|best tea|test … ten::test. ten.|test ten|ten … pens::ten. pens.|ten pens|ten … pets::ten. pets.|ten pets|best … team::best. team.|best team" data-ipa="|||||||||||||" data-tr="|||||||||||||"></div>
+<button type="button" class="all" data-pause="3000">▶ Слухати все</button>
+</section>
+
+<section id="tone">
+<p class="eyebrow">Copy my voice</p>
+<h2>Повтори за мною</h2><p class="hint">Натисни, послухай і повтори.</p>
+<div class="keys rows" data-words="Seven?|Seven.|Ten?|Ten.|Two pens?|Two pens.|Seven pets?|Seven pets.|Ten steps?|Ten steps.|Three bees?|Three bees.|Tea?|Tea." data-ipa="|||||||||||||" data-tr="↗ питаємо|↘ відповідаємо|↗ питаємо|↘ відповідаємо|↗ питаємо|↘ відповідаємо|↗ питаємо|↘ відповідаємо|↗ питаємо|↘ відповідаємо|↗ питаємо|↘ відповідаємо|↗ питаємо|↘ відповідаємо"></div>
+<button type="button" class="all" data-pause="3000">▶ Слухати все</button>
+</section>
+
+<section id="tonegame">
+<p class="eyebrow">Listen!</p>
+<h2>Question or answer?</h2><p class="hint">Натисни на номер. Голос іде вгору ↗ — Question. Вниз ↘ — Answer. Познач у PDF.</p>
+<div class="keys rows" data-words="1::Seven?|2::Ten.|3::Two pens?|4::Three bees.|5::Tea?|6::Seven." data-ipa="|||||" data-tr="|||||"></div>
+<button type="button" class="all" data-pause="3000">▶ Слухати все</button>
+</section>
+
+<section id="y">
+<p class="eyebrow">The letter Y</p>
+<h2>Буква Y</h2><p class="hint">Натисни, послухай і повтори.</p>
+<div class="keys rows" data-words="yes|yellow|yo-yo|Teddy!|Yes?|Seven?|Yes, seven." data-ipa="||||||" data-tr="так|жовтий|йо-йо||Так? Я слухаю!|Сім?|Так, сім."></div>
+<button type="button" class="all" data-pause="3000">▶ Слухати все</button>
+</section>
+
+<section id="please">
+<p class="eyebrow">Magic word</p>
+<h2>Please</h2><p class="hint">Натисни, послухай і повтори.</p>
+<div class="keys rows" data-words="please|A teddy bear, please.|Ten pets, please.|Yes, please." data-ipa="|||" data-tr="будь ласка|||Так, будь ласка."></div>
+<button type="button" class="all" data-pause="3000">▶ Слухати все</button>
+</section>
+
+<section id="shop">
+<p class="eyebrow">Magic Shop</p>
+<h2>У магазині</h2><p class="hint">Натисни, послухай і повтори.</p>
+<div class="keys rows" data-words="Yes?|Seven pens, please.|Seven?|Yes, seven.|Here you are!|Thank you!" data-ipa="|||||" data-tr="Так? Я слухаю.|Сім ручок, будь ласка.|Сім?|Так, сім.|Ось, будь ласка!|Дякую!"></div>
+<button type="button" class="all" data-pause="3000">▶ Слухати все</button>
+</section>
+
+<section id="actions">
+<p class="eyebrow">Show me!</p>
+<h2>Покажи!</h2><p class="hint">Натисни, послухай і повтори.</p>
+<div class="keys rows" data-words="sleep|see|meet|mend|send|spell" data-ipa="|||||" data-tr="спати|бачити|зустрічати|лагодити|надсилати|називати по буквах"></div>
+<button type="button" class="all" data-pause="3000">▶ Слухати все</button>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var synth = window.speechSynthesis;
+  var rate = 0.9, lang = 'en-GB', queueId = 0;
+  var icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+
+  document.querySelectorAll('.keys').forEach(function(box){
+    var trs = (box.dataset.tr || '').split('|'); var ipas = (box.dataset.ipa || '').split('|'); var bads = (box.dataset.bad || '').split('|');
+    box.dataset.words.split('|').forEach(function(w, idx){
+      var parts = w.split('::'), label = parts[0], say = parts[1] || parts[0];
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'k'; b.dataset.say = say;
+      b.setAttribute('aria-label', 'Послухати: ' + label);
+      b.innerHTML = icon + '<span></span>';
+      b.querySelector('span').textContent = label;
+      if (trs[idx]) { var t = document.createElement('span'); t.className = 'tr'; t.textContent = trs[idx]; b.appendChild(t); }
+      if (ipas[idx]) { var ip = document.createElement('span'); ip.className = 'ipa'; ip.textContent = ipas[idx]; b.appendChild(ip); }
+      if (bads[idx]) { var bd = document.createElement('span'); bd.className = 'bad'; bd.textContent = bads[idx]; b.appendChild(bd); }
+      b.addEventListener('click', function(){ queueId++; speak([b]); });
+      box.appendChild(b);
+    });
+  });
+
+  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+    document.getElementById('nosound').hidden = false;
+    return;
+  }
+
+  function pickVoice(){
+    var vs = synth.getVoices() || [];
+    var exact = vs.filter(function(v){ return v.lang && v.lang.replace('_','-').toLowerCase() === lang.toLowerCase(); });
+    var any = vs.filter(function(v){ return v.lang && v.lang.toLowerCase().indexOf('en') === 0; });
+    var pool = exact.length ? exact : any;
+    var good = pool.filter(function(v){ return /google|natural|enhanced|premium|daniel|samantha|serena|libby|sonia/i.test(v.name); });
+    return good[0] || pool[0] || null;
+  }
+
+  function speak(buttons, pause){
+    var id = queueId; pause = pause || 450;
+    synth.cancel();
+    var i = 0;
+    (function next(){
+      if (id !== queueId || i >= buttons.length) return;
+      var b = buttons[i++];
+      var u = new SpeechSynthesisUtterance(b.dataset.say);
+      u.lang = lang; u.rate = rate;
+      var v = pickVoice(); if (v) u.voice = v;
+      b.classList.add('playing');
+      var done = function(){ b.classList.remove('playing'); setTimeout(next, pause); };
+      u.onend = done; u.onerror = done;
+      synth.speak(u);
+    })();
+  }
+
+  window.__say = function(text){
+    queueId++; synth.cancel();
+    var u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate;
+    var v = pickVoice(); if (v) u.voice = v; synth.speak(u);
+  };
+
+  document.querySelectorAll('.all').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      queueId++;
+      speak(Array.prototype.slice.call(btn.closest('section').querySelectorAll('.k')), +btn.dataset.pause || 450);
+    });
+  });
+
+  function toggle(onId, offId, fn){
+    document.getElementById(onId).addEventListener('click', function(){
+      document.getElementById(onId).setAttribute('aria-pressed','true');
+      document.getElementById(offId).setAttribute('aria-pressed','false');
+      fn();
+    });
+  }
+  toggle('sp-n','sp-s',function(){ rate = 0.9; });
+  toggle('sp-s','sp-n',function(){ rate = 0.6; });
+  toggle('ac-gb','ac-us',function(){ lang = 'en-GB'; });
+  toggle('ac-us','ac-gb',function(){ lang = 'en-US'; });
+
+  try { var s = localStorage.getItem('lr-rate'); if (s === 'slow') document.getElementById('sp-s').click(); } catch(e){}
+  ['sp-n','sp-s'].forEach(function(id){ document.getElementById(id).addEventListener('click', function(){ try{ localStorage.setItem('lr-rate', id === 'sp-s' ? 'slow' : 'normal'); }catch(e){} }); });
+
+  if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = function(){};
+
+  function goHash(){ var h = location.hash.slice(1); var el = h && document.getElementById(h); if (el) el.scrollIntoView(); }
+  window.addEventListener('hashchange', goHash); goHash();
+})();
+</script>
