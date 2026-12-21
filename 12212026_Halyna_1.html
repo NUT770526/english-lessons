@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Media & Influencers — Interactive Lesson</title>
+  <style>
+    :root {
+      --bg-page: #f4f8fb;
+      --bg-card: #ffffff;
+      --bg-accent-blue: #e3f0f8;
+      --bg-accent-green: #e6f4ea;
+      --bg-accent-yellow: #fff8e1;
+      --bg-accent-pink: #fce8ee;
+      --border-soft: #d5e3ec;
+      --text-main: #2c3e50;
+      --text-muted: #5c7080;
+      --btn-primary: #5b8fb9;
+      --btn-primary-hover: #47769c;
+      --highlight: #fff3cd;
+      --selected-bg: #d9eaf7;
+      --selected-border: #5b8fb9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 60px;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #e3f0f8 0%, #fce8ee 100%);
+      padding: 28px 32px;
+      border-radius: 18px;
+      border: 1px solid var(--border-soft);
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(44, 62, 80, 0.05);
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      color: #243b53;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 3px 10px rgba(44, 62, 80, 0.04);
+    }
+
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.3rem;
+      color: #243b53;
+    }
+
+    .card .subtitle {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Video Container */
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 12px;
+      background-color: #1c2833;
+      border: 1px solid var(--border-soft);
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .video-note {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .video-note a {
+      color: var(--btn-primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .video-note a:hover {
+      text-decoration: underline;
+    }
+
+    /* Transcript Toggle */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      background-color: var(--bg-accent-blue);
+      color: #243b53;
+      border: 1px solid #b8d3e6;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background-color: #cfe4f2;
+    }
+
+    .btn-primary {
+      background-color: var(--btn-primary);
+      color: #ffffff;
+      border-color: var(--btn-primary);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--btn-primary-hover);
+    }
+
+    .transcript-box {
+      display: none;
+      background-color: var(--bg-accent-yellow);
+      border: 1px solid #f0e1b0;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-top: 12px;
+      font-size: 1rem;
+    }
+
+    .transcript-box.visible {
+      display: block;
+    }
+
+    .transcript-box p {
+      margin: 0 0 12px;
+    }
+
+    .transcript-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Hover Gloss Tooltip */
+    .gloss {
+      position: relative;
+      border-bottom: 2px dotted #5b8fb9;
+      cursor: help;
+      font-weight: 500;
+      color: #1f4e78;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .gloss:hover {
+      background-color: rgba(91, 143, 185, 0.14);
+    }
+
+    .gloss::after {
+      content: attr(data-ua);
+      position: absolute;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #2c3e50;
+      color: #ffffff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 400;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+      z-index: 100;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .gloss:hover::after {
+      opacity: 1;
+    }
+
+    /* Vocabulary Cards */
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .vocab-item {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px 16px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .vocab-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(44, 62, 80, 0.06);
+    }
+
+    .vocab-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .vocab-word {
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: #243b53;
+    }
+
+    .audio-btn {
+      background-color: var(--bg-accent-green);
+      border: 1px solid #b7dec3;
+      color: #235d3a;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .audio-btn:hover {
+      background-color: #d2ebd9;
+    }
+
+    .vocab-ipa {
+      font-size: 0.85rem;
+      color: #6b7c93;
+      font-family: "Lucida Sans Unicode", "Arial Unicode MS", sans-serif;
+      margin-bottom: 6px;
+    }
+
+    .vocab-ua {
+      font-size: 0.92rem;
+      color: #334e68;
+      background-color: #ffffff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px dashed #cbd5e1;
+      cursor: pointer;
+    }
+
+    .vocab-ua.blurred span {
+      filter: blur(5px);
+      user-select: none;
+    }
+
+    /* Exercise 1: Matching */
+    .matching-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 680px) {
+      .matching-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-col-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .match-card {
+      background-color: var(--bg-page);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      transition: all 0.15s ease;
+    }
+
+    .match-card:hover {
+      border-color: var(--btn-primary);
+      background-color: #edf5fb;
+    }
+
+    .match-card.selected {
+      background-color: var(--selected-bg);
+      border-color: var(--selected-border);
+      font-weight: 600;
+    }
+
+    .match-card.paired {
+      background-color: var(--bg-accent-green);
+      border-color: #8cc49e;
+      color: #1e4d2b;
+    }
+
+    .pairs-summary {
+      margin-top: 16px;
+      padding: 12px 16px;
+      background-color: #f8fbfd;
+      border-radius: 10px;
+      border: 1px dashed var(--border-soft);
+      font-size: 0.92rem;
+    }
+
+    .pairs-summary ul {
+      margin: 6px 0 0;
+      padding-left: 20px;
+    }
+
+    /* Exercise 2: Fill in the gaps */
+    .gap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .gap-item {
+      background-color: var(--bg-page);
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      font-size: 0.97rem;
+    }
+
+    .gap-item select {
+      font-size: 0.95rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1.5px solid #a8c4d9;
+      background-color: #ffffff;
+      color: var(--text-main);
+      margin: 0 4px;
+      cursor: pointer;
+    }
+
+    .gap-item select:focus {
+      outline: none;
+      border-color: var(--btn-primary);
+    }
+
+    .gap-hint {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Exercise 3: Paraphrase / Synonyms */
+    .choice-block {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+    }
+
+    .choice-question {
+      margin: 0 0 10px;
+      font-weight: 500;
+    }
+
+    .choice-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      background-color: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn:hover {
+      background-color: #edf5fb;
+      border-color: var(--btn-primary);
+    }
+
+    .choice-btn.selected {
+      background-color: var(--selected-bg);
+      border-color: var(--selected-border);
+      font-weight: 600;
+    }
+
+    /* Exercise 4: Student Response */
+    .open-questions {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .open-q {
+      background-color: var(--bg-accent-pink);
+      border: 1px solid #f0cfd9;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .open-q label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #3d2c35;
+    }
+
+    .open-q textarea {
+      width: 100%;
+      min-height: 76px;
+      border-radius: 8px;
+      border: 1px solid #dfb6c4;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+      background-color: #ffffff;
+      color: var(--text-main);
+    }
+
+    .open-q textarea:focus {
+      outline: none;
+      border-color: #b56576;
+    }
+
+    /* Export / Reset Bar */
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    .status-msg {
+      font-size: 0.9rem;
+      color: #235d3a;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Social Media &amp; Influencers</h1>
+      <p>Інтерактивний урок для роботи з лексикою та відео · Послухайте спікера, опрацюйте нові слова та виконайте завдання для перевірки викладачем.</p>
+    </header>
+
+    <!-- 1. VIDEO + TRANSCRIPT -->
+    <section class="card">
+      <h2>1. Video &amp; Transcript</h2>
+      <p class="subtitle">Перегляньте відео. За потреби відкрийте текст нижче — наведіть курсор на підкреслені слова, щоб побачити переклад українською.</p>
+
+      <div class="video-wrapper">
+        <iframe
+          src="https://drive.google.com/file/d/1LLjwmUqWSRjOpOLautdQx7DPia_MyztT/preview"
+          allow="autoplay; fullscreen"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <p class="video-note">
+        Якщо відео не відображається у вашому браузері,
+        <a href="https://drive.google.com/file/d/1LLjwmUqWSRjOpOLautdQx7DPia_MyztT/view?usp=sharing" target="_blank" rel="noopener noreferrer">
+          відкрийте його напряму на Google Drive ↗
+        </a>.
+      </p>
+
+      <div class="controls-row" style="margin-top: 16px;">
+        <button class="btn btn-primary" id="toggleTranscriptBtn">Показати транскрипт</button>
+      </div>
+
+      <div class="transcript-box" id="transcriptBox">
+        <p>
+          There have been so many changes in the past 30 years since I've worked in the business that they're too
+          <span class="gloss" data-ua="численні, незліченні">numerous</span>.
+          Probably the biggest one has been the increase of social media.
+        </p>
+        <p>
+          We come from a history of humanity that is all about communication between two people. And then we go to a
+          <span class="gloss" data-ua="широкомовний, односторонній (про ЗМІ)">broadcast</span>
+          communication style for the last one hundred and a hundred fifty years. Once the public was allowed to communicate back with us and this
+          <span class="gloss" data-ua="двосторонній діалог">two-way dialogue</span>
+          was <span class="gloss" data-ua="відновлений, знову встановлений">reestablished</span>,
+          I think it was a
+          <span class="gloss" data-ua="переломний момент, фактор, що змінює правила гри">game changer</span>
+          for not just a journalism industry, but PR, marketing across every industry and all sectors and category.
+        </p>
+        <p>
+          Wizards involved in kind of the digital aspects of virtually everything that they do. So I mean if there's anyone change it's just the going from the unusual to the
+          <span class="gloss" data-ua="повсюдність, поширеність всюди">ubiquity</span>
+          of digital and its impact not just on communications but on business
+          <span class="gloss" data-ua="загалом, в цілому">overall</span>.
+        </p>
+        <p>
+          If we look at these social media influencers and their ability to publish and
+          <span class="gloss" data-ua="підсилювати, розширювати (охоплення)">amplify</span>
+          content to large
+          <span class="gloss" data-ua="сегменти аудиторії">audience segments</span>,
+          this is a
+          <span class="gloss" data-ua="зміна парадигми, докорінна зміна підходу">paradigm shift</span>
+          in how we do business. Today social media influencers are the new
+          <span class="gloss" data-ua="королівська знать, еліта">royalty</span>.
+        </p>
+        <p>
+          An influencer has always been an important tool for brands because it is more powerful when someone else is talking about you or your product in a positive way than when you are. It gives you this
+          <span class="gloss" data-ua="довіра з боку третьої сторони">third-party credibility</span>
+          of sort of
+          <span class="gloss" data-ua="схвалення, рекомендація, підтримка">endorsement</span>.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. VOCABULARY BANK -->
+    <section class="card">
+      <h2>2. Key Vocabulary (Словник до тексту)</h2>
+      <p class="subtitle">Натискайте 🔊, щоб прослухати вимову. Клікніть на переклад, щоб приховати або відкрити його для самоперевірки.</p>
+      <div class="controls-row">
+        <button class="btn" id="toggleBlurAllBtn">Приховати / показати всі переклади</button>
+      </div>
+      <div class="vocab-grid" id="vocabGrid"></div>
+    </section>
+
+    <!-- 3. EXERCISE 1: MATCHING -->
+    <section class="card">
+      <h2>3. Exercise 1 — Match the Words with Ukrainian Meanings</h2>
+      <p class="subtitle">Оберіть англійський термін зліва, а потім відповідний переклад справа. Щоб змінити пару, натисніть «Скинути пари».</p>
+      <div class="matching-grid">
+        <div class="match-col" id="matchEnCol">
+          <div class="match-col-title">English Term</div>
+        </div>
+        <div class="match-col" id="matchUaCol">
+          <div class="match-col-title">Український відповідник</div>
+        </div>
+      </div>
+      <div class="pairs-summary" id="pairsSummary">
+        <strong>Обрані пари:</strong> <span id="pairsCount">0</span> / 8
+        <ul id="pairsList"></ul>
+      </div>
+      <div class="actions-bar">
+        <button class="btn" id="resetPairsBtn">Скинути пари</button>
+      </div>
+    </section>
+
+    <!-- 4. EXERCISE 2: FILL IN THE GAPS -->
+    <section class="card">
+      <h2>4. Exercise 2 — Complete the Sentences</h2>
+      <p class="subtitle">Оберіть найбільш підходяще слово або вираз зі списку для кожного речення.</p>
+      <div class="gap-list" id="gapList"></div>
+    </section>
+
+    <!-- 5. EXERCISE 3: CONTEXTUAL MEANING -->
+    <section class="card">
+      <h2>5. Exercise 3 — Choose the Best Definition / Synonym</h2>
+      <p class="subtitle">Оберіть варіант, який найкраще передає значення виділеного слова в контексті відео.</p>
+      <div id="choiceContainer"></div>
+    </section>
+
+    <!-- 6. EXERCISE 4: OPEN RESPONSE -->
+    <section class="card">
+      <h2>6. Exercise 4 — Practice in Context (Напишіть відповіді для викладача)</h2>
+      <p class="subtitle">Використайте щонайменше 3–4 нові слова з уроку у своїх відповідях (<em>game changer, amplify, paradigm shift, endorsement, ubiquity, third-party credibility</em>).</p>
+      <div class="open-questions">
+        <div class="open-q">
+          <label for="q1">1. Why does the speaker call social media a “game changer” for PR and marketing?</label>
+          <textarea id="q1" placeholder="Write your answer in English..."></textarea>
+        </div>
+        <div class="open-q">
+          <label for="q2">2. How do influencers give brands “third-party credibility” and “endorsement”?</label>
+          <textarea id="q2" placeholder="Write your answer in English..."></textarea>
+        </div>
+        <div class="open-q">
+          <label for="q3">3. Give one example from your own experience where a brand or product became popular because of the ubiquity of digital platforms.</label>
+          <textarea id="q3" placeholder="Write your answer in English..."></textarea>
+        </div>
+      </div>
+
+      <div class="actions-bar">
+        <button class="btn btn-primary" id="copyAnswersBtn">Скопіювати всі відповіді для викладача</button>
+        <span class="status-msg" id="copyStatus"></span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const vocabData = [
+      { word: "numerous", ipa: "/ˈnjuː.mə.rəs/", ua: "численні, незліченні" },
+      { word: "broadcast communication", ipa: "/ˈbrɔːd.kɑːst kəˌmjuː.nɪˈkeɪ.ʃən/", ua: "широкомовна (одностороння) комунікація" },
+      { word: "two-way dialogue", ipa: "/ˌtuː.weɪ ˈdaɪ.ə.lɒɡ/", ua: "двосторонній діалог" },
+      { word: "reestablished", ipa: "/ˌriː.ɪˈstæb.lɪʃt/", ua: "відновлений, знову встановлений" },
+      { word: "game changer", ipa: "/ˈɡeɪm ˌtʃeɪn.dʒər/", ua: "переломний момент; те, що змінює правила гри" },
+      { word: "ubiquity", ipa: "/juːˈbɪk.wə.ti/", ua: "повсюдність, поширеність всюди" },
+      { word: "overall", ipa: "/ˌəʊ.vəˈrɔːl/", ua: "загалом, в цілому" },
+      { word: "amplify", ipa: "/ˈæm.plɪ.faɪ/", ua: "підсилювати, розширювати (охоплення)" },
+      { word: "audience segments", ipa: "/ˈɔː.di.əns ˈseɡ.mənts/", ua: "сегменти аудиторії" },
+      { word: "paradigm shift", ipa: "/ˈpær.ə.daɪm ʃɪft/", ua: "зміна парадигми, докорінна зміна підходу" },
+      { word: "royalty", ipa: "/ˈrɔɪ.əl.ti/", ua: "королівська знать; еліта (у переносному сенсі)" },
+      { word: "third-party credibility", ipa: "/ˌθɜːd ˈpɑː.ti ˌkred.əˈbɪl.ə.ti/", ua: "довіра з боку третьої сторони" },
+      { word: "endorsement", ipa: "/ɪnˈdɔːs.mənt/", ua: "схвалення, рекомендація, підтримка" }
+    ];
+
+    const matchingSource = [
+      { id: "m1", en: "ubiquity", ua: "повсюдність, присутність всюди" },
+      { id: "m2", en: "amplify content", ua: "підсилювати та поширювати контент" },
+      { id: "m3", en: "paradigm shift", ua: "докорінна зміна підходу / моделі" },
+      { id: "m4", en: "endorsement", ua: "схвалення або публічна рекомендація" },
+      { id: "m5", en: "game changer", ua: "подія, що змінює правила гри" },
+      { id: "m6", en: "two-way dialogue", ua: "двосторонній діалог" },
+      { id: "m7", en: "third-party credibility", ua: "довіра завдяки відгуку третьої сторони" },
+      { id: "m8", en: "numerous", ua: "численні, дуже великої кількості" }
+    ];
+
+    const gapItems = [
+      {
+        id: "g1",
+        before: "There have been so many changes in the industry that they are too",
+        after: "to count.",
+        hint: "Підказка: синонім до «many / countless»",
+        options: ["numerous", "overall", "royalty", "reestablished"]
+      },
+      {
+        id: "g2",
+        before: "Unlike TV ads, social media allows a real",
+        after: "between brands and customers.",
+        hint: "Підказка: спілкування в обидва боки",
+        options: ["broadcast", "two-way dialogue", "ubiquity", "endorsement"]
+      },
+      {
+        id: "g3",
+        before: "The rise of smartphones led to the",
+        after: "of digital tools in everyday business.",
+        hint: "Підказка: повсюдність, наявність скрізь",
+        options: ["royalty", "audience segments", "ubiquity", "game changer"]
+      },
+      {
+        id: "g4",
+        before: "Brands collaborate with influencers to",
+        after: "their message and reach more people.",
+        hint: "Підказка: підсилити, масштабувати",
+        options: ["amplify", "reestablish", "broadcast", "change"]
+      },
+      {
+        id: "g5",
+        before: "Moving from traditional ads to influencer marketing is a major",
+        after: "for modern companies.",
+        hint: "Підказка: зміна парадигми, новий спосіб мислення",
+        options: ["endorsement", "paradigm shift", "dialogue", "royalty"]
+      },
+      {
+        id: "g6",
+        before: "When a trusted creator recommends a product, the brand gains valuable",
+        after: ".",
+        hint: "Підказка: довіра з боку третьої сторони",
+        options: ["overall", "numerous", "third-party credibility", "broadcast"]
+      }
+    ];
+
+    const synonymItems = [
+      {
+        id: "c1",
+        question: "1. “Today social media influencers are the new royalty.”",
+        options: [
+          "The most powerful and influential figures",
+          "Employees working in traditional TV",
+          "People who avoid digital technology"
+        ]
+      },
+      {
+        id: "c2",
+        question: "2. “...this two-way dialogue was reestablished.”",
+        options: [
+          "Completely banned",
+          "Brought back and set up again",
+          "Made more expensive"
+        ]
+      },
+      {
+        id: "c3",
+        question: "3. “...its impact not just on communications but on business overall.”",
+        options: [
+          "Only on small shops",
+          "As a whole / in general",
+          "In the distant past"
+        ]
+      },
+      {
+        id: "c4",
+        question: "4. “...a broadcast communication style...”",
+        options: [
+          "One-to-many communication without direct reply",
+          "A private chat between two friends",
+          "Face-to-face negotiations"
+        ]
+      }
+    ];
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        alert("Ваш браузер не підтримує озвучування тексту.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-US";
+      utterance.rate = 0.92;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // Transcript Toggle
+    const toggleTranscriptBtn = document.getElementById("toggleTranscriptBtn");
+    const transcriptBox = document.getElementById("transcriptBox");
+    toggleTranscriptBtn.addEventListener("click", () => {
+      const isVisible = transcriptBox.classList.toggle("visible");
+      toggleTranscriptBtn.textContent = isVisible ? "Приховати транскрипт" : "Показати транскрипт";
+    });
+
+    // Render Vocab Grid
+    const vocabGrid = document.getElementById("vocabGrid");
+    vocabData.forEach((item) => {
+      const card = document.createElement("div");
+      card.className = "vocab-item";
+      card.innerHTML = `
+        <div class="vocab-top">
+          <span class="vocab-word">${item.word}</span>
+          <button class="audio-btn" type="button" title="Прослухати вимову">🔊</button>
+        </div>
+        <div class="vocab-ipa">${item.ipa}</div>
+        <div class="vocab-ua" title="Клікніть, щоб приховати або відкрити"><span>${item.ua}</span></div>
+      `;
+      card.querySelector(".audio-btn").addEventListener("click", () => speakText(item.word));
+      card.querySelector(".vocab-ua").addEventListener("click", function () {
+        this.classList.toggle("blurred");
+      });
+      vocabGrid.appendChild(card);
+    });
+
+    let allBlurred = false;
+    document.getElementById("toggleBlurAllBtn").addEventListener("click", () => {
+      allBlurred = !allBlurred;
+      document.querySelectorAll(".vocab-ua").forEach((el) => {
+        el.classList.toggle("blurred", allBlurred);
+      });
+    });
+
+    // Exercise 1: Matching (shuffled)
+    const matchEnCol = document.getElementById("matchEnCol");
+    const matchUaCol = document.getElementById("matchUaCol");
+    const pairsCount = document.getElementById("pairsCount");
+    const pairsList = document.getElementById("pairsList");
+
+    let selectedEn = null;
+    let selectedUa = null;
+    let matchedPairs = [];
+
+    const shuffledEn = shuffle(matchingSource);
+    const shuffledUa = shuffle(matchingSource);
+
+    function renderMatching() {
+      matchEnCol.innerHTML = '<div class="match-col-title">English Term</div>';
+      matchUaCol.innerHTML = '<div class="match-col-title">Український відповідник</div>';
+
+      shuffledEn.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "match-card";
+        btn.textContent = item.en;
+        btn.dataset.en = item.en;
+        if (matchedPairs.some((p) => p.en === item.en)) btn.classList.add("paired");
+        if (selectedEn === item.en) btn.classList.add("selected");
+        btn.addEventListener("click", () => {
+          if (matchedPairs.some((p) => p.en === item.en)) return;
+          selectedEn = selectedEn === item.en ? null : item.en;
+          tryCreatePair();
+        });
+        matchEnCol.appendChild(btn);
+      });
+
+      shuffledUa.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "match-card";
+        btn.textContent = item.ua;
+        btn.dataset.ua = item.ua;
+        if (matchedPairs.some((p) => p.ua === item.ua)) btn.classList.add("paired");
+        if (selectedUa === item.ua) btn.classList.add("selected");
+        btn.addEventListener("click", () => {
+          if (matchedPairs.some((p) => p.ua === item.ua)) return;
+          selectedUa = selectedUa === item.ua ? null : item.ua;
+          tryCreatePair();
+        });
+        matchUaCol.appendChild(btn);
+      });
+
+      pairsCount.textContent = matchedPairs.length;
+      pairsList.innerHTML = matchedPairs
+        .map((p) => `<li><strong>${p.en}</strong> — ${p.ua}</li>`)
+        .join("");
+    }
+
+    function tryCreatePair() {
+      if (selectedEn && selectedUa) {
+        matchedPairs.push({ en: selectedEn, ua: selectedUa });
+        selectedEn = null;
+        selectedUa = null;
+      }
+      renderMatching();
+    }
+
+    document.getElementById("resetPairsBtn").addEventListener("click", () => {
+      selectedEn = null;
+      selectedUa = null;
+      matchedPairs = [];
+      renderMatching();
+    });
+
+    renderMatching();
+
+    // Exercise 2: Fill in the gaps
+    const gapList = document.getElementById("gapList");
+    gapItems.forEach((item, idx) => {
+      const div = document.createElement("div");
+      div.className = "gap-item";
+      const optsHtml = shuffle(item.options)
+        .map((opt) => `<option value="${opt}">${opt}</option>`)
+        .join("");
+      div.innerHTML = `
+        <strong>${idx + 1}.</strong> ${item.before}
+        <select id="${item.id}">
+          <option value="">— оберіть слово —</option>
+          ${optsHtml}
+        </select>
+        ${item.after}
+        <span class="gap-hint">${item.hint}</span>
+      `;
+      gapList.appendChild(div);
+    });
+
+    // Exercise 3: Synonym Choices
+    const choiceContainer = document.getElementById("choiceContainer");
+    const chosenSynonyms = {};
+    synonymItems.forEach((item) => {
+      const block = document.createElement("div");
+      block.className = "choice-block";
+      const q = document.createElement("p");
+      q.className = "choice-question";
+      q.textContent = item.question;
+      block.appendChild(q);
+
+      const optsWrap = document.createElement("div");
+      optsWrap.className = "choice-options";
+
+      shuffle(item.options).forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => {
+          chosenSynonyms[item.id] = opt;
+          optsWrap.querySelectorAll(".choice-btn").forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+        });
+        optsWrap.appendChild(btn);
+      });
+
+      block.appendChild(optsWrap);
+      choiceContainer.appendChild(block);
+    });
+
+    // Copy All Student Answers
+    document.getElementById("copyAnswersBtn").addEventListener("click", () => {
+      let report = "=== STUDENT WORKSHEET: Social Media & Influencers ===\n\n";
+
+      report += "1. Matching Pairs:\n";
+      if (matchedPairs.length === 0) {
+        report += "  (No pairs selected)\n";
+      } else {
+        matchedPairs.forEach((p, i) => {
+          report += `  ${i + 1}) ${p.en} — ${p.ua}\n`;
+        });
+      }
+
+      report += "\n2. Fill in the Gaps:\n";
+      gapItems.forEach((item, i) => {
+        const val = document.getElementById(item.id).value || "(not answered)";
+        report += `  ${i + 1}) ${val}\n`;
+      });
+
+      report += "\n3. Contextual Meaning:\n";
+      synonymItems.forEach((item, i) => {
+        const val = chosenSynonyms[item.id] || "(not answered)";
+        report += `  ${i + 1}) ${val}\n`;
+      });
+
+      report += "\n4. Open Questions:\n";
+      report += `  Q1: ${document.getElementById("q1").value.trim() || "(not answered)"}\n`;
+      report += `  Q2: ${document.getElementById("q2").value.trim() || "(not answered)"}\n`;
+      report += `  Q3: ${document.getElementById("q3").value.trim() || "(not answered)"}\n`;
+
+      const status = document.getElementById("copyStatus");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(report).then(() => {
+          status.textContent = "Відповіді скопійовано! Тепер вставте їх у повідомлення викладачу.";
+          setTimeout(() => (status.textContent = ""), 4000);
+        });
+      } else {
+        status.textContent = "Не вдалося автоматично скопіювати. Спробуйте інший браузер.";
+      }
+    });
+  </script>
+</body>
+</html>
