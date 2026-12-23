@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Savanna Animals — Interactive Practice (12+)</title>
+  <style>
+    :root {
+      --bg-cream: #fdfaf2;
+      --card-white: #ffffff;
+      --pastel-blue: #e4f1fb;
+      --pastel-green: #e7f5ec;
+      --pastel-pink: #fbe8ef;
+      --pastel-yellow: #fff6d6;
+      --border-soft: #d9e2ec;
+      --text-main: #243b53;
+      --text-muted: #627d98;
+      --accent-pink: #c24175;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg-cream) 0%, var(--pastel-blue) 100%);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 24px 14px 48px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card-white);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(36, 59, 83, 0.06);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    .student-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .student-bar input {
+      padding: 9px 14px;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      min-width: 220px;
+      background: var(--bg-cream);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border-soft);
+      background: var(--card-white);
+      color: var(--text-main);
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--pastel-yellow);
+      border-color: #e6c86e;
+    }
+
+    .panel {
+      display: none;
+      background: var(--card-white);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 6px 20px rgba(36, 59, 83, 0.06);
+    }
+
+    .panel.active { display: block; }
+
+    .transcript-box {
+      margin-top: 14px;
+      background: var(--pastel-green);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: none;
+    }
+
+    .transcript-box.visible { display: block; }
+
+    .btn {
+      border: 1px solid var(--border-soft);
+      background: var(--pastel-blue);
+      color: var(--text-main);
+      padding: 8px 13px;
+      border-radius: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .btn.green { background: var(--pastel-green); }
+    .btn.pink { background: var(--pastel-pink); }
+    .btn.yellow { background: var(--pastel-yellow); }
+
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .vocab-card {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px;
+      position: relative;
+    }
+
+    .vocab-word {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .phonetics {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+    }
+
+    .gloss-tip {
+      display: inline-block;
+      background: var(--pastel-pink);
+      color: var(--accent-pink);
+      font-size: 0.82rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: help;
+      position: relative;
+    }
+
+    .gloss-tip::after {
+      content: attr(data-gloss);
+      position: absolute;
+      left: 0;
+      bottom: 125%;
+      background: var(--text-main);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px);
+      transition: 0.15s ease;
+      z-index: 10;
+    }
+
+    .gloss-tip:hover::after {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .task-row {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    select, textarea, input[type="text"] {
+      font-family: inherit;
+      font-size: 0.95rem;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 7px 10px;
+      background: #fff;
+    }
+
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .chip {
+      background: var(--pastel-blue);
+      border: 1px solid #b8d4ea;
+      border-radius: 10px;
+      padding: 6px 11px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .chip.used {
+      opacity: 0.4;
+    }
+
+    .built-sentence {
+      min-height: 42px;
+      background: #fff;
+      border: 1px dashed var(--border-soft);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .export-box {
+      margin-top: 16px;
+      background: var(--pastel-yellow);
+      border-radius: 16px;
+      padding: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Savanna Animals — Interactive Practice</h1>
+      <p class="subtitle">
+        Слухай, повторюй уголос, наводь на рожеві мітки для перекладу та підготуй відповіді на перевірку викладачу.
+      </p>
+      <div class="student-bar">
+        <input id="studentName" type="text" placeholder="Ім'я учениці (для звіту)" />
+        <button class="btn green" onclick="toggleTranscript()">Показати / приховати текст відео</button>
+        <button class="btn yellow" onclick="speakFull()">Озвучити весь текст</button>
+      </div>
+      <div id="transcriptBox" class="transcript-box">
+        <strong>Текст відео (приховано за замовчуванням):</strong><br />
+        Look! This is a rhino. Yes, and he's got a horn. He also has got big paws. What a beautiful parrot! He's got claws and a beak. The parrot has got wings. He can fly. Look, there's a fish in the lake. It has got big fins. Yes, and it can swim. Here is a lion cub. It has got a small jaw and short whiskers. And I've got a big trunk and a long tail.
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab(0)">1. Вимова</button>
+      <button class="tab-btn" onclick="openTab(1)">2. Слова та підказки</button>
+      <button class="tab-btn" onclick="openTab(2)">3. Граматика</button>
+      <button class="tab-btn" onclick="openTab(3)">4. Складання фраз</button>
+    </div>
+
+    <!-- ВПРАВА 1: ВИМОВА -->
+    <section class="panel active">
+      <h2>Вправа 1. Фонетика та shadowing</h2>
+      <p>Натисни <strong>Listen</strong>, повтори уголос і за потреби запиши свій голос, щоб надіслати викладачу.</p>
+      <div id="pronList"></div>
+    </section>
+
+    <!-- ВПРАВА 2: СЛОВА -->
+    <section class="panel">
+      <h2>Вправа 2. Словник із транскрипцією та hover-перекладом</h2>
+      <p>Наведи курсор на рожеву мітку, щоб побачити переклад, і обери потрібне слово в мінізавданнях нижче.</p>
+      <div id="vocabGrid" class="vocab-grid"></div>
+      <div id="vocabMatch"></div>
+    </section>
+
+    <!-- ВПРАВА 3: ГРАМАТИКА -->
+    <section class="panel">
+      <h2>Вправа 3. Have got / Has got / Can</h2>
+      <p>Обери правильну форму за змістом тексту (без автоперевірки — здається викладачу).</p>
+      <div id="grammarList"></div>
+    </section>
+
+    <!-- ВПРАВА 4: СКЛАДАННЯ ФРАЗ -->
+    <section class="panel">
+      <h2>Вправа 4. Склади речення зі слів</h2>
+      <p>Натискай на картки слів у потрібному порядку. Порядок карток перемішано.</p>
+      <div id="builderList"></div>
+    </section>
+
+    <div class="export-box">
+      <strong>Звіт для викладача</strong>
+      <p style="margin:6px 0 10px; font-size:0.92rem;">
+        Сформуй текстовий лист із відповідями учениці, щоб скопіювати або надіслати в чат.
+      </p>
+      <button class="btn" onclick="buildReport()">Зібрати відповіді для надсилання</button>
+      <textarea id="reportOut" rows="8" style="width:100%; margin-top:10px;" placeholder="Тут з'являться відповіді учениці..."></textarea>
+    </div>
+  </div>
+
+  <script>
+    const pronItems = [
+      { phrase: "a rhino with a horn", ipa: "/ə ˈraɪnəʊ wɪð ə hɔːn/", note: "Зверни увагу на дифтонг /aɪ/ у rhino" },
+      { phrase: "claws and a beak", ipa: "/klɔːz ənd ə biːk/", note: "Дзвінке [z] у claws, довгий /iː/ у beak" },
+      { phrase: "big fins in the lake", ipa: "/bɪɡ fɪnz ɪn ðə leɪk/", note: "Короткий /ɪ/ у big і fins, міжзубний /ð/" },
+      { phrase: "a small jaw and short whiskers", ipa: "/ə smɔːl dʒɔː ənd ʃɔːt ˈwɪskəz/", note: "Розрізняй /ɔː/ у jaw та /ɪ/ у whiskers" },
+      { phrase: "a big trunk and a long tail", ipa: "/ə bɪɡ trʌŋk ənd ə lɒŋ teɪl/", note: "Носовий /ŋ/ у trunk і long" }
+    ];
+
+    const vocabData = [
+      { word: "horn", ipa: "/hɔːn/", gloss: "ріг", q: "A rhino has got a ___." },
+      { word: "paws", ipa: "/pɔːz/", gloss: "лапи", q: "He also has got big ___." },
+      { word: "claws", ipa: "/klɔːz/", gloss: "кігті", q: "A parrot has got ___ and a beak." },
+      { word: "beak", ipa: "/biːk/", gloss: "дзьоб", q: "Birds eat with their ___." },
+      { word: "wings", ipa: "/wɪŋz/", gloss: "крила", q: "The parrot has got ___." },
+      { word: "fins", ipa: "/fɪnz/", gloss: "плавці", q: "A fish has got big ___." },
+      { word: "jaw", ipa: "/dʒɔː/", gloss: "щелепа", q: "The lion cub has got a small ___." },
+      { word: "whiskers", ipa: "/ˈwɪskəz/", gloss: "вуса", q: "The cub has got short ___." },
+      { word: "trunk", ipa: "/trʌŋk/", gloss: "хобот", q: "The elephant has got a big ___." }
+    ];
+
+    const grammarItems = [
+      { text: "He ___ got big paws.", opts: ["have", "has", "can"] },
+      { text: "The parrot ___ fly.", opts: ["has got", "can", "have got"] },
+      { text: "It ___ swim in the lake.", opts: ["has", "can", "is got"] },
+      { text: "I ___ got a big trunk and a long tail.", opts: ["'ve", "'s", "can"] },
+      { text: "A lion cub ___ a small jaw.", opts: ["have got", "has got", "can got"] }
+    ];
+
+    const builderSentences = [
+      ["parrot", "has", "The", "got", "wings."],
+      ["can", "It", "swim", "lake.", "the", "in"],
+      ["got", "I've", "a", "trunk.", "big", "long", "tail.", "and", "a"]
+    ];
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    }
+
+    function speakFull() {
+      speak(document.getElementById("transcriptBox").innerText.replace(/^.*?\n/, ""));
+    }
+
+    function toggleTranscript() {
+      document.getElementById("transcriptBox").classList.toggle("visible");
+    }
+
+    function openTab(index) {
+      document.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === index));
+      document.querySelectorAll(".panel").forEach((p, i) => p.classList.toggle("active", i === index));
+    }
+
+    const recorders = {};
+    async function toggleRecord(idx, btn) {
+      if (!recorders[idx]) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mr = new MediaRecorder(stream);
+        const chunks = [];
+        mr.ondataavailable = e => chunks.push(e.data);
+        mr.onstop = () => {
+          const blob = new Blob(chunks, { type: "audio/webm" });
+          const url = URL.createObjectURL(blob);
+          const audio = document.getElementById("recAudio" + idx);
+          audio.src = url;
+          audio.style.display = "inline-block";
+        };
+        mr.start();
+        recorders[idx] = mr;
+        btn.textContent = "Стоп";
+      } else {
+        recorders[idx].stop();
+        recorders[idx] = null;
+        btn.textContent = "Записати голос";
+      }
+    }
+
+    const pronList = document.getElementById("pronList");
+    pronItems.forEach((item, idx) => {
+      const div = document.createElement("div");
+      div.className = "task-row";
+      div.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
+          <div>
+            <strong>${item.phrase}</strong> <span class="phonetics">${item.ipa}</span>
+            <div style="font-size:0.86rem; color:var(--text-muted);">${item.note}</div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <button class="btn" onclick="speak('${item.phrase.replace(/'/g, "\\'")}')">Listen</button>
+            <button class="btn pink" onclick="toggleRecord(${idx}, this)">Записати голос</button>
+            <audio id="recAudio${idx}" controls style="display:none; height:32px;"></audio>
+          </div>
+        </div>
+      `;
+      pronList.appendChild(div);
+    });
+
+    const vocabGrid = document.getElementById("vocabGrid");
+    const vocabMatch = document.getElementById("vocabMatch");
+    const shuffledWords = shuffle(vocabData.map(v => v.word));
+
+    vocabData.forEach((v, idx) => {
+      const card = document.createElement("div");
+      card.className = "vocab-card";
+      card.innerHTML = `
+        <div class="vocab-word">${v.word}</div>
+        <div class="phonetics">${v.ipa}</div>
+        <span class="gloss-tip" data-gloss="${v.gloss}">наведи: переклад</span>
+        <button class="btn" style="float:right; padding:4px 9px; font-size:0.8rem;" onclick="speak('${v.word}')">▶</button>
+      `;
+      vocabGrid.appendChild(card);
+
+      const row = document.createElement("div");
+      row.className = "task-row";
+      row.innerHTML = `
+        ${v.q.replace("___", `<select class="vocab-ans" data-idx="${idx}"><option value="">— обери —</option>${shuffledWords.map(w => `<option value="${w}">${w}</option>`).join("")}</select>`)}
+      `;
+      vocabMatch.appendChild(row);
+    });
+
+    const grammarList = document.getElementById("grammarList");
+    grammarItems.forEach((g, idx) => {
+      const row = document.createElement("div");
+      row.className = "task-row";
+      row.innerHTML = `
+        ${g.text.replace("___", `<select class="gram-ans" data-idx="${idx}"><option value="">— обери —</option>${g.opts.map(o => `<option value="${o}">${o}</option>`).join("")}</select>`)}
+      `;
+      grammarList.appendChild(row);
+    });
+
+    const builderList = document.getElementById("builderList");
+    const builtState = builderSentences.map(() => []);
+    builderSentences.forEach((words, sIdx) => {
+      const row = document.createElement("div");
+      row.className = "task-row";
+      const bank = shuffle(words.map((w, wIdx) => ({ w, id: `${sIdx}-${wIdx}` })));
+
+      const builtDiv = document.createElement("div");
+      builtDiv.className = "built-sentence";
+      builtDiv.id = `built-${sIdx}`;
+
+      const bankDiv = document.createElement("div");
+      bankDiv.className = "word-bank";
+
+      bank.forEach(item => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.textContent = item.w;
+        chip.onclick = () => {
+          if (chip.classList.contains("used")) return;
+          chip.classList.add("used");
+          builtState[sIdx].push({ id: item.id, w: item.w, chip });
+          renderBuilt(sIdx);
+        };
+        bankDiv.appendChild(chip);
+      });
+
+      const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "btn yellow";
+      resetBtn.textContent = "Очистити";
+      resetBtn.onclick = () => {
+        builtState[sIdx].forEach(x => x.chip.classList.remove("used"));
+        builtState[sIdx] = [];
+        renderBuilt(sIdx);
+      };
+
+      row.appendChild(builtDiv);
+      row.appendChild(bankDiv);
+      row.appendChild(resetBtn);
+      builderList.appendChild(row);
+    });
+
+    function renderBuilt(sIdx) {
+      document.getElementById(`built-${sIdx}`).textContent = builtState[sIdx].map(x => x.w).join(" ");
+    }
+
+    function buildReport() {
+      const name = document.getElementById("studentName").value.trim() || "Учениця";
+      const lines = [`Звіт на перевірку: ${name}`, ""];
+
+      lines.push("— Вправа 2 (Словник):");
+      document.querySelectorAll(".vocab-ans").forEach(el => {
+        const i = Number(el.dataset.idx);
+        lines.push(`${i + 1}. ${vocabData[i].q.replace("___", el.value || "___")}`);
+      });
+
+      lines.push("", "— Вправа 3 (Граматика):");
+      document.querySelectorAll(".gram-ans").forEach(el => {
+        const i = Number(el.dataset.idx);
+        lines.push(`${i + 1}. ${grammarItems[i].text.replace("___", el.value || "___")}`);
+      });
+
+      lines.push("", "— Вправа 4 (Складання фраз):");
+      builtState.forEach((arr, i) => {
+        lines.push(`${i + 1}. ${arr.map(x => x.w).join(" ") || "___"}`);
+      });
+
+      document.getElementById("reportOut").value = lines.join("\n");
+    }
+  </script>
+</body>
+</html>
