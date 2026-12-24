@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Falcon 9 & Elon Musk — Interactive Vocabulary Lab</title>
+  <style>
+    :root {
+      --bg-cream: #fdfaf2;
+      --bg-blue: #e7f2fb;
+      --card: #ffffff;
+      --pastel-green: #e7f5ec;
+      --pastel-pink: #fbe8ef;
+      --pastel-yellow: #fff6d6;
+      --border: #d9e2ec;
+      --text: #243b53;
+      --muted: #627d98;
+      --accent-pink: #b8336a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg-cream) 0%, var(--bg-blue) 100%);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 24px 14px 56px;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(36, 59, 83, 0.06);
+    }
+
+    h1 { margin: 0 0 6px; font-size: 1.65rem; }
+    .sub { margin: 0 0 14px; color: var(--muted); }
+
+    .row-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    input[type="text"], select, textarea {
+      font-family: inherit;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 12px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-blue);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .btn.green { background: var(--pastel-green); }
+    .btn.pink { background: var(--pastel-pink); }
+    .btn.yellow { background: var(--pastel-yellow); }
+
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #102a43;
+    }
+    .video-wrap iframe,
+    .video-wrap video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .video-wrap video {
+      display: none;
+    }
+
+    /* Інтерактивний транскрипт */
+    .transcript-panel {
+      display: none;
+      margin-top: 14px;
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      position: relative;
+    }
+    .transcript-panel.open { display: block; }
+
+    .word-token {
+      display: inline-block;
+      padding: 1px 4px;
+      margin: 1px 1px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .word-token:hover {
+      background: var(--pastel-yellow);
+      outline: 1px solid #e6c86e;
+    }
+
+    .word-popover {
+      position: fixed;
+      z-index: 9999;
+      background: #102a43;
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      box-shadow: 0 12px 28px rgba(16, 42, 67, 0.3);
+      display: none;
+      min-width: 220px;
+      max-width: 300px;
+    }
+    .word-popover .ipa { color: #9fb3c8; font-size: 0.84rem; }
+    .word-popover .uk { color: #ffe082; font-weight: 600; margin: 4px 0 8px; }
+    .word-popover button {
+      background: var(--pastel-blue);
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: 9px 14px;
+      border-radius: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--pastel-yellow);
+      border-color: #e6c86e;
+    }
+
+    .ex-panel { display: none; }
+    .ex-panel.active { display: block; }
+
+    .q-box {
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .opt-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .opt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .chip {
+      background: var(--pastel-pink);
+      color: var(--accent-pink);
+      border: 1px solid #f0c2d4;
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.used { opacity: 0.38; }
+
+    .vocab-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .v-card {
+      background: var(--pastel-green);
+      border-radius: 14px;
+      padding: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- ВІДЕО ТА ТРАНСКРИПТ -->
+    <div class="card">
+      <h1>Falcon 9 &amp; Elon Musk — Vocabulary Lab</h1>
+      <p class="sub">
+        Переглянь відео, за потреби відкрий транскрипт і наводь курсор на кожне слово, щоб побачити транскрипцію, переклад українською та озвучити слово.
+      </p>
+
+      <div class="video-wrap">
+        <iframe
+          id="driveFrame"
+          src="https://drive.google.com/file/d/1nIeaKUAyyDgowYCJhc-mBDX67MRgSN5b/preview"
+          allow="autoplay; fullscreen"
+          allowfullscreen
+        ></iframe>
+        <video id="videoPlayer" controls preload="metadata"></video>
+      </div>
+
+      <div class="row-controls">
+        <label class="btn yellow">
+          Або відкрити локальний файл (.mp4)
+          <input id="localVideoInput" type="file" accept="video/*" hidden />
+        </label>
+        <button class="btn green" id="toggleTranscriptBtn">Відкрити / приховати transcript</button>
+        <input id="studentName" type="text" placeholder="Ім'я студента (для звіту)" />
+      </div>
+
+      <div id="transcriptPanel" class="transcript-panel">
+        <div style="font-size:0.88rem; color:var(--muted); margin-bottom:10px;">
+          Підказка: наведи курсор на слово для транскрипції та перекладу; натисни на слово або кнопку «▶ Озвучити» у картці.
+        </div>
+        <div id="transcriptWords"></div>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКИ ВПРАВ -->
+    <div class="tabs">
+      <button class="tab active" data-tab="0">1. Вибір слова (скріншот)</button>
+      <button class="tab" data-tab="1">2. Словниковий контекст</button>
+      <button class="tab" data-tab="2">3. Слово ↔ Переклад (UA)</button>
+      <button class="tab" data-tab="3">4. Класифікація лексики</button>
+      <button class="tab" data-tab="4">5. Обговорення</button>
+    </div>
+
+    <div class="card">
+      <section class="ex-panel active">
+        <h2>Вправа 1. Обери правильний варіант (за мотивами відео та скріншоту)</h2>
+        <div id="ex1Container"></div>
+      </section>
+
+      <section class="ex-panel">
+        <h2>Вправа 2. Заповни пропуски ключовою лексикою з відео</h2>
+        <div class="vocab-cards" id="vocabBankCards"></div>
+        <div id="ex2Container"></div>
+      </section>
+
+      <section class="ex-panel">
+        <h2>Вправа 3. З'єднай англійське слово з українським відповідником</h2>
+        <p class="sub">Обери переклад у випадаючому списку (порядок варіантів перемішано).</p>
+        <div id="ex3Container"></div>
+      </section>
+
+      <section class="ex-panel">
+        <h2>Вправа 4. Класифікація: емоції / успіх і невдачі / дія</h2>
+        <p class="sub">Натисни на картку слова, щоб додати її в обрану групу.</p>
+        <div class="chips" id="ex4Chips"></div>
+        <div class="row-controls" style="align-items:flex-start; margin-top:14px;">
+          <div class="q-box" style="flex:1; min-width:220px;">
+            <strong>Емоції та стан</strong>
+            <div id="grp-emotions" style="margin-top:6px;"></div>
+            <button class="btn" style="margin-top:8px;" onclick="assignGroup('emotions')">Додати в групу</button>
+          </div>
+          <div class="q-box" style="flex:1; min-width:220px;">
+            <strong>Успіх, ризик і виклики</strong>
+            <div id="grp-risk" style="margin-top:6px;"></div>
+            <button class="btn" style="margin-top:8px;" onclick="assignGroup('risk')">Додати в групу</button>
+          </div>
+          <div class="q-box" style="flex:1; min-width:220px;">
+            <strong>Дія та час</strong>
+            <div id="grp-action" style="margin-top:6px;"></div>
+            <button class="btn" style="margin-top:8px;" onclick="assignGroup('action')">Додати в групу</button>
+          </div>
+        </div>
+        <button class="btn yellow" onclick="resetEx4()">Очистити групи</button>
+      </section>
+
+      <section class="ex-panel">
+        <h2>Вправа 5. Запитання для обговорення (You can also discuss)</h2>
+        <div class="q-box">
+          <p><strong>1.</strong> Do you like the success story of Elon Musk?</p>
+          <textarea id="disc1" rows="3" style="width:100%;" placeholder="Напиши свою думку англійською..."></textarea>
+        </div>
+        <div class="q-box">
+          <p><strong>2.</strong> Do you agree with what he sees as the way to success? Why? Why not?</p>
+          <textarea id="disc2" rows="3" style="width:100%;" placeholder="Аргументуй відповідь..."></textarea>
+        </div>
+        <div class="q-box">
+          <p><strong>3.</strong> Which phrase from the video (<em>liftoff, inspiring, give up, waking hour</em>) feels most relevant to you right now?</p>
+          <textarea id="disc3" rows="2" style="width:100%;" placeholder="Короткий коментар..."></textarea>
+        </div>
+      </section>
+    </div>
+
+    <!-- ЗВІТ ДЛЯ ВИКЛАДАЧА -->
+    <div class="card" style="background:var(--pastel-yellow);">
+      <strong>Звіт студента для перевірки викладачем (без автоперевірки)</strong>
+      <div class="row-controls">
+        <button class="btn" id="buildReportBtn">Сформувати звіт</button>
+      </div>
+      <textarea id="reportArea" rows="10" style="width:100%; margin-top:10px;" placeholder="Тут з'являться відповіді студента..."></textarea>
+    </div>
+  </div>
+
+  <div id="popover" class="word-popover">
+    <div id="popWord" style="font-weight:700; font-size:1.02rem;"></div>
+    <div id="popIpa" class="ipa"></div>
+    <div id="popUk" class="uk"></div>
+    <button id="popSpeakBtn" type="button">▶ Озвучити</button>
+  </div>
+
+  <script>
+    const LEXICON = {
+      "t": { ipa: "/tiː/", uk: "Т (позначення часу старту)" },
+      "minus": { ipa: "/ˈmaɪ.nəs/", uk: "мінус, до старту" },
+      "15": { ipa: "/ˌfɪfˈtiːn/", uk: "п'ятнадцять" },
+      "10": { ipa: "/ten/", uk: "десять" },
+      "9": { ipa: "/naɪn/", uk: "дев'ять" },
+      "8": { ipa: "/eɪt/", uk: "вісім" },
+      "7": { ipa: "/ˈsev.ən/", uk: "сім" },
+      "6": { ipa: "/sɪks/", uk: "шість" },
+      "5": { ipa: "/faɪv/", uk: "п'ять" },
+      "4": { ipa: "/fɔːr/", uk: "чотири" },
+      "3": { ipa: "/θriː/", uk: "три" },
+      "2": { ipa: "/tuː/", uk: "два" },
+      "1": { ipa: "/wʌn/", uk: "один" },
+      "0": { ipa: "/zɪə.rəʊ/", uk: "нуль" },
+      "we": { ipa: "/wiː/", uk: "ми" },
+      "have": { ipa: "/hæv/", uk: "мати" },
+      "liftoff": { ipa: "/ˈlɪf.tɒf/", uk: "старт, зліт (ракети)" },
+      "of": { ipa: "/ɒv/", uk: "з, від" },
+      "the": { ipa: "/ðə/", uk: "цей / означений артикль" },
+      "falcon": { ipa: "/ˈfæl.kən/", uk: "Сокіл (назва ракети)" },
+      "you": { ipa: "/juː/", uk: "ти / ви" },
+      "know": { ipa: "/nəʊ/", uk: "знати" },
+      "there": { ipa: "/ðeər/", uk: "там / вступне слово (є)" },
+      "are": { ipa: "/ɑːr/", uk: "є (множина)" },
+      "american": { ipa: "/əˈmer.ɪ.kən/", uk: "американський" },
+      "heroes": { ipa: "/ˈhɪə.rəʊz/", uk: "герої" },
+      "hero": { ipa: "/ˈhɪə.rəʊ/", uk: "герой" },
+      "who": { ipa: "/huː/", uk: "хто / які" },
+      "don't": { ipa: "/dəʊnt/", uk: "не (заперечення)" },
+      "like": { ipa: "/laɪk/", uk: "подобатися; як" },
+      "this": { ipa: "/ðɪs/", uk: "цей / ця" },
+      "idea": { ipa: "/aɪˈdɪə/", uk: "ідея" },
+      "neil": { ipa: "/niːl/", uk: "Ніл" },
+      "armstrong": { ipa: "/ˈɑːm.strɒŋ/", uk: "Армстронг" },
+      "gene": { ipa: "/dʒiːn/", uk: "Джин" },
+      "cernan": { ipa: "/ˈsɜː.nən/", uk: "Сернан" },
+      "both": { ipa: "/bəʊθ/", uk: "обидва" },
+      "testified": { ipa: "/ˈtes.tɪ.faɪd/", uk: "свідчили, виступали" },
+      "against": { ipa: "/əˈɡenst/", uk: "проти" },
+      "commercial": { ipa: "/kəˈmɜː.ʃəl/", uk: "комерційний" },
+      "spaceflight": { ipa: "/ˈspeɪs.flaɪt/", uk: "космічний політ" },
+      "and": { ipa: "/ænd/", uk: "і, та" },
+      "way": { ipa: "/weɪ/", uk: "шлях, спосіб" },
+      "that": { ipa: "/ðæt/", uk: "що, який; той" },
+      "you're": { ipa: "/jɔːr/", uk: "ти є / ви є" },
+      "developing": { ipa: "/dɪˈvel.ə.pɪŋ/", uk: "розробляєте, розвиваєте" },
+      "it": { ipa: "/ɪt/", uk: "це, воно" },
+      "i": { ipa: "/aɪ/", uk: "я" },
+      "wonder": { ipa: "/ˈwʌn.dər/", uk: "цікавлюся, дивуюся" },
+      "what": { ipa: "/wɒt/", uk: "що, який" },
+      "think": { ipa: "/θɪŋk/", uk: "думати" },
+      "was": { ipa: "/wɒz/", uk: "був / була" },
+      "very": { ipa: "/ˈver.i/", uk: "дуже" },
+      "sad": { ipa: "/sæd/", uk: "сумний, засмучений" },
+      "to": { ipa: "/tuː/", uk: "до, щоб" },
+      "see": { ipa: "/siː/", uk: "бачити" },
+      "because": { ipa: "/bɪˈkɒz/", uk: "тому що" },
+      "those": { ipa: "/ðəʊz/", uk: "ті" },
+      "guys": { ipa: "/ɡaɪz/", uk: "хлопці, люди" },
+      "mine": { ipa: "/maɪn/", uk: "мої" },
+      "so": { ipa: "/səʊ/", uk: "тому, так" },
+      "it's": { ipa: "/ɪts/", uk: "це є" },
+      "really": { ipa: "/ˈrɪə.li/", uk: "справді, дуже" },
+      "tough": { ipa: "/tʌf/", uk: "важкий, складний" },
+      "wish": { ipa: "/wɪʃ/", uk: "бажати" },
+      "they": { ipa: "/ðeɪ/", uk: "вони" },
+      "would": { ipa: "/wʊd/", uk: "б (умовний спосіб)" },
+      "come": { ipa: "/kʌm/", uk: "прийти, приїхати" },
+      "visit": { ipa: "/ˈvɪz.ɪt/", uk: "відвідати" },
+      "hardware": { ipa: "/ˈhɑːd.weər/", uk: "обладнання, апаратура" },
+      "we're": { ipa: "/wɪər/", uk: "ми є" },
+      "building": { ipa: "/ˈbɪl.dɪŋ/", uk: "будуємо, створюємо" },
+      "want": { ipa: "/wɒnt/", uk: "хотіти" },
+      "do": { ipa: "/duː/", uk: "робити" },
+      "projects": { ipa: "/ˈprɒdʒ.ekts/", uk: "проєкти" },
+      "inspiring": { ipa: "/ɪnˈspaɪə.rɪŋ/", uk: "надихаючий" },
+      "make": { ipa: "/meɪk/", uk: "робити, змушувати" },
+      "people": { ipa: "/ˈpiː.pəl/", uk: "люди" },
+      "excited": { ipa: "/ɪkˈsaɪ.tɪd/", uk: "захоплений, натхненний" },
+      "about": { ipa: "/əˈbaʊt/", uk: "про, щодо" },
+      "future": { ipa: "/ˈfjuː.tʃər/", uk: "майбутнє" },
+      "life's": { ipa: "/laɪfs/", uk: "життя є" },
+      "got": { ipa: "/ɡɒt/", uk: "має (розмовне)" },
+      "be": { ipa: "/biː/", uk: "бути" },
+      "more": { ipa: "/mɔːr/", uk: "більше" },
+      "than": { ipa: "/ðæn/", uk: "ніж" },
+      "just": { ipa: "/dʒʌst/", uk: "просто, лише" },
+      "solving": { ipa: "/ˈsɒl.vɪŋ/", uk: "вирішення" },
+      "problems": { ipa: "/ˈprɒb.ləmz/", uk: "проблеми" },
+      "get": { ipa: "/ɡet/", uk: "вставати, отримувати" },
+      "up": { ipa: "/ʌp/", uk: "вгору; вставати" },
+      "in": { ipa: "/ɪn/", uk: "в, у" },
+      "morning": { ipa: "/ˈmɔː.nɪŋ/", uk: "ранок" },
+      "say": { ipa: "/seɪ/", uk: "сказати" },
+      "yes": { ipa: "/jes/", uk: "так" },
+      "looking": { ipa: "/ˈlʊk.ɪŋ/", uk: "чекаючи (look forward to)" },
+      "forward": { ipa: "/ˈfɔː.wəd/", uk: "вперед" },
+      "thing": { ipa: "/θɪŋ/", uk: "річ, справа" },
+      "happening": { ipa: "/ˈhæp.ən.ɪŋ/", uk: "відбувається" },
+      "when": { ipa: "/wen/", uk: "коли" },
+      "had": { ipa: "/hæd/", uk: "мав (минулий час)" },
+      "third": { ipa: "/θɜːd/", uk: "третій" },
+      "failure": { ipa: "/ˈfeɪ.ljər/", uk: "невдача, провал" },
+      "a": { ipa: "/ə/", uk: "один / неозначений артикль" },
+      "row": { ipa: "/rəʊ/", uk: "ряд (in a row — поспіль)" },
+      "did": { ipa: "/dɪd/", uk: "допоміжне дієслово (минулий час)" },
+      "need": { ipa: "/niːd/", uk: "потребувати, мати потребу" },
+      "pack": { ipa: "/pæk/", uk: "пакувати (pack in — згортати справу)" },
+      "never": { ipa: "/ˈnev.ər/", uk: "ніколи" },
+      "ever": { ipa: "/ˈev.ər/", uk: "коли-небудь" },
+      "give": { ipa: "/ɡɪv/", uk: "давати (give up — здаватися)" },
+      "even": { ipa: "/ˈiː.vən/", uk: "навіть" },
+      "if": { ipa: "/ɪf/", uk: "якщо" },
+      "best": { ipa: "/best/", uk: "найкращий" },
+      "there's": { ipa: "/ðeəz/", uk: "є, існує" },
+      "always": { ipa: "/ˈɔːl.weɪz/", uk: "завжди" },
+      "chance": { ipa: "/tʃɑːns/", uk: "шанс, імовірність" },
+      "important": { ipa: "/ɪmˈpɔː.tənt/", uk: "важливий" },
+      "whatever": { ipa: "/wɒtˈev.ər/", uk: "що б не, усе що" },
+      "doing": { ipa: "/ˈduː.ɪŋ/", uk: "робите" },
+      "life": { ipa: "/laɪf/", uk: "життя" },
+      "is": { ipa: "/ɪz/", uk: "є" },
+      "too": { ipa: "/tuː/", uk: "занадто" },
+      "short": { ipa: "/ʃɔːt/", uk: "короткий" },
+      "work": { ipa: "/wɜːk/", uk: "працювати, робота" },
+      "hard": { ipa: "/hɑːd/", uk: "наполегливо, тяжко" },
+      "mean": { ipa: "/miːn/", uk: "мати на увазі" },
+      "every": { ipa: "/ˈev.ri/", uk: "кожен" },
+      "waking": { ipa: "/ˈweɪ.kɪŋ/", uk: "неспання, активний" },
+      "hour": { ipa: "/ˈaʊər/", uk: "година" },
+      "particularly": { ipa: "/pəˈtɪk.jə.lə.li/", uk: "особливо" },
+      "starting": { ipa: "/ˈstɑː.tɪŋ/", uk: "засновуєте, починаєте" },
+      "company": { ipa: "/ˈkʌm.pə.ni/", uk: "компанія" },
+      "simple": { ipa: "/ˈsɪm.pəl/", uk: "простий" },
+      "math": { ipa: "/mæθ/", uk: "математика, підрахунки" },
+      "somebody": { ipa: "/ˈsʌm.bə.di/", uk: "хтось" },
+      "else": { ipa: "/els/", uk: "ще, інший" },
+      "working": { ipa: "/ˈwɜː.kɪŋ/", uk: "працює / працюєш" },
+      "50": { ipa: "/ˈfɪf.ti/", uk: "п'ятдесят" },
+      "hours": { ipa: "/ˈaʊəz/", uk: "години" },
+      "100": { ipa: "/wʌn ˈhʌn.drəd/", uk: "сто" },
+      "you'll": { ipa: "/juːl/", uk: "ти будеш / ви будете" },
+      "twice": { ipa: "/twaɪs/", uk: "двічі" },
+      "as": { ipa: "/æz/", uk: "як, настільки ж" },
+      "much": { ipa: "/mʌtʃ/", uk: "багато" },
+      "done": { ipa: "/dʌn/", uk: "зроблено" },
+      "course": { ipa: "/kɔːs/", uk: "перебіг (in the course of — протягом)" },
+      "year": { ipa: "/jɪər/", uk: "рік" }
+    };
+
+    const TRANSCRIPT_TEXT = `T minus 15. T minus 10 9 8 7 6 5 4 3 2 1 0. We have liftoff of the Falcon 9. You know, there are American heroes who don't like this idea. Neil Armstrong, Gene Cernan have both testified against commercial spaceflight and the way that you're developing it, and I wonder what you think of that. I was very sad to see that, because those guys are heroes of mine, so it's really tough. I wish they would come and visit and see the hardware that we're building. You want to do projects that are inspiring and that make people excited about the future. Life's got to be about more than just solving problems. You want to get up in the morning and say, yes, looking forward to that thing happening. When you had that third failure in a row, did you think I need to pack this in? Never. I don't ever give up. Even if you are the best of the best, there's always a chance of failure. So I think it's important that you really like whatever you're doing. If you don't like it, life is too short. Work hard, and I mean every waking hour, particularly if you're starting a company. If you do simple math, somebody else working 50 hours when you're working 100, you'll get twice as much done in the course of a year.`;
+
+    function speakWord(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    }
+
+    function lookupLexicon(raw) {
+      const clean = raw.toLowerCase().replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, "");
+      if (LEXICON[clean]) return { word: clean, ...LEXICON[clean] };
+      const withoutApost = clean.replace(/'s$/, "");
+      if (LEXICON[withoutApost]) return { word: withoutApost, ...LEXICON[withoutApost] };
+      const stem = clean.replace(/(ing|ed|s)$/, "");
+      if (LEXICON[stem]) return { word: stem, ...LEXICON[stem] };
+      return { word: clean || raw, ipa: "/.../", uk: "слово з контексту" };
+    }
+
+    const wordsContainer = document.getElementById("transcriptWords");
+    const popover = document.getElementById("popover");
+    let activePopoverWord = "";
+    let hideTimer = null;
+
+    function positionPopover(rect) {
+      popover.style.display = "block";
+      const popRect = popover.getBoundingClientRect();
+      let left = rect.left + rect.width / 2 - popRect.width / 2;
+      left = Math.max(12, Math.min(window.innerWidth - popRect.width - 12, left));
+      let top = rect.bottom + 8;
+      if (top + popRect.height > window.innerHeight - 12) {
+        top = Math.max(12, rect.top - popRect.height - 8);
+      }
+      popover.style.left = left + "px";
+      popover.style.top = top + "px";
+    }
+
+    TRANSCRIPT_TEXT.split(/\s+/).forEach(token => {
+      const span = document.createElement("span");
+      span.className = "word-token";
+      span.textContent = token;
+
+      const showInfo = () => {
+        clearTimeout(hideTimer);
+        const info = lookupLexicon(token);
+        activePopoverWord = info.word;
+        document.getElementById("popWord").textContent = token;
+        document.getElementById("popIpa").textContent = info.ipa;
+        document.getElementById("popUk").textContent = info.uk;
+        positionPopover(span.getBoundingClientRect());
+      };
+
+      span.addEventListener("mouseenter", showInfo);
+      span.addEventListener("mouseleave", () => {
+        hideTimer = setTimeout(() => { popover.style.display = "none"; }, 220);
+      });
+      span.addEventListener("click", (e) => {
+        e.stopPropagation();
+        showInfo();
+        speakWord(activePopoverWord);
+      });
+
+      wordsContainer.appendChild(span);
+      wordsContainer.appendChild(document.createTextNode(" "));
+    });
+
+    popover.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+    popover.addEventListener("mouseleave", () => {
+      hideTimer = setTimeout(() => { popover.style.display = "none"; }, 180);
+    });
+    document.getElementById("popSpeakBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      speakWord(activePopoverWord);
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".word-token") && !e.target.closest("#popover")) {
+        popover.style.display = "none";
+      }
+    });
+
+    document.getElementById("toggleTranscriptBtn").addEventListener("click", () => {
+      document.getElementById("transcriptPanel").classList.toggle("open");
+    });
+
+    document.getElementById("localVideoInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      document.getElementById("driveFrame").style.display = "none";
+      const vp = document.getElementById("videoPlayer");
+      vp.style.display = "block";
+      vp.src = URL.createObjectURL(file);
+      vp.load();
+    });
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const idx = Number(tab.dataset.tab);
+        document.querySelectorAll(".tab").forEach((t, i) => t.classList.toggle("active", i === idx));
+        document.querySelectorAll(".ex-panel").forEach((p, i) => p.classList.toggle("active", i === idx));
+      });
+    });
+
+    const ex1Data = [
+      { q: "1. One way to success according to Elon is to do projects that you are ______ about.", opts: ["excited", "worried"] },
+      { q: '2. "Even if you\'re the best of the best, there\'s always a chance of ______".', opts: ["luck", "failure"] },
+      { q: '3. "If you don\'t like what you do, life is too ______."', opts: ["long", "short"] }
+    ];
+    const ex1El = document.getElementById("ex1Container");
+    ex1Data.forEach((item, i) => {
+      const box = document.createElement("div");
+      box.className = "q-box";
+      box.innerHTML = `<div><strong>${item.q}</strong></div><div class="opt-list">${
+        item.opts.map(o => `<label class="opt-pill"><input type="radio" name="ex1_${i}" value="${o}" /> ${o}</label>`).join("")
+      }</div>`;
+      ex1El.appendChild(box);
+    });
+
+    const keyVocab = [
+      { w: "liftoff", uk: "старт ракети", s: "We have ______ of the Falcon 9." },
+      { w: "inspiring", uk: "надихаючий", s: "You want to do projects that are ______." },
+      { w: "hardware", uk: "обладнання", s: "See the ______ that we're building." },
+      { w: "give up", uk: "здаватися", s: "I don't ever ______." },
+      { w: "waking hour", uk: "година неспання", s: "Work hard, every ______." }
+    ];
+    const cardsEl = document.getElementById("vocabBankCards");
+    const ex2El = document.getElementById("ex2Container");
+    const opts2 = [...keyVocab.map(x => x.w)].sort(() => Math.random() - 0.5);
+
+    keyVocab.forEach((item, i) => {
+      const c = document.createElement("div");
+      c.className = "v-card";
+      c.innerHTML = `<strong>${item.w}</strong> <button class="btn" style="padding:2px 7px; font-size:0.78rem;" onclick="speakWord('${item.w}')">▶</button><div style="font-size:0.86rem; color:var(--muted);">${item.uk}</div>`;
+      cardsEl.appendChild(c);
+
+      const row = document.createElement("div");
+      row.className = "q-box";
+      row.innerHTML = `${i + 1}. ${item.s.replace("______", `<select class="ex2-sel" data-idx="${i}"><option value="">— обери —</option>${opts2.map(o => `<option value="${o}">${o}</option>`).join("")}</select>`)}`;
+      ex2El.appendChild(row);
+    });
+
+    const pairs3 = [
+      { en: "commercial spaceflight", uk: "комерційний космічний політ" },
+      { en: "solving problems", uk: "вирішення проблем" },
+      { en: "chance of failure", uk: "імовірність невдачі" },
+      { en: "in the course of a year", uk: "протягом року" }
+    ];
+    const ukShuffled = [...pairs3.map(p => p.uk)].sort(() => Math.random() - 0.5);
+    const ex3El = document.getElementById("ex3Container");
+    pairs3.forEach((p) => {
+      const row = document.createElement("div");
+      row.className = "q-box";
+      row.innerHTML = `<strong>${p.en}</strong> <button class="btn" style="padding:2px 7px; font-size:0.78rem;" onclick="speakWord('${p.en}')">▶</button> → <select class="ex3-sel" data-en="${p.en}"><option value="">— переклад —</option>${ukShuffled.map(u => `<option value="${u}">${u}</option>`).join("")}</select>`;
+      ex3El.appendChild(row);
+    });
+
+    const ex4Words = ["excited", "worried", "failure", "liftoff", "inspiring", "give up", "waking hour", "short"];
+    let selectedChip = null;
+    const groups = { emotions: [], risk: [], action: [] };
+    const chipsEl = document.getElementById("ex4Chips");
+
+    ex4Words.forEach(w => {
+      const ch = document.createElement("button");
+      ch.type = "button";
+      ch.className = "chip";
+      ch.textContent = w;
+      ch.addEventListener("click", () => {
+        if (ch.classList.contains("used")) return;
+        document.querySelectorAll(".chip").forEach(x => x.style.outline = "none");
+        ch.style.outline = "2px solid #243b53";
+        selectedChip = { word: w, el: ch };
+      });
+      chipsEl.appendChild(ch);
+    });
+
+    function assignGroup(gKey) {
+      if (!selectedChip) return;
+      groups[gKey].push(selectedChip.word);
+      selectedChip.el.classList.add("used");
+      selectedChip.el.style.outline = "none";
+      selectedChip = null;
+      renderGroups();
+    }
+
+    function renderGroups() {
+      Object.keys(groups).forEach(k => {
+        document.getElementById("grp-" + k).textContent = groups[k].join(", ") || "—";
+      });
+    }
+
+    function resetEx4() {
+      Object.keys(groups).forEach(k => groups[k] = []);
+      document.querySelectorAll(".chip").forEach(x => { x.classList.remove("used"); x.style.outline = "none"; });
+      selectedChip = null;
+      renderGroups();
+    }
+    renderGroups();
+
+    document.getElementById("buildReportBtn").addEventListener("click", () => {
+      const name = document.getElementById("studentName").value.trim() || "Студент";
+      const lines = [`Звіт на перевірку: ${name}`, ""];
+
+      lines.push("— Вправа 1:");
+      ex1Data.forEach((item, i) => {
+        const val = document.querySelector(`input[name="ex1_${i}"]:checked`)?.value || "___";
+        lines.push(`${i + 1}. ${item.q.replace("______", val)}`);
+      });
+
+      lines.push("", "— Вправа 2:");
+      document.querySelectorAll(".ex2-sel").forEach(sel => {
+        const idx = Number(sel.dataset.idx);
+        lines.push(`${idx + 1}. ${keyVocab[idx].s.replace("______", sel.value || "___")}`);
+      });
+
+      lines.push("", "— Вправа 3:");
+      document.querySelectorAll(".ex3-sel").forEach(sel => {
+        lines.push(`${sel.dataset.en} — ${sel.value || "___"}`);
+      });
+
+      lines.push("", "— Вправа 4:");
+      lines.push(`Емоції: ${groups.emotions.join(", ") || "—"}`);
+      lines.push(`Успіх/ризик: ${groups.risk.join(", ") || "—"}`);
+      lines.push(`Дія/час: ${groups.action.join(", ") || "—"}`);
+
+      lines.push("", "— Вправа 5 (Обговорення):");
+      lines.push(`1. ${document.getElementById("disc1").value.trim() || "—"}`);
+      lines.push(`2. ${document.getElementById("disc2").value.trim() || "—"}`);
+      lines.push(`3. ${document.getElementById("disc3").value.trim() || "—"}`);
+
+      document.getElementById("reportArea").value = lines.join("\n");
+    });
+  </script>
+</body>
+</html>
