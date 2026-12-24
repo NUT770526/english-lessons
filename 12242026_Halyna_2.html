@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business English: Irregular Verbs Lab</title>
+  <style>
+    :root {
+      --bg-cream: #fdfaf2;
+      --bg-blue: #e7f2fb;
+      --card: #ffffff;
+      --pastel-green: #e7f5ec;
+      --pastel-pink: #fbe8ef;
+      --pastel-yellow: #fff6d6;
+      --border: #d9e2ec;
+      --text: #243b53;
+      --muted: #627d98;
+      --accent-pink: #b8336a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg-cream) 0%, var(--bg-blue) 100%);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 24px 14px 56px;
+    }
+
+    .wrap { max-width: 960px; margin: 0 auto; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(36, 59, 83, 0.06);
+    }
+
+    h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    .sub { margin: 0 0 14px; color: var(--muted); font-size: 0.96rem; }
+
+    .row-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    input[type="text"], select, textarea {
+      font-family: inherit;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 12px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-blue);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn.green { background: var(--pastel-green); }
+    .btn.pink { background: var(--pastel-pink); }
+    .btn.yellow { background: var(--pastel-yellow); }
+    .btn.active-filter { outline: 2px solid var(--text); }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: 9px 14px;
+      border-radius: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--pastel-yellow);
+      border-color: #e6c86e;
+    }
+
+    .ex-panel { display: none; }
+    .ex-panel.active { display: block; }
+
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .v-card {
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      position: relative;
+    }
+
+    .v-card.from-lesson {
+      background: var(--pastel-green);
+      border-color: #b7dec4;
+    }
+
+    .v-title { font-size: 1.08rem; font-weight: 700; }
+    .ipa { color: var(--muted); font-size: 0.85rem; margin: 2px 0 8px; }
+
+    .gloss-tip {
+      display: inline-block;
+      background: var(--pastel-pink);
+      color: var(--accent-pink);
+      font-size: 0.8rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: help;
+      position: relative;
+    }
+    .gloss-tip::after {
+      content: attr(data-gloss);
+      position: absolute;
+      left: 0;
+      bottom: 125%;
+      background: var(--text);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px);
+      transition: 0.15s ease;
+      z-index: 10;
+    }
+    .gloss-tip:hover::after {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .q-box {
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .pair-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      background: var(--pastel-yellow);
+      border: 1px solid #e6c86e;
+      padding: 2px 7px;
+      border-radius: 8px;
+      margin-left: 6px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Business English: Неправильні дієслова (V1 → V2)</h1>
+      <p class="sub">
+        Слухай вимову, наводь курсор на рожеві мітки для перекладу та заповни вправи. Перевірку здійснює викладач за сформованим звітом.
+      </p>
+      <div class="row-controls">
+        <input id="studentName" type="text" placeholder="Ім'я студента (для звіту)" />
+        <button class="btn green" id="toggleTableBtn">Показати / приховати шпаргалку V1–V2</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="0">1. Картки з озвучкою (15)</button>
+      <button class="tab" data-tab="1">2. Обери форму V2</button>
+      <button class="tab" data-tab="2">3. Бізнес-контекст (15)</button>
+      <button class="tab" data-tab="3">4. Напиши V2 самостійно</button>
+    </div>
+
+    <div class="card">
+      <!-- ВПРАВА 1: КАРТКИ -->
+      <section class="ex-panel active">
+        <h2>1. Неправильні дієслова для бізнесу</h2>
+        <p class="sub">
+          Тут зібрані <strong>всі 15 дієслів</strong>, які використовуються у вправах 2–4 (включно з <em>pay → paid</em>). Зелені картки — базові дієслова з уроку.
+        </p>
+        <div class="row-controls" style="margin-top:0; margin-bottom:12px;">
+          <button class="btn yellow active-filter" data-filter="all">Усі (15)</button>
+          <button class="btn green" data-filter="lesson">З уроку (4)</button>
+          <button class="btn" data-filter="business">Бізнес-набір (11)</button>
+          <input id="vocabSearch" type="text" placeholder="Пошук дієслова (напр. pay)..." />
+        </div>
+        <div id="vocabGrid" class="vocab-grid"></div>
+      </section>
+
+      <!-- ВПРАВА 2: ВИБІР V2 -->
+      <section class="ex-panel">
+        <h2>2. З'єднай теперішній час (V1) з минулим (V2)</h2>
+        <p class="sub">Обери правильну форму V2 у випадаючому списку (варіанти перемішано), слухай озвучку та перевіряй переклад при наведенні.</p>
+        <div id="matchList"></div>
+      </section>
+
+      <!-- ВПРАВА 3: КОНТЕКСТ -->
+      <section class="ex-panel">
+        <h2>3. Вживання в ділових реченнях (Past Simple)</h2>
+        <p class="sub">Заповни пропуски потрібною формою минулого часу V2 для всіх 15 дієслів.</p>
+        <div id="contextList"></div>
+      </section>
+
+      <!-- ВПРАВА 4: ВВЕДЕННЯ -->
+      <section class="ex-panel">
+        <h2>4. Практика правопису: введи форму V2</h2>
+        <p class="sub">Впиши другу форму (V2) для кожного дієслова. Без автоперевірки — відповіді потрапляють у звіт викладачу.</p>
+        <div id="typeList"></div>
+      </section>
+    </div>
+
+    <!-- ЗВІТ -->
+    <div class="card" style="background:var(--pastel-yellow);">
+      <strong>Звіт студента для перевірки викладачем</strong>
+      <div class="row-controls">
+        <button class="btn" id="buildReportBtn">Сформувати звіт</button>
+      </div>
+      <textarea id="reportArea" rows="12" style="width:100%; margin-top:10px;" placeholder="Тут з'являться відповіді студента..."></textarea>
+    </div>
+  </div>
+
+  <script>
+    const VERBS = [
+      { v1: "go", v2: "went", ipa: "/ɡəʊ/ → /went/", uk: "йти, їхати, виходити (на ринок)", lesson: true },
+      { v1: "have", v2: "had", ipa: "/hæv/ → /hæd/", uk: "мати, проводити (зустріч)", lesson: true },
+      { v1: "give", v2: "gave", ipa: "/ɡɪv/ → /ɡeɪv/", uk: "давати, надавати", lesson: true },
+      { v1: "become", v2: "became", ipa: "/bɪˈkʌm/ → /bɪˈkeɪm/", uk: "ставати", lesson: true },
+      { v1: "make", v2: "made", ipa: "/meɪk/ → /meɪd/", uk: "робити, приймати (рішення)", lesson: false },
+      { v1: "build", v2: "built", ipa: "/bɪld/ → /bɪlt/", uk: "будувати, створювати (команду)", lesson: false },
+      { v1: "find", v2: "found", ipa: "/faɪnd/ → /faʊnd/", uk: "знаходити (клієнтів/рішення)", lesson: false },
+      { v1: "pay", v2: "paid", ipa: "/peɪ/ → /peɪd/", uk: "оплачувати", lesson: false },
+      { v1: "meet", v2: "met", ipa: "/miːt/ → /met/", uk: "зустрічатися", lesson: false },
+      { v1: "sell", v2: "sold", ipa: "/sel/ → /səʊld/", uk: "продавати", lesson: false },
+      { v1: "win", v2: "won", ipa: "/wɪn/ → /wʌn/", uk: "вигравати (тендер/контракт)", lesson: false },
+      { v1: "lose", v2: "lost", ipa: "/luːz/ → /lɒst/", uk: "втрачати (час/кошти)", lesson: false },
+      { v1: "buy", v2: "bought", ipa: "/baɪ/ → /bɔːt/", uk: "купувати, закуповувати", lesson: false },
+      { v1: "take", v2: "took", ipa: "/teɪk/ → /tʊk/", uk: "брати, займати (час/ризик)", lesson: false },
+      { v1: "get", v2: "got", ipa: "/ɡet/ → /ɡɒt/", uk: "отримувати, досягати", lesson: false }
+    ];
+
+    const CONTEXT_SENTENCES = [
+      { v1: "have", uk: "мати, проводити (зустріч)", text: "Yesterday we ______ a short meeting with our investor." },
+      { v1: "give", uk: "давати, надавати", text: "The CEO ______ us clear feedback on the pitch deck." },
+      { v1: "become", uk: "ставати", text: "Our startup ______ profitable last quarter." },
+      { v1: "go", uk: "виходити на ринок", text: "The product ______ live on Monday morning." },
+      { v1: "make", uk: "приймати рішення", text: "The team ______ an important decision about pricing." },
+      { v1: "build", uk: "будувати команду", text: "They ______ a strong engineering team in Kyiv." },
+      { v1: "find", uk: "знаходити постачальника", text: "We finally ______ a reliable supplier in Poland." },
+      { v1: "pay", uk: "оплачувати рахунок", text: "Accounting ______ the invoice on time." },
+      { v1: "meet", uk: "зустрічатися", text: "I ______ the new marketing director at the conference." },
+      { v1: "sell", uk: "продавати", text: "We ______ over 500 licenses in the first month." },
+      { v1: "win", uk: "вигравати контракт", text: "Last month the company ______ a major government contract." },
+      { v1: "lose", uk: "втрачати клієнта/час", text: "We ______ two hours because of the delay." },
+      { v1: "buy", uk: "закуповувати обладнання", text: "They ______ new servers for the office." },
+      { v1: "take", uk: "займати час / зусилля", text: "The negotiation ______ three weeks." },
+      { v1: "get", uk: "отримувати схвалення", text: "We ______ approval from the legal team." }
+    ];
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function speakPair(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    }
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const idx = Number(tab.dataset.tab);
+        document.querySelectorAll(".tab").forEach((t, i) => t.classList.toggle("active", i === idx));
+        document.querySelectorAll(".ex-panel").forEach((p, i) => p.classList.toggle("active", i === idx));
+      });
+    });
+
+    // Вправа 1: картки + фільтр + пошук
+    const vocabGrid = document.getElementById("vocabGrid");
+    let currentFilter = "all";
+    let cheatVisible = true;
+
+    function renderVocabCards() {
+      const q = document.getElementById("vocabSearch").value.trim().toLowerCase();
+      vocabGrid.innerHTML = "";
+      VERBS
+        .filter(v => {
+          if (currentFilter === "lesson") return v.lesson;
+          if (currentFilter === "business") return !v.lesson;
+          return true;
+        })
+        .filter(v => !q || v.v1.includes(q) || v.v2.includes(q) || v.uk.toLowerCase().includes(q))
+        .forEach(v => {
+          const card = document.createElement("div");
+          card.className = "v-card" + (v.lesson ? " from-lesson" : "");
+          card.innerHTML = `
+            <div class="v-title">${v.v1} → <span class="v2-secret" style="filter:${cheatVisible ? "none" : "blur(6px)"}">${v.v2}</span>${v.lesson ? '<span class="badge">урок</span>' : ''}</div>
+            <div class="ipa">${v.ipa}</div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="gloss-tip" data-gloss="${v.uk}">переклад</span>
+              <button class="btn" style="padding:4px 9px; font-size:0.8rem;" onclick="speakPair('${v.v1}. ${v.v2}.')">▶</button>
+            </div>
+          `;
+          vocabGrid.appendChild(card);
+        });
+    }
+
+    document.querySelectorAll("[data-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active-filter", b === btn));
+        renderVocabCards();
+      });
+    });
+    document.getElementById("vocabSearch").addEventListener("input", renderVocabCards);
+    renderVocabCards();
+
+    document.getElementById("toggleTableBtn").addEventListener("click", () => {
+      cheatVisible = !cheatVisible;
+      renderVocabCards();
+    });
+
+    // Вправа 2: вибір V2
+    const matchList = document.getElementById("matchList");
+    const shuffledV2 = shuffle(VERBS.map(v => v.v2));
+    shuffle(VERBS).forEach((v, idx) => {
+      const row = document.createElement("div");
+      row.className = "q-box pair-row";
+      row.innerHTML = `
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong>${idx + 1}. ${v.v1}</strong>
+          <button class="btn" style="padding:3px 8px; font-size:0.78rem;" onclick="speakPair('${v.v1}')">▶</button>
+          <span class="gloss-tip" data-gloss="${v.uk}">UA</span>
+        </div>
+        <select class="match-sel" data-v1="${v.v1}">
+          <option value="">— обери V2 —</option>
+          ${shuffledV2.map(opt => `<option value="${opt}">${opt}</option>`).join("")}
+        </select>
+      `;
+      matchList.appendChild(row);
+    });
+
+    // Вправа 3: контекст (усі 15 дієслів)
+    const contextList = document.getElementById("contextList");
+    const ctxOpts = shuffle(CONTEXT_SENTENCES.map(c => VERBS.find(v => v.v1 === c.v1).v2));
+    CONTEXT_SENTENCES.forEach((c, idx) => {
+      const spokenSentence = c.text.replace("______", "blank");
+      const row = document.createElement("div");
+      row.className = "q-box pair-row";
+      row.innerHTML = `
+        <div>
+          ${idx + 1}. ${c.text.replace("______", `<select class="ctx-sel" data-idx="${idx}"><option value="">— V2 —</option>${ctxOpts.map(o => `<option value="${o}">${o}</option>`).join("")}</select>`)}
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="gloss-tip" data-gloss="${c.uk} (V1: ${c.v1})">UA / V1</span>
+          <button class="btn" style="padding:3px 8px; font-size:0.78rem;" onclick="speakPair('${spokenSentence.replace(/'/g, "\\'")}')">▶</button>
+        </div>
+      `;
+      contextList.appendChild(row);
+    });
+
+    // Вправа 4: введення V2
+    const typeList = document.getElementById("typeList");
+    shuffle(VERBS).forEach((v, idx) => {
+      const row = document.createElement("div");
+      row.className = "q-box pair-row";
+      row.innerHTML = `
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong>${idx + 1}. ${v.v1}</strong>
+          <button class="btn" style="padding:3px 8px; font-size:0.78rem;" onclick="speakPair('${v.v1}')">▶</button>
+          <span class="gloss-tip" data-gloss="${v.uk}">UA</span>
+        </div>
+        <input type="text" class="type-inp" data-v1="${v.v1}" placeholder="Введи V2..." />
+      `;
+      typeList.appendChild(row);
+    });
+
+    // Звіт
+    document.getElementById("buildReportBtn").addEventListener("click", () => {
+      const name = document.getElementById("studentName").value.trim() || "Студент";
+      const lines = [`Звіт на перевірку (Irregular Verbs, 15): ${name}`, ""];
+
+      lines.push("— Вправа 2 (Вибір V2):");
+      document.querySelectorAll(".match-sel").forEach(sel => {
+        lines.push(`${sel.dataset.v1} → ${sel.value || "___"}`);
+      });
+
+      lines.push("", "— Вправа 3 (Бізнес-контекст):");
+      document.querySelectorAll(".ctx-sel").forEach(sel => {
+        const i = Number(sel.dataset.idx);
+        lines.push(`${i + 1}. ${CONTEXT_SENTENCES[i].text.replace("______", sel.value || "___")}`);
+      });
+
+      lines.push("", "— Вправа 4 (Введення V2):");
+      document.querySelectorAll(".type-inp").forEach(inp => {
+        lines.push(`${inp.dataset.v1} → ${inp.value.trim() || "___"}`);
+      });
+
+      document.getElementById("reportArea").value = lines.join("\n");
+    });
+  </script>
+</body>
+</html>
