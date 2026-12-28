@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business English B2 — Тренажер фраз</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FDFBF7',
+                        pastelBlue: {
+                            light: '#EEF5FC',
+                            DEFAULT: '#D6E6F5',
+                            dark: '#3B6998',
+                        },
+                        pastelMint: {
+                            light: '#EDF8F3',
+                            DEFAULT: '#D1EFE2',
+                            dark: '#2D6E52',
+                        },
+                        pastelPink: {
+                            light: '#FDF0F4',
+                            DEFAULT: '#F5D6E0',
+                            dark: '#8C3B58',
+                        },
+                        pastelLavender: {
+                            light: '#F3EFFA',
+                            DEFAULT: '#E2D6F3',
+                            dark: '#5C4385',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #FDFBF7;
+            color: #2D3748;
+            -webkit-font-smoothing: antialiased;
+        }
+        /* Всплывающие подсказки для выделенных фраз */
+        .phrase-highlight {
+            background-color: #F5D6E0;
+            color: #6B233D;
+            padding: 1px 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            position: relative;
+            display: inline-block;
+            border-bottom: 2px solid #D99EB2;
+            transition: background-color 0.2s ease;
+        }
+        .phrase-highlight:hover,
+        .phrase-highlight.active {
+            background-color: #EFC2D1;
+        }
+        .tooltip-box {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #2D3748;
+            color: #FFFFFF;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            line-height: 1.4;
+            width: max-content;
+            max-width: 290px;
+            z-index: 60;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.18s ease;
+            text-align: left;
+            font-weight: 400;
+        }
+        .tooltip-box::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 6px;
+            border-style: solid;
+            border-color: #2D3748 transparent transparent transparent;
+        }
+        .phrase-highlight:hover .tooltip-box,
+        .phrase-highlight.active .tooltip-box {
+            opacity: 1;
+            visibility: visible;
+        }
+        /* Подсветка текущей реплики при воспроизведении */
+        .dialogue-line {
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+        .dialogue-line.speaking {
+            background-color: #EEF5FC !important;
+            border-color: #7EAED9 !important;
+            box-shadow: 0 0 0 2px rgba(59, 105, 152, 0.15);
+        }
+        /* Вкладки */
+        .tab-panel {
+            display: none;
+        }
+        .tab-panel.active {
+            display: block;
+            animation: fadeIn 0.22s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans text-slate-700 pb-16">
+
+    <!-- Header -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-pastelBlue sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                    <span class="inline-block text-xs font-semibold tracking-wider uppercase text-pastelPink-dark bg-pastelPink-light px-3 py-1 rounded-full mb-1">
+                        Business English • Уровень B2
+                    </span>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-800">
+                        Слухи о партнере: этический выбор
+                    </h1>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 max-w-xs">
+                    Интерактивный тренажер для запоминания и вывода в речь деловых фраз
+                </p>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="mt-4 flex flex-wrap gap-2" aria-label="Упражнения">
+                <button type="button" onclick="switchTab('tab-listening')" id="btn-tab-listening"
+                    class="tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-pastelBlue text-pastelBlue-dark shadow-sm">
+                    1. Аудирование и фразы
+                </button>
+                <button type="button" onclick="switchTab('tab-match')" id="btn-tab-match"
+                    class="tab-btn px-3.5 py-2 rounded-xl text-sm font-medium transition-all bg-slate-100 text-slate-600 hover:bg-pastelMint-light hover:text-pastelMint-dark">
+                    2. Соотнесение фраз
+                </button>
+                <button type="button" onclick="switchTab('tab-gapfill')" id="btn-tab-gapfill"
+                    class="tab-btn px-3.5 py-2 rounded-xl text-sm font-medium transition-all bg-slate-100 text-slate-600 hover:bg-pastelLavender-light hover:text-pastelLavender-dark">
+                    3. Контекст и пропуски
+                </button>
+                <button type="button" onclick="switchTab('tab-order')" id="btn-tab-order"
+                    class="tab-btn px-3.5 py-2 rounded-xl text-sm font-medium transition-all bg-slate-100 text-slate-600 hover:bg-pastelPink-light hover:text-pastelPink-dark">
+                    4. Логика диалога
+                </button>
+                <button type="button" onclick="switchTab('tab-speaking')" id="btn-tab-speaking"
+                    class="tab-btn px-3.5 py-2 rounded-xl text-sm font-medium transition-all bg-slate-100 text-slate-600 hover:bg-pastelBlue-light hover:text-pastelBlue-dark">
+                    5. Разговорная практика
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 mt-6 sm:mt-8">
+
+        <!-- ===================================================== -->
+        <!-- TAB 1: LISTENING & PHRASES                            -->
+        <!-- ===================================================== -->
+        <section id="tab-listening" class="tab-panel active" style="display: block;">
+            <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-pastelBlue/80">
+                <div class="mb-5">
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-800">1. Аудирование и фразы</h2>
+                    <p class="text-sm text-slate-500 mt-1">
+                        Сначала послушайте диалог между Эммой и Клаудио без текста. Затем откройте расшифровку: наводите курсор или нажимайте на выделенные выражения, чтобы увидеть перевод, транскрипцию и пояснения.
+                    </p>
+                </div>
+
+                <!-- Audio Controls -->
+                <div class="bg-pastelBlue-light/80 border border-pastelBlue rounded-2xl p-4 sm:p-5 mb-6">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button type="button" onclick="playFullDialogue()"
+                                class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-pastelBlue-dark text-white font-medium text-sm hover:opacity-90 active:scale-95 transition shadow-sm">
+                                <span>▶</span>
+                                <span>Слушать весь диалог</span>
+                            </button>
+                            <button type="button" onclick="stopAllAudio()"
+                                class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-slate-700 border border-pastelBlue font-medium text-sm hover:bg-pastelBlue/40 active:scale-95 transition">
+                                <span>■</span>
+                                <span>Стоп</span>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-pastelBlue">
+                            <span class="text-xs font-medium text-slate-500 mr-1">Скорость:</span>
+                            <button type="button" onclick="setAudioSpeed(0.85)" data-speed="0.85"
+                                class="speed-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-pastelBlue-light transition">0.85x</button>
+                            <button type="button" onclick="setAudioSpeed(1)" data-speed="1"
+                                class="speed-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-pastelBlue text-pastelBlue-dark transition">1x</button>
+                            <button type="button" onclick="setAudioSpeed(1.15)" data-speed="1.15"
+                                class="speed-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-pastelBlue-light transition">1.15x</button>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                        <span id="audio-status" class="font-medium">Готово к воспроизведению.</span>
+                        <span id="voice-status" class="text-slate-400"></span>
+                    </div>
+                </div>
+
+                <!-- Transcript Toggle -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <button type="button" onclick="toggleTranscript()" id="toggle-transcript-btn"
+                        class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pastelPink text-pastelPink-dark font-semibold text-sm hover:opacity-90 active:scale-95 transition shadow-sm">
+                        <span id="toggle-transcript-label">Показать текст</span>
+                    </button>
+                    <span class="text-xs text-slate-400">Нажимайте 🔊 рядом с репликой, чтобы прослушать её отдельно</span>
+                </div>
+
+                <!-- Hidden note -->
+                <div id="transcript-hidden-note" class="bg-cream border border-dashed border-pastelBlue rounded-2xl p-8 text-center">
+                    <p class="text-slate-600 text-sm font-medium">Текст диалога сейчас скрыт для тренировки восприятия на слух.</p>
+                    <p class="text-slate-400 text-xs mt-1">Нажмите «Показать текст», когда будете готовы разобрать фразы.</p>
+                </div>
+
+                <!-- Transcript List -->
+                <div id="transcript-container" class="hidden space-y-3 mt-4"></div>
+
+                <!-- Mini-Glossary -->
+                <div class="mt-8 pt-6 border-t border-pastelBlue/70">
+                    <div class="mb-4">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-800">Словарь ключевых оборотов</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                            Подробный разбор сложных выражений из диалога: транскрипция, нюансы смысла, примеры и отдельная озвучка.
+                        </p>
+                    </div>
+                    <div id="glossary-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- TAB 2: PHRASE MATCH (13 pairs)                        -->
+        <!-- ===================================================== -->
+        <section id="tab-match" class="tab-panel" style="display: none;">
+            <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-pastelMint">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">2. Соотнесение фраз</h2>
+                        <p class="text-sm text-slate-500 mt-1">
+                            Нажмите на английскую фразу, а затем на подходящий русский перевод — пара окрасится в один пастельный цвет. Автопроверки нет: покажите результат преподавателю.
+                        </p>
+                    </div>
+                    <button type="button" onclick="resetMatchGame()"
+                        class="self-start sm:self-center px-4 py-2 rounded-xl bg-pastelMint text-pastelMint-dark font-semibold text-sm hover:opacity-90 active:scale-95 transition">
+                        Сбросить
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Английские выражения</h3>
+                        <div id="match-en-list" class="space-y-2"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Русский перевод</h3>
+                        <div id="match-ru-list" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 bg-pastelMint-light rounded-xl px-4 py-3 border border-pastelMint">
+                    <span id="match-progress" class="font-medium">Составлено пар: 0 из 13</span>
+                    <span>Повторный клик по окрашенной карточке разъединяет пару.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- TAB 3: CONTEXT GAP-FILL (8 sentences)                 -->
+        <!-- ===================================================== -->
+        <section id="tab-gapfill" class="tab-panel" style="display: none;">
+            <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-pastelLavender">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">3. Контекст и пропуски</h2>
+                        <p class="text-sm text-slate-500 mt-1">
+                            Выберите наиболее естественную деловую фразу для каждого предложения из выпадающего списка. Подготовьте устное объяснение своего выбора для преподавателя.
+                        </p>
+                    </div>
+                    <button type="button" onclick="resetGapFill()"
+                        class="self-start sm:self-center px-4 py-2 rounded-xl bg-pastelLavender text-pastelLavender-dark font-semibold text-sm hover:opacity-90 active:scale-95 transition">
+                        Сбросить
+                    </button>
+                </div>
+
+                <div id="gapfill-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- TAB 4: BUILD THE ARGUMENT (Ordering)                  -->
+        <!-- ===================================================== -->
+        <section id="tab-order" class="tab-panel" style="display: none;">
+            <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-pastelPink">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">4. Логика диалога</h2>
+                        <p class="text-sm text-slate-500 mt-1">
+                            Восстановите естественный порядок реплик с помощью стрелок «Вверх» / «Вниз». Когда закончите, обсудите последовательность аргументов с преподавателем.
+                        </p>
+                    </div>
+                    <button type="button" onclick="shuffleOrderGame()"
+                        class="self-start sm:self-center px-4 py-2 rounded-xl bg-pastelPink text-pastelPink-dark font-semibold text-sm hover:opacity-90 active:scale-95 transition">
+                        Перемешать заново
+                    </button>
+                </div>
+
+                <div id="order-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- TAB 5: SPEAKING PRACTICE (4 Roleplay Cards)           -->
+        <!-- ===================================================== -->
+        <section id="tab-speaking" class="tab-panel" style="display: none;">
+            <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-pastelBlue">
+                <div class="mb-6">
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-800">5. Разговорная практика</h2>
+                    <p class="text-sm text-slate-500 mt-1">
+                        Прочитайте каждую бизнес-ситуацию и сформулируйте устный ответ на английском с опорой на ключевые фразы. Вы можете прослушать задание и фразы-подсказки, а также записать черновик ответа для преподавателя.
+                    </p>
+                </div>
+
+                <div id="speaking-cards" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
+
+    <script>
+        // ============================================================
+        // 1. TAB SWITCHING (Simple & rock-solid)
+        // ============================================================
+        function switchTab(tabId) {
+            var panels = document.querySelectorAll('.tab-panel');
+            for (var i = 0; i < panels.length; i++) {
+                panels[i].classList.remove('active');
+                panels[i].style.display = 'none';
+            }
+
+            var target = document.getElementById(tabId);
+            if (target) {
+                target.classList.add('active');
+                target.style.display = 'block';
+            }
+
+            var activeStyles = {
+                'tab-listening': 'bg-pastelBlue text-pastelBlue-dark font-semibold shadow-sm',
+                'tab-match': 'bg-pastelMint text-pastelMint-dark font-semibold shadow-sm',
+                'tab-gapfill': 'bg-pastelLavender text-pastelLavender-dark font-semibold shadow-sm',
+                'tab-order': 'bg-pastelPink text-pastelPink-dark font-semibold shadow-sm',
+                'tab-speaking': 'bg-pastelBlue text-pastelBlue-dark font-semibold shadow-sm'
+            };
+
+            var btns = document.querySelectorAll('.tab-btn');
+            for (var j = 0; j < btns.length; j++) {
+                btns[j].className = 'tab-btn px-3.5 py-2 rounded-xl text-sm font-medium transition-all bg-slate-100 text-slate-600 hover:bg-slate-200/70';
+            }
+
+            var activeBtn = document.getElementById('btn-' + tabId);
+            if (activeBtn && activeStyles[tabId]) {
+                activeBtn.className = 'tab-btn px-3.5 py-2 rounded-xl text-sm transition-all ' + activeStyles[tabId];
+            }
+        }
+
+        function showToast(msg) {
+            var toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(function () {
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        // ============================================================
+        // 2. WEB SPEECH API (Reliable playback with fallbacks)
+        // ============================================================
+        var hasSpeech = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+        var audioRate = 1;
+        var femaleVoice = null;
+        var maleVoice = null;
+        var isPlayingDialogue = false;
+        var currentLineIndex = 0;
+        var nextLineTimer = null;
+
+        function setAudioStatus(text) {
+            var el = document.getElementById('audio-status');
+            if (el) el.textContent = text;
+        }
+
+        function loadVoices() {
+            if (!hasSpeech) {
+                setAudioStatus('Ваш браузер не поддерживает озвучку (Web Speech API).');
+                return;
+            }
+            var voices = window.speechSynthesis.getVoices() || [];
+            var enVoices = voices.filter(function (v) {
+                return v.lang && v.lang.toLowerCase().indexOf('en') === 0;
+            });
+
+            if (enVoices.length > 0) {
+                femaleVoice = enVoices.find(function (v) {
+                    return /female|samantha|victoria|karen|zira|aria|jenny|kate|serena/i.test(v.name);
+                }) || enVoices[0];
+
+                maleVoice = enVoices.find(function (v) {
+                    return v !== femaleVoice && /male|daniel|david|george|alex|guy|oliver|tom/i.test(v.name);
+                }) || enVoices[1] || enVoices[0];
+
+                var voiceEl = document.getElementById('voice-status');
+                if (voiceEl) {
+                    voiceEl.textContent = 'Найдены английские голоса (' + enVoices.length + ')';
+                }
+            } else {
+                var vEl = document.getElementById('voice-status');
+                if (vEl) vEl.textContent = 'Используется стандартный голос системы (en-GB)';
+            }
+        }
+
+        if (hasSpeech) {
+            loadVoices();
+            if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+                window.speechSynthesis.onvoiceschanged = loadVoices;
+            }
+        }
+
+        function setAudioSpeed(speed) {
+            audioRate = speed;
+            var btns = document.querySelectorAll('.speed-btn');
+            for (var i = 0; i < btns.length; i++) {
+                var s = parseFloat(btns[i].getAttribute('data-speed'));
+                if (s === speed) {
+                    btns[i].className = 'speed-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-pastelBlue text-pastelBlue-dark transition';
+                } else {
+                    btns[i].className = 'speed-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-pastelBlue-light transition';
+                }
+            }
+            showToast('Скорость: ' + speed + 'x');
+        }
+
+        function stopAllAudio() {
+            isPlayingDialogue = false;
+            currentLineIndex = 0;
+            if (nextLineTimer) {
+                clearTimeout(nextLineTimer);
+                nextLineTimer = null;
+            }
+            if (hasSpeech) {
+                window.speechSynthesis.cancel();
+            }
+            highlightLine(-1);
+            setAudioStatus('Остановлено.');
+        }
+
+        function highlightLine(index) {
+            var lines = document.querySelectorAll('.dialogue-line');
+            for (var i = 0; i < lines.length; i++) {
+                if (i === index) {
+                    lines[i].classList.add('speaking');
+                } else {
+                    lines[i].classList.remove('speaking');
+                }
+            }
+        }
+
+        function speakText(text, gender, onDoneCallback) {
+            if (!hasSpeech) {
+                showToast('Озвучка не поддерживается в этом браузере.');
+                setAudioStatus('Предупреждение: SpeechSynthesis недоступен.');
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+
+            var utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'en-GB';
+            utter.rate = audioRate;
+            utter.pitch = gender === 'male' ? 0.92 : 1.05;
+
+            if (gender === 'male' && maleVoice) {
+                utter.voice = maleVoice;
+            } else if (gender === 'female' && femaleVoice) {
+                utter.voice = femaleVoice;
+            }
+
+            utter.onend = function () {
+                if (typeof onDoneCallback === 'function') {
+                    onDoneCallback();
+                }
+            };
+
+            utter.onerror = function () {
+                setAudioStatus('Ошибка воспроизведения. Попробуйте ещё раз.');
+                isPlayingDialogue = false;
+                highlightLine(-1);
+            };
+
+            setAudioStatus('Воспроизводится...');
+            window.speechSynthesis.speak(utter);
+        }
+
+        function playSinglePhrase(text, gender) {
+            stopAllAudio();
+            speakText(text, gender || 'female', function () {
+                setAudioStatus('Готово.');
+            });
+        }
+
+        function playSingleDialogueLine(idx) {
+            stopAllAudio();
+            var line = dialogueLines[idx];
+            if (!line) return;
+            highlightLine(idx);
+            speakText(line.text, line.gender, function () {
+                highlightLine(-1);
+                setAudioStatus('Реплика завершена.');
+            });
+        }
+
+        function playFullDialogue() {
+            if (!hasSpeech) {
+                setAudioStatus('Предупреждение: браузер не поддерживает озвучку.');
+                showToast('SpeechSynthesis не поддерживается.');
+                return;
+            }
+            stopAllAudio();
+            isPlayingDialogue = true;
+            currentLineIndex = 0;
+            playNextDialogueLine();
+        }
+
+        function playNextDialogueLine() {
+            if (!isPlayingDialogue) return;
+            if (currentLineIndex >= dialogueLines.length) {
+                isPlayingDialogue = false;
+                highlightLine(-1);
+                setAudioStatus('Диалог прослушан полностью.');
+                return;
+            }
+
+            var line = dialogueLines[currentLineIndex];
+            highlightLine(currentLineIndex);
+            setAudioStatus('Воспроизводится: ' + line.speaker + ' (' + (currentLineIndex + 1) + '/' + dialogueLines.length + ')');
+
+            var utter = new SpeechSynthesisUtterance(line.text);
+            utter.lang = 'en-GB';
+            utter.rate = audioRate;
+            utter.pitch = line.gender === 'male' ? 0.92 : 1.05;
+
+            if (line.gender === 'male' && maleVoice) {
+                utter.voice = maleVoice;
+            } else if (line.gender === 'female' && femaleVoice) {
+                utter.voice = femaleVoice;
+            }
+
+            utter.onend = function () {
+                if (!isPlayingDialogue) return;
+                currentLineIndex++;
+                nextLineTimer = setTimeout(playNextDialogueLine, 380);
+            };
+
+            utter.onerror = function () {
+                isPlayingDialogue = false;
+                highlightLine(-1);
+                setAudioStatus('Воспроизведение прервано.');
+            };
+
+            window.speechSynthesis.speak(utter);
+        }
+
+        // ============================================================
+        // 3. DATA: DIALOGUE, TOOLTIPS & GLOSSARY (Tab 1)
+        // ============================================================
+        var phraseTooltips = {
+            "Got a minute?": {
+                ru: "Есть минутка?",
+                ipa: "[ɡɒt ə ˈmɪnɪt]",
+                note: "Вежливый способ начать короткий деловой разговор."
+            },
+            "might not be good": {
+                ru: "могут оказаться не самыми хорошими",
+                ipa: "[maɪt nɒt biː ɡʊd]",
+                note: "Мягкая формулировка (hedging), чтобы не звучать слишком резко."
+            },
+            "we introduced to Sanjit's team": {
+                ru: "которую мы представили / порекомендовали команде Санджита",
+                ipa: "[ˌɪn.trəˈdjuːst]",
+                note: "Сокращенное придаточное (пропущено which/that). В отличие от recommend (просто посоветовать на словах), introduce означает лично свести стороны и познакомить их для работы.",
+                example: "They're the agency we introduced to Sanjit's team last spring."
+            },
+            "Apparently": {
+                ru: "по-видимому, судя по всему, якобы",
+                ipa: "[əˈpær.ənt.li]",
+                note: "Показывает оттенок неуверенности: мы пересказываем чужие слова и не отвечаем за 100% точность фактов.",
+                example: "Apparently, the supplier is delaying shipments."
+            },
+            "struggling with cash flow": {
+                ru: "испытывают трудности с денежным потоком",
+                ipa: "[ˈstrʌɡ.lɪŋ wɪð kæʃ fləʊ]",
+                note: "Когда у компании не хватает «живых» денег на текущие платежи."
+            },
+            "give Sanjit a heads-up": {
+                ru: "заранее предупредить, ввести в курс дела, «дать наводку»",
+                ipa: "[ˌhedz ˈʌp]",
+                note: "Частое деловое выражение: сообщить о чём-то важном заранее, чтобы это не стало для человека сюрпризом.",
+                example: "Thanks for the heads-up before the client call."
+            },
+            "not convinced that's a good move": {
+                ru: "не уверен(а), что это хороший шаг",
+                ipa: "[nɒt kənˈvɪnst ðæts ə ɡʊd muːv]",
+                note: "Тактичный способ не согласиться с предложением коллеги."
+            },
+            "reflect very well on us": {
+                ru: "хорошо отразится на нашей репутации",
+                ipa: "[rɪˈflekt ˈveri wel ɒn ʌs]",
+                note: "В отрицании звучит как «не сыграет нам на руку / плохо повлияет на наш имидж»."
+            },
+            "unnecessarily concern him": {
+                ru: "без необходимости его беспокоить",
+                ipa: "[ʌnˈnes.ə.ser.ə.li kənˈsɜːn hɪm]",
+                note: "Показывает заботу о спокойствии клиента, пока факты не проверены."
+            },
+            "at this stage": {
+                ru: "на данном этапе",
+                ipa: "[æt ðɪs steɪdʒ]",
+                note: "Используется, когда ситуация ещё может измениться."
+            },
+            "keeping this from him": {
+                ru: "скрывать это от него",
+                ipa: "[ˈkiː.pɪŋ ðɪs frɒm hɪm]",
+                note: "Не говорить правду намеренно, умалчивать о проблеме."
+            },
+            "Your call": {
+                ru: "Решать тебе / Твой выбор",
+                ipa: "[jɔː kɔːl]",
+                note: "Короткая разговорно-деловая фраза, передающая право решения собеседнику."
+            },
+            "I'd keep this quiet": {
+                ru: "я бы пока это не разглашал(а)",
+                ipa: "[aɪd kiːp ðɪs ˈkwaɪ.ət]",
+                note: "Совет сохранять конфиденциальность (часто после If I were you...)."
+            }
+        };
+
+        var dialogueLines = [
+            {
+                speaker: "Emma",
+                gender: "female",
+                text: "Just in time, Claudio! Got a minute?",
+                highlights: ["Got a minute?"]
+            },
+            {
+                speaker: "Claudio",
+                gender: "male",
+                text: "Sure, what's going on?",
+                highlights: []
+            },
+            {
+                speaker: "Emma",
+                gender: "female",
+                text: "I heard something about SendAll that might not be good. A contact in finance told me they could be facing serious pressure.",
+                highlights: ["might not be good"]
+            },
+            {
+                speaker: "Claudio",
+                gender: "male",
+                text: "SendAll? You mean the distributor we introduced to Sanjit's team last quarter?",
+                highlights: ["we introduced to Sanjit's team"]
+            },
+            {
+                speaker: "Emma",
+                gender: "female",
+                text: "Yes, that's the one. Apparently they are struggling with cash flow and debt, and they're quietly searching for a new investor.",
+                highlights: ["Apparently", "struggling with cash flow"]
+            },
+            {
+                speaker: "Claudio",
+                gender: "male",
+                text: "That's worrying. Maybe I should give Sanjit a heads-up before our call tomorrow.",
+                highlights: ["give Sanjit a heads-up"]
+            },
+            {
+                speaker: "Emma",
+                gender: "female",
+                text: "Honestly, I'm not convinced that's a good move. Since we brought them together, it wouldn't reflect very well on us, and we don't want to unnecessarily concern him at this stage.",
+                highlights: ["not convinced that's a good move", "reflect very well on us", "unnecessarily concern him", "at this stage"]
+            },
+            {
+                speaker: "Claudio",
+                gender: "male",
+                text: "I see your point, but frankly I wouldn't feel comfortable keeping this from him either.",
+                highlights: ["keeping this from him"]
+            },
+            {
+                speaker: "Emma",
+                gender: "female",
+                text: "Well, it's your call. But if I were you, I'd keep this quiet until we verify the facts.",
+                highlights: ["Your call", "I'd keep this quiet"]
+            }
+        ];
+
+        var glossaryData = [
+            {
+                phrase: "Apparently",
+                ipa: "[əˈpær.ənt.li]",
+                ru: "по-видимому, судя по всему, якобы",
+                note: "Указывает на оттенок неуверенности: вы пересказываете информацию со слов других людей и не можете подтвердить её на 100%.",
+                example: "Apparently, they are struggling with cash flow.",
+                cardClass: "bg-pastelBlue-light/70 border-pastelBlue"
+            },
+            {
+                phrase: "give Sanjit a heads-up",
+                ipa: "[ˌhedz ˈʌp]",
+                ru: "заранее предупредить, «дать наводку» / ввести в курс дела",
+                note: "Очень частый деловой оборот: заранее предупредить коллегу или клиента о важном или неприятном событии, чтобы для него не было сюрприза.",
+                example: "Just a quick heads-up before tomorrow's call.",
+                cardClass: "bg-pastelMint-light/70 border-pastelMint"
+            },
+            {
+                phrase: "we introduced to Sanjit's team",
+                ipa: "[ˌɪn.trəˈdjuːst]",
+                ru: "которых мы представили / порекомендовали команде Санджита",
+                note: "В отличие от recommend (просто посоветовать на словах), introduce означает лично познакомить две стороны и свести их для совместной работы.",
+                example: "SendAll is the distributor we introduced to Sanjit's team.",
+                cardClass: "bg-pastelPink-light/70 border-pastelPink"
+            }
+        ];
+
+        function renderTranscript() {
+            var container = document.getElementById('transcript-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            for (var i = 0; i < dialogueLines.length; i++) {
+                var line = dialogueLines[i];
+                var htmlText = line.text;
+
+                for (var h = 0; h < line.highlights.length; h++) {
+                    var phrase = line.highlights[h];
+                    var info = phraseTooltips[phrase];
+                    if (info) {
+                        var extraNote = info.note ? '<span class="block text-slate-200 text-[11px] mt-1">' + info.note + '</span>' : '';
+                        var extraEx = info.example ? '<span class="block text-pastelBlue text-[11px] italic mt-1">Пример: «' + info.example + '»</span>' : '';
+                        var span = '<span class="phrase-highlight" onclick="toggleTooltip(this)">' + phrase +
+                            '<span class="tooltip-box">' +
+                            '<strong class="block text-pastelMint">' + info.ru + '</strong>' +
+                            '<span class="block text-slate-300 text-[11px] mt-0.5">' + info.ipa + '</span>' +
+                            extraNote + extraEx +
+                            '</span></span>';
+                        htmlText = htmlText.replace(phrase, span);
+                    }
+                }
+
+                var isEmma = line.speaker === 'Emma';
+                var card = document.createElement('div');
+                card.className = 'dialogue-line rounded-2xl p-4 border ' +
+                    (isEmma ? 'bg-pastelLavender-light/40 border-pastelLavender/70' : 'bg-pastelMint-light/40 border-pastelMint/70');
+
+                card.innerHTML =
+                    '<div class="flex items-start justify-between gap-3">' +
+                        '<div class="flex items-start gap-3">' +
+                            '<span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg ' +
+                            (isEmma ? 'bg-pastelLavender text-pastelLavender-dark' : 'bg-pastelMint text-pastelMint-dark') + '">' +
+                            line.speaker + '</span>' +
+                            '<p class="text-sm sm:text-[15px] leading-relaxed text-slate-700">' + htmlText + '</p>' +
+                        '</div>' +
+                        '<button type="button" onclick="playSingleDialogueLine(' + i + ')" ' +
+                        'class="shrink-0 w-9 h-9 rounded-xl bg-white border border-pastelBlue text-pastelBlue-dark hover:bg-pastelBlue-light active:scale-95 transition flex items-center justify-center text-sm" ' +
+                        'title="Прослушать реплику">🔊</button>' +
+                    '</div>';
+
+                container.appendChild(card);
+            }
+        }
+
+        function renderGlossary() {
+            var container = document.getElementById('glossary-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            for (var i = 0; i < glossaryData.length; i++) {
+                var item = glossaryData[i];
+                var safePhrase = item.phrase.replace(/'/g, "\\'");
+                var card = document.createElement('div');
+                card.className = 'rounded-2xl p-4 border flex flex-col justify-between gap-3 ' + item.cardClass;
+                card.innerHTML =
+                    '<div>' +
+                        '<div class="flex items-start justify-between gap-2">' +
+                            '<div>' +
+                                '<h4 class="text-sm font-bold text-slate-800">' + item.phrase + '</h4>' +
+                                '<span class="text-xs text-slate-500 block mt-0.5">' + item.ipa + '</span>' +
+                            '</div>' +
+                            '<button type="button" onclick="playSinglePhrase(\'' + safePhrase + '\', \'female\')" ' +
+                            'class="shrink-0 w-9 h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 active:scale-95 transition flex items-center justify-center text-sm" ' +
+                            'title="Прослушать фразу">🔊</button>' +
+                        '</div>' +
+                        '<p class="text-xs sm:text-sm font-semibold text-slate-700 mt-2.5">' + item.ru + '</p>' +
+                        '<p class="text-xs text-slate-600 leading-relaxed mt-1.5">' + item.note + '</p>' +
+                    '</div>' +
+                    '<p class="text-xs italic text-slate-500 bg-white/75 rounded-xl px-3 py-2 border border-slate-200/70">«' + item.example + '»</p>';
+                container.appendChild(card);
+            }
+        }
+
+        function toggleTooltip(el) {
+            var wasActive = el.classList.contains('active');
+            var all = document.querySelectorAll('.phrase-highlight.active');
+            for (var i = 0; i < all.length; i++) {
+                all[i].classList.remove('active');
+            }
+            if (!wasActive) {
+                el.classList.add('active');
+            }
+        }
+
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.phrase-highlight')) {
+                var all = document.querySelectorAll('.phrase-highlight.active');
+                for (var i = 0; i < all.length; i++) {
+                    all[i].classList.remove('active');
+                }
+            }
+        });
+
+        function toggleTranscript() {
+            var container = document.getElementById('transcript-container');
+            var note = document.getElementById('transcript-hidden-note');
+            var label = document.getElementById('toggle-transcript-label');
+            if (!container || !note || !label) return;
+
+            if (container.classList.contains('hidden')) {
+                container.classList.remove('hidden');
+                note.classList.add('hidden');
+                label.textContent = 'Скрыть текст';
+            } else {
+                container.classList.add('hidden');
+                note.classList.remove('hidden');
+                label.textContent = 'Показать текст';
+            }
+        }
+
+        // ============================================================
+        // 4. EXERCISE 2: PHRASE MATCH (13 pairs)
+        // ============================================================
+        var matchData = [
+            { id: 1, en: "apparently", ru: "по-видимому, судя по всему, якобы" },
+            { id: 2, en: "give a heads-up / heads up", ru: "заранее предупредить, «дать наводку»" },
+            { id: 3, en: "we introduced to Sanjit's team", ru: "которую мы представили команде Санджита" },
+            { id: 4, en: "struggling with cash flow", ru: "испытывают трудности с денежным потоком" },
+            { id: 5, en: "reflect very well on us", ru: "хорошо отразится на нашей репутации" },
+            { id: 6, en: "unnecessarily concern him", ru: "без необходимости его беспокоить" },
+            { id: 7, en: "at this stage", ru: "на данном этапе" },
+            { id: 8, en: "keeping this from him", ru: "скрывать это от него" },
+            { id: 9, en: "your call", ru: "решать тебе" },
+            { id: 10, en: "I'd keep this quiet", ru: "я бы пока это не разглашал(а)" },
+            { id: 11, en: "got a minute", ru: "есть минутка?" },
+            { id: 12, en: "might not be good", ru: "могут быть не самыми хорошими" },
+            { id: 13, en: "not convinced that's a good move", ru: "не уверен(а), что это хороший шаг" }
+        ];
+
+        var pairColors = [
+            "bg-[#D6E6F5] border-[#7EAED9] text-[#23476A]",
+            "bg-[#D1EFE2] border-[#6BC29B] text-[#1D523A]",
+            "bg-[#F5D6E0] border-[#D99EB2] text-[#6B233D]",
+            "bg-[#E2D6F3] border-[#A78AD6] text-[#3F2A63]",
+            "bg-[#F7DEC8] border-[#DFAA7B] text-[#6E3E14]",
+            "bg-[#FFF3CD] border-[#E0C365] text-[#6B530D]",
+            "bg-[#D4F0F0] border-[#6DC0C0] text-[#1B5757]",
+            "bg-[#E8E8F8] border-[#9999D6] text-[#2E2E6B]",
+            "bg-[#F0E4D7] border-[#C4A484] text-[#573E26]",
+            "bg-[#E0F2E9] border-[#77BFA3] text-[#1F543F]",
+            "bg-[#E6F0FA] border-[#82B1E0] text-[#21466E]",
+            "bg-[#F3E8F9] border-[#B48CE0] text-[#4B2970]",
+            "bg-[#FBECE2] border-[#E0A780] text-[#6E3D1C]"
+        ];
+
+        var selectedEnId = null;
+        var selectedRuId = null;
+        var matchedPairs = {};
+        var shuffledEn = [];
+        var shuffledRu = [];
+
+        function shuffleArray(arr) {
+            var copy = arr.slice();
+            for (var i = copy.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var tmp = copy[i];
+                copy[i] = copy[j];
+                copy[j] = tmp;
+            }
+            return copy;
+        }
+
+        function resetMatchGame() {
+            selectedEnId = null;
+            selectedRuId = null;
+            matchedPairs = {};
+            shuffledEn = shuffleArray(matchData);
+            shuffledRu = shuffleArray(matchData);
+            renderMatchGame();
+        }
+
+        function renderMatchGame() {
+            var enList = document.getElementById('match-en-list');
+            var ruList = document.getElementById('match-ru-list');
+            if (!enList || !ruList) return;
+
+            enList.innerHTML = '';
+            ruList.innerHTML = '';
+
+            var ruToColor = {};
+            var enKeys = Object.keys(matchedPairs);
+            for (var k = 0; k < enKeys.length; k++) {
+                var key = enKeys[k];
+                ruToColor[matchedPairs[key].ruId] = matchedPairs[key].colorIndex;
+            }
+
+            for (var i = 0; i < shuffledEn.length; i++) {
+                (function (item) {
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    var pair = matchedPairs[item.id];
+                    var cls = 'w-full text-left px-4 py-3 rounded-xl border text-sm font-medium transition-all ';
+                    if (pair) {
+                        cls += pairColors[pair.colorIndex] + ' shadow-sm';
+                    } else if (selectedEnId === item.id) {
+                        cls += 'bg-pastelBlue border-pastelBlue-dark text-pastelBlue-dark ring-2 ring-pastelBlue-dark/30';
+                    } else {
+                        cls += 'bg-cream border-slate-200 text-slate-700 hover:bg-pastelMint-light hover:border-pastelMint';
+                    }
+                    btn.className = cls;
+                    btn.textContent = item.en;
+                    btn.onclick = function () { onMatchEnClick(item.id); };
+                    enList.appendChild(btn);
+                })(shuffledEn[i]);
+            }
+
+            for (var j = 0; j < shuffledRu.length; j++) {
+                (function (item) {
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    var colorIdx = ruToColor[item.id];
+                    var cls = 'w-full text-left px-4 py-3 rounded-xl border text-sm transition-all ';
+                    if (typeof colorIdx !== 'undefined') {
+                        cls += pairColors[colorIdx] + ' font-medium shadow-sm';
+                    } else if (selectedRuId === item.id) {
+                        cls += 'bg-pastelBlue border-pastelBlue-dark text-pastelBlue-dark ring-2 ring-pastelBlue-dark/30 font-medium';
+                    } else {
+                        cls += 'bg-cream border-slate-200 text-slate-700 hover:bg-pastelMint-light hover:border-pastelMint';
+                    }
+                    btn.className = cls;
+                    btn.textContent = item.ru;
+                    btn.onclick = function () { onMatchRuClick(item.id); };
+                    ruList.appendChild(btn);
+                })(shuffledRu[j]);
+            }
+
+            var progress = document.getElementById('match-progress');
+            if (progress) {
+                progress.textContent = 'Составлено пар: ' + Object.keys(matchedPairs).length + ' из ' + matchData.length;
+            }
+        }
+
+        function onMatchEnClick(id) {
+            if (matchedPairs[id]) {
+                delete matchedPairs[id];
+                renderMatchGame();
+                return;
+            }
+            selectedEnId = (selectedEnId === id) ? null : id;
+            tryCreatePair();
+            renderMatchGame();
+        }
+
+        function onMatchRuClick(ruId) {
+            var enKeys = Object.keys(matchedPairs);
+            for (var i = 0; i < enKeys.length; i++) {
+                if (matchedPairs[enKeys[i]].ruId === ruId) {
+                    delete matchedPairs[enKeys[i]];
+                    renderMatchGame();
+                    return;
+                }
+            }
+            selectedRuId = (selectedRuId === ruId) ? null : ruId;
+            tryCreatePair();
+            renderMatchGame();
+        }
+
+        function tryCreatePair() {
+            if (selectedEnId !== null && selectedRuId !== null) {
+                var used = [];
+                var keys = Object.keys(matchedPairs);
+                for (var i = 0; i < keys.length; i++) {
+                    used.push(matchedPairs[keys[i]].colorIndex);
+                }
+                var freeColor = 0;
+                while (used.indexOf(freeColor) !== -1 && freeColor < pairColors.length) {
+                    freeColor++;
+                }
+                matchedPairs[selectedEnId] = {
+                    ruId: selectedRuId,
+                    colorIndex: freeColor % pairColors.length
+                };
+                selectedEnId = null;
+                selectedRuId = null;
+            }
+        }
+
+        // ============================================================
+        // 5. EXERCISE 3: CONTEXT GAP-FILL (8 sentences)
+        // ============================================================
+        var gapFillOptions = [
+            "apparently",
+            "give him a heads-up",
+            "reflect very well on us",
+            "unnecessarily concern him",
+            "struggling with cash flow",
+            "at this stage",
+            "keeping this from him",
+            "your call"
+        ];
+
+        var gapFillSentences = [
+            { before: "", after: ", the vendor has delayed shipments to three European clients this week." },
+            { before: "Before the board meeting starts, let's ", after: " about the budget cut." },
+            { before: "Raising a false alarm won't ", after: " as their trusted advisor." },
+            { before: "We should verify the numbers first so we don't ", after: " over rumours." },
+            { before: "Several analysts say the distributor is ", after: " after losing a key contract." },
+            { before: "It's too early to cancel the agreement ", after: " — let's wait for Friday's report." },
+            { before: "I understand why you hesitate, but I feel uneasy ", after: " when his project is at risk." },
+            { before: "I've shared my honest view, so it's ", after: " whether to send the email today." }
+        ];
+
+        function resetGapFill() {
+            var list = document.getElementById('gapfill-list');
+            if (!list) return;
+            list.innerHTML = '';
+
+            var opts = shuffleArray(gapFillOptions);
+            for (var i = 0; i < gapFillSentences.length; i++) {
+                var item = gapFillSentences[i];
+                var optionsHtml = '<option value="">— выберите фразу —</option>';
+                for (var o = 0; o < opts.length; o++) {
+                    optionsHtml += '<option value="' + opts[o] + '">' + opts[o] + '</option>';
+                }
+                var row = document.createElement('div');
+                row.className = 'bg-pastelLavender-light/40 border border-pastelLavender/70 rounded-2xl p-4 sm:p-5 text-sm sm:text-[15px] leading-relaxed';
+                row.innerHTML =
+                    '<span class="inline-block w-6 h-6 rounded-full bg-pastelLavender text-pastelLavender-dark text-xs font-bold text-center leading-6 mr-2">' + (i + 1) + '</span>' +
+                    '<span>' + item.before + '</span>' +
+                    '<select class="mx-1 my-1 px-3 py-1.5 rounded-xl bg-white border border-pastelLavender-dark/30 text-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pastelLavender-dark/40 max-w-full">' +
+                    optionsHtml + '</select>' +
+                    '<span>' + item.after + '</span>';
+                list.appendChild(row);
+            }
+        }
+
+        // ============================================================
+        // 6. EXERCISE 4: DIALOGUE ORDERING
+        // ============================================================
+        var orderTurns = [
+            { speaker: "Emma", text: "Got a minute? I heard some news about SendAll that might not be good." },
+            { speaker: "Claudio", text: "Sure. SendAll — the distributor we introduced to Sanjit's team?" },
+            { speaker: "Emma", text: "Yes. Apparently they are struggling with cash flow and debt." },
+            { speaker: "Claudio", text: "That's serious. Should I give Sanjit a heads-up tomorrow?" },
+            { speaker: "Emma", text: "I'm not convinced that's a good move. We don't want to unnecessarily concern him at this stage." },
+            { speaker: "Claudio", text: "I see, though I wouldn't feel comfortable keeping this from him. Let's double-check first." }
+        ];
+
+        var currentOrder = [];
+
+        function shuffleOrderGame() {
+            currentOrder = shuffleArray(orderTurns.slice());
+            renderOrderGame();
+        }
+
+        function moveOrderItem(index, direction) {
+            var target = index + direction;
+            if (target < 0 || target >= currentOrder.length) return;
+            var temp = currentOrder[index];
+            currentOrder[index] = currentOrder[target];
+            currentOrder[target] = temp;
+            renderOrderGame();
+        }
+
+        function renderOrderGame() {
+            var list = document.getElementById('order-list');
+            if (!list) return;
+            list.innerHTML = '';
+
+            for (var i = 0; i < currentOrder.length; i++) {
+                var turn = currentOrder[i];
+                var isEmma = turn.speaker === 'Emma';
+                var card = document.createElement('div');
+                card.className = 'flex items-center justify-between gap-3 bg-cream border border-pastelPink rounded-2xl p-4 shadow-sm';
+                card.innerHTML =
+                    '<div class="flex items-start gap-3">' +
+                        '<span class="shrink-0 w-7 h-7 rounded-xl bg-pastelPink text-pastelPink-dark font-bold text-xs flex items-center justify-center">' + (i + 1) + '</span>' +
+                        '<div>' +
+                            '<span class="text-xs font-bold uppercase tracking-wider ' + (isEmma ? 'text-pastelLavender-dark' : 'text-pastelMint-dark') + '">' + turn.speaker + '</span>' +
+                            '<p class="text-sm text-slate-700 mt-0.5 leading-snug">' + turn.text + '</p>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="flex flex-col gap-1 shrink-0">' +
+                        '<button type="button" onclick="moveOrderItem(' + i + ', -1)" ' + (i === 0 ? 'disabled' : '') +
+                        ' class="w-8 h-8 rounded-lg bg-white border border-pastelPink text-pastelPink-dark flex items-center justify-center hover:bg-pastelPink-light disabled:opacity-30 transition" aria-label="Вверх">▲</button>' +
+                        '<button type="button" onclick="moveOrderItem(' + i + ', 1)" ' + (i === currentOrder.length - 1 ? 'disabled' : '') +
+                        ' class="w-8 h-8 rounded-lg bg-white border border-pastelPink text-pastelPink-dark flex items-center justify-center hover:bg-pastelPink-light disabled:opacity-30 transition" aria-label="Вниз">▼</button>' +
+                    '</div>';
+                list.appendChild(card);
+            }
+        }
+
+        // ============================================================
+        // 7. EXERCISE 5: SPEAKING PRACTICE (4 Roleplay Cards)
+        // ============================================================
+        var speakingScenarios = [
+            {
+                title: "Ситуация 1: Слухи о партнере",
+                prompt: "Коллега хочет сразу предупредить клиента о неподтверждённых слухах про поставщика. Вежливо выразите сомнение и скажите, что лучше не беспокоить клиента на данном этапе.",
+                phrases: ["not convinced that's a good move", "unnecessarily concern him", "at this stage"],
+                cardClass: "bg-pastelBlue-light/55 border-pastelBlue"
+            },
+            {
+                title: "Ситуация 2: Репутация команды",
+                prompt: "Вы с партнёром обсуждаете проблемы компании, которую сами представили клиенту. Скажите, что скандал плохо отразится на вашей репутации, но решение остаётся за ним.",
+                phrases: ["we introduced to Sanjit's team", "reflect very well on us", "your call"],
+                cardClass: "bg-pastelMint-light/55 border-pastelMint"
+            },
+            {
+                title: "Ситуация 3: Предупредить заранее",
+                prompt: "Вы узнали от знакомых из финансового отдела, что подрядчик испытывает трудности с денежным потоком. Подойдите к коллеге и предложите заранее предупредить клиента.",
+                phrases: ["Got a minute?", "Apparently", "give Sanjit a heads-up"],
+                cardClass: "bg-pastelLavender-light/55 border-pastelLavender"
+            },
+            {
+                title: "Ситуация 4: Этическая дилемма",
+                prompt: "Коллега советует пока промолчать о ситуации. Объясните, что вам некомфортно скрывать это от клиента, даже если сейчас советуют не разглашать новости.",
+                phrases: ["keeping this from him", "I'd keep this quiet", "struggling with cash flow"],
+                cardClass: "bg-pastelPink-light/55 border-pastelPink"
+            }
+        ];
+
+        function renderSpeakingCards() {
+            var container = document.getElementById('speaking-cards');
+            if (!container) return;
+            container.innerHTML = '';
+
+            for (var i = 0; i < speakingScenarios.length; i++) {
+                var sc = speakingScenarios[i];
+                var safePrompt = sc.phrases.join('. ').replace(/'/g, "\\'");
+
+                var phrasesHtml = '';
+                for (var p = 0; p < sc.phrases.length; p++) {
+                    var phr = sc.phrases[p];
+                    var safePhr = phr.replace(/'/g, "\\'");
+                    phrasesHtml +=
+                        '<div class="flex items-center justify-between gap-2 bg-white/90 border border-slate-200/80 rounded-xl px-3 py-2">' +
+                            '<span class="text-xs sm:text-sm font-medium text-slate-800">' + phr + '</span>' +
+                            '<button type="button" onclick="playSinglePhrase(\'' + safePhr + '\', \'female\')" ' +
+                            'class="shrink-0 w-8 h-8 rounded-lg bg-pastelBlue text-pastelBlue-dark flex items-center justify-center hover:opacity-90 active:scale-95 transition text-xs" ' +
+                            'title="Прослушать фразу">🔊</button>' +
+                        '</div>';
+                }
+
+                var card = document.createElement('div');
+                card.className = 'rounded-2xl p-5 border flex flex-col justify-between gap-4 ' + sc.cardClass;
+                card.innerHTML =
+                    '<div>' +
+                        '<div class="flex items-start justify-between gap-2 mb-2">' +
+                            '<h3 class="text-base font-bold text-slate-800">' + sc.title + '</h3>' +
+                            '<button type="button" onclick="playSinglePhrase(\'' + safePrompt + '\', \'female\')" ' +
+                            'class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">🔊 Фразы</button>' +
+                        '</div>' +
+                        '<p class="text-sm text-slate-600 leading-relaxed mb-4">' + sc.prompt + '</p>' +
+                        '<div class="space-y-2 mb-4">' +
+                            '<span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Используйте в ответе:</span>' +
+                            phrasesHtml +
+                        '</div>' +
+                    '</div>' +
+                    '<div>' +
+                        '<label for="note-' + i + '" class="block text-xs font-medium text-slate-500 mb-1.5">Черновик ответа для преподавателя:</label>' +
+                        '<textarea id="note-' + i + '" rows="3" placeholder="Запишите ключевые фразы или ответ на английском..." ' +
+                        'class="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-pastelBlue-dark/30 resize-y"></textarea>' +
+                    '</div>';
+                container.appendChild(card);
+            }
+        }
+
+        // ============================================================
+        // 8. INIT ON DOM READY
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function () {
+            renderTranscript();
+            renderGlossary();
+            resetMatchGame();
+            resetGapFill();
+            shuffleOrderGame();
+            renderSpeakingCards();
+            switchTab('tab-listening');
+        });
+    </script>
+</body>
+</html>
